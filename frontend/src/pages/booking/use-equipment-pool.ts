@@ -1,0 +1,121 @@
+import { useState } from "react";
+import type { TicketGearRequest } from "./booking-dto";
+
+export type TicketType = "ADULT" | "CHILD";
+
+export type EquipmentPool = {
+   ticketCount: number;
+   ticketType: TicketType;
+   beginnerBoardCount: number;
+   proBoardCount: number;
+   wetsuitCount: number;
+};
+
+const MIN_COUNT = 1;
+
+/**
+ * Manages gear as one shared pool across the whole party instead of per-ticket:
+ * `beginnerBoardCount` + `proBoardCount` + (derived) own-board count always add up to
+ * `ticketCount`, so the three board categories act as one 3-way split rather than
+ * independent counters. `adjustOwnBoard` moves a unit back and forth from the cheaper
+ * paid category (Beginner) so every control stays a simple, always-valid +/- stepper.
+ */
+export function useEquipmentPool(maxCount: number) {
+   const [pool, setPool] = useState<EquipmentPool>({
+      ticketCount: 1,
+      ticketType: "ADULT",
+      beginnerBoardCount: 0,
+      proBoardCount: 0,
+      wetsuitCount: 0,
+   });
+
+   function setTicketCount(value: number) {
+      const clamped = Math.min(maxCount, Math.max(MIN_COUNT, value));
+      setPool((prev) => {
+         const beginnerBoardCount = Math.min(prev.beginnerBoardCount, clamped);
+         const proBoardCount = Math.min(
+            prev.proBoardCount,
+            clamped - beginnerBoardCount,
+         );
+         return {
+            ...prev,
+            ticketCount: clamped,
+            beginnerBoardCount,
+            proBoardCount,
+            wetsuitCount: Math.min(prev.wetsuitCount, clamped),
+         };
+      });
+   }
+
+   function setTicketType(value: TicketType) {
+      setPool((prev) => ({ ...prev, ticketType: value }));
+   }
+
+   function adjustBoard(kind: "beginner" | "pro", delta: 1 | -1) {
+      setPool((prev) => {
+         const key = kind === "beginner" ? "beginnerBoardCount" : "proBoardCount";
+         const ownCount =
+            prev.ticketCount - prev.beginnerBoardCount - prev.proBoardCount;
+         if (delta > 0 && ownCount <= 0) return prev;
+         if (delta < 0 && prev[key] <= 0) return prev;
+         return { ...prev, [key]: prev[key] + delta };
+      });
+   }
+
+   function adjustOwnBoard(delta: 1 | -1) {
+      setPool((prev) => {
+         const ownCount =
+            prev.ticketCount - prev.beginnerBoardCount - prev.proBoardCount;
+         if (delta > 0) {
+            if (prev.beginnerBoardCount > 0) {
+               return { ...prev, beginnerBoardCount: prev.beginnerBoardCount - 1 };
+            }
+            if (prev.proBoardCount > 0) {
+               return { ...prev, proBoardCount: prev.proBoardCount - 1 };
+            }
+            return prev;
+         }
+         if (ownCount <= 0) return prev;
+         return { ...prev, beginnerBoardCount: prev.beginnerBoardCount + 1 };
+      });
+   }
+
+   function adjustWetsuit(delta: 1 | -1) {
+      setPool((prev) => {
+         const next = prev.wetsuitCount + delta;
+         if (next < 0 || next > prev.ticketCount) return prev;
+         return { ...prev, wetsuitCount: next };
+      });
+   }
+
+   const ownBoardCount =
+      pool.ticketCount - pool.beginnerBoardCount - pool.proBoardCount;
+
+   return {
+      pool,
+      ownBoardCount,
+      setTicketCount,
+      setTicketType,
+      adjustBoard,
+      adjustOwnBoard,
+      adjustWetsuit,
+   };
+}
+
+/** Derives the per-ticket request array the booking APIs expect from the pooled totals. */
+export function buildTicketRequests(
+   pool: EquipmentPool,
+   ownBoardCount: number,
+): TicketGearRequest[] {
+   const boards: Array<"pro" | "beginner" | "none"> = [
+      ...Array(pool.proBoardCount).fill("pro"),
+      ...Array(pool.beginnerBoardCount).fill("beginner"),
+      ...Array(ownBoardCount).fill("none"),
+   ];
+
+   return boards.map((boardChoice, i) => ({
+      boardChoice,
+      wetsuit: i < pool.wetsuitCount,
+      ticketType: pool.ticketType,
+   }));
+}

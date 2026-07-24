@@ -1,0 +1,322 @@
+{
+   "header": {
+      "about": "Über uns",
+      "learn": "Park Setup",
+      "gallery": "Galerie",
+      "sessions": "Preise",
+      "findUs": "Standort",
+      "stories": "Geschichten",
+      "backHome": "Zur Startseite",
+      "account": "Konto",
+      "logout": "Abmelden",
+      "login": "Anmelden",
+      "bookNow": "Jetzt buchen"
+   },
+   "footer": {
+      "tagline": "Der See ruft. Anfänger, Familien und Profis — alle gehören aufs Wasser.",
+      "address": {
+         "title": "Adresse",
+         "line": "Augasse 42, 7013 Klingenbach",
+         "phone": "+43 650 9060906",
+         "phoneRaw": "+436509060906"
+      },
+      "hours": {
+         "title": "Öffnungszeiten 2026",
+         "period": "Juni 2026",
+         "weekday": "Mi, Fr: 15–21 Uhr",
+         "weekend": "Sa, So, Feiertage: 11–21 Uhr"
+      },
+      "contact": {
+         "title": "Kontakt",
+         "legalNotice": "Impressum",
+         "disclaimer": "Haftungsausschluss",
+         "termsConditions": "AGBs",
+         "email": "office@wakeground.at",
+         "emailSubject": "Anfrage"
+      },
+      "nav": ["Über uns", "Lernen", "Sessions", "Stories", "Kontakt"],
+      "copyright": "© 2026 by Wakeground"
+   },
+   "homepage": {
+      "hero": {
+         "imageAlt": "Wakeboarder springt auf einem sonnigen See über die Welle",
+         "label": "Seeleben · Für jedes Alter · Für jedes Level",
+         "titleLine1": "DIE",
+         "titleLine2": "WAKE",
+         "titleHighlight": "SITE.",
+         "description": "Vom ersten erfolgreichen Start bis hin zu spektakulären Tricks – Wakeboarden ist der Sport, der Familien verbindet und jeden Rider über sich hinauswachsen lässt.",
+         "primaryButton": "Session buchen",
+         "secondaryButton": "Tricks entdecken",
+         "scroll": "scrollen",
+         "stats": [
+            {
+               "label": "Über 2.000 ausgebildete Wakeboarder"
+            },
+            {
+               "label": "Temparatur: 23°"
+            },
+            {
+               "label": "erfahrene Coaches"
+            },
+            {
+               "label": "Familienfreundlich"
+            }
+         ]
+      },
+      "findUsSection": {
+         "label": "So findest du uns",
+         "titleLine1": "WIR SIND",
+         "titleLine2": "DIREKT AM SEE.",
+         "description": "Du findest uns am Südufer des Neusiedler Sees – Österreichs sonnigstem See und dem perfekten Ort zum Wakeboarden während der gesamten Saison.",
+         "addressLabel": "Adresse",
+         "street": "Augasse 42",
+         "city": "7013 Klingenbach",
+         "openInMaps": "In Karten öffnen",
+
+         "travel": {
+            "eisenstadt": {
+               "from": "Eisenstadt",
+               "time": "20 Min.",
+               "detail": "über die B50 / Seestraße"
+            },
+            "vienna": {
+               "from": "Wien",
+               "time": "40 Min.",
+               "detail": "über die A4 Ostautobahn"
+            },
+            "gyor": {
+               "from": "Győr",
+               "time": "40 Min.",
+               "detail": "Landstraße nach Österreich"
+            }
+         }
+      },
+      "prices": {
+         "label": "Sessions & Preise",
+         "title": "WÄHLE DEIN TICKET",
+         "description": "Ob den ganzen Tag, für drei Stunden oder mit Prioritätsstart – wir haben das passende Angebot für dich.",
+         "bookNow": "Jetzt buchen",
+         "startingAt": "Ab",
+         "viewFullList": "Gesamte Preisliste anzeigen",
+         "hideFullList": "Preisliste ausblenden",
+         "ticket": "Ticket",
+         "children": "Kinder",
+         "adults": "Erwachsene",
+         "packages": {
+            "liftRental": {
+               "name": "Liftmiete",
+               "price": "€100",
+               "per": "pro Stunde",
+               "tag": "",
+               "features": [
+                  "Ideal für Gruppen und Familien",
+                  "5 € Rabatt auf aufeinanderfolgende Stunden",
+                  "Am besten geeignet für 4 bis 6 Personen",
+                  "Fahre, wie du willst",
+                  "Hervorragendes Preis-Leistungs-Verhältnis für eure Fahrten"
+               ]
+            },
+            "threeHour": {
+               "name": "3-Stunden-Ticket",
+               "price": "€48",
+               "per": "pro Session",
+               "tag": "Am beliebtesten",
+               "features": [
+                  "3 Stunden Liftnutzung",
+                  "Perfekt nach der Arbeit",
+                  "Flexible Startzeiten",
+                  "Für alle Fahrlevels geeignet",
+                  "Optimales Preis-Leistungs-Verhältnis"
+               ]
+            },
+            "priority": {
+               "name": "15 Min. Priority",
+               "price": "€28",
+               "per": "pro Ticket",
+               "tag": "Ohne Wartezeit",
+               "features": [
+                  "Priorisierter Start innerhalb von 15 Minuten",
+                  "Weniger Wartezeit an stark besuchten Tagen",
+                  "An jedem Ticket buchbar",
+                  "Ideal für bei wenig Zeit",
+                  "Mehr Fahrzeit, weniger Warten"
+               ]
+            }
+         }
+      },
+      "gallery": {
+         "label": "Ein Tag am See",
+         "titleLine1": "SO SEHEN",
+         "titleLine2": "WOCHENENDEN AUS.",
+         "description": "Sonne im Gesicht, Wasser unter den Füßen und Freunde, die dich vom Steg aus anfeuern.",
+         "images": [
+            {
+               "alt": "Wakeboarder springt über die Welle",
+               "caption": "Perfekte Landung"
+            },
+            {
+               "alt": "Freunde springen gemeinsam vom Steg",
+               "caption": "Leben am Steg"
+            },
+            {
+               "alt": "Frau springt mit Schwimmweste ins Wasser",
+               "caption": "Spring rein!"
+            },
+            {
+               "alt": "Wakeboarder in Aktion auf dem See",
+               "caption": "Finde deinen Flow"
+            },
+            {
+               "alt": "Sonnenuntergang über dem Wasser",
+               "caption": "Goldene Stunde"
+            }
+         ]
+      },
+      "parkSetup": {
+         "label": "Trick Progression",
+         "title": "LERNE SCHRITT FÜR SCHRITT",
+         "description": "Jeder Rider beginnt einmal. Wähle dein Level und entdecke, was dich auf dem Wasser erwartet.",
+
+         "obstacles": {
+            "label": "Unser Park Setup",
+            "title": "FEATURES FÜR JEDES LEVEL",
+
+            "items": [
+               {
+                  "name": "Kicker",
+                  "description": "Unser kleiner und großer Kicker sind perfekt für Inverts und Spins jeder Art. Hier sind wirklich keine Grenzen gesetzt.",
+                  "alt": "Wakeboarder springt über einen Kicker",
+                  "level": "Alle Levels"
+               },
+               {
+                  "name": "Flat Box",
+                  "description": "Unsere Flat Box ist die ideale Möglichkeit für Einsteiger, das erste Mal über ein Obstacle zu fahren.",
+                  "alt": "Rider fährt auf eine Flat Box zu",
+                  "level": "Anfänger"
+               },
+               {
+                  "name": "Funbox",
+                  "description": "Auf unserer Funbox sind Transfers dank der Rundung einfacher und sicherer zu erlernen.",
+                  "alt": "Wakeboarder auf einer Funbox",
+                  "level": "Fortgeschritten"
+               },
+               {
+                  "name": "Slider Popoff",
+                  "description": "Dieses asymmetrische Obstacle bietet jede Menge Spaß und neue Möglichkeiten für fortgeschrittene Rider.",
+                  "alt": "Wakeboarder auf einem Slider Popoff",
+                  "level": "Fortgeschritten"
+               }
+            ]
+         },
+
+         "levels": {
+            "beginner": "Anfänger",
+            "intermediate": "Fortgeschritten",
+            "pro": "Pro"
+         },
+
+         "watchTutorial": "Tutorial ansehen",
+
+         "tricks": {
+            "beginner": [
+               {
+                  "name": "Deep Water Start",
+                  "description": "Lerne den wichtigsten Schritt: sicher aus dem tiefen Wasser aufstehen.",
+                  "time": "Tag 1"
+               },
+               {
+                  "name": "Edge Control",
+                  "description": "Fahre kontrolliert auf Heel- und Toeside über das Wasser.",
+                  "time": "Woche 1"
+               },
+               {
+                  "name": "Wake Crossing",
+                  "description": "Überquere die Wake flüssig und mit Kontrolle.",
+                  "time": "Woche 2"
+               },
+               {
+                  "name": "Wake Jump",
+                  "description": "Dein erster Sprung – der Moment, in dem alles zusammenkommt.",
+                  "time": "Woche 3"
+               }
+            ],
+
+            "intermediate": [
+               {
+                  "name": "Tantrum",
+                  "description": "Ein kraftvoller Backflip über die Wake mit kompletter Rotation.",
+                  "time": "Monat 2"
+               },
+               {
+                  "name": "180° Surface Spin",
+                  "description": "Drehe dich auf dem Wasser und lande sicher im Switch.",
+                  "time": "Monat 2"
+               },
+               {
+                  "name": "Raley",
+                  "description": "Strecke dich komplett über dem Wasser aus – der legendäre Superman.",
+                  "time": "Monat 3"
+               },
+               {
+                  "name": "Heelside 360",
+                  "description": "Eine vollständige Rotation über die Wake mit sauberer Landung.",
+                  "time": "Monat 4"
+               }
+            ],
+
+            "pro": [
+               {
+                  "name": "Scarecrow",
+                  "description": "Ein Toeside Tantrum kombiniert mit einer 180 – ein echter Crowd-Pleaser.",
+                  "time": "Jahr 1–2"
+               },
+               {
+                  "name": "Moby Dick",
+                  "description": "Front Roll mit Blind 180 – technisch anspruchsvoll und spektakulär.",
+                  "time": "Jahr 2"
+               },
+               {
+                  "name": "KGB",
+                  "description": "Toeside Backroll mit später 360 – höchste technische Präzision.",
+                  "time": "Jahr 2"
+               },
+               {
+                  "name": "Double Up Sends",
+                  "description": "Nutze die doppelte Wake für maximale Airtime und Trick-Kombinationen.",
+                  "time": "Jahr 3"
+               }
+            ]
+         }
+      },
+      "introduction": {
+         "label": "Über die Anlage",
+         "titleLine1": "BURGENLANDS ERSTE",
+         "titleLine2": "WAKEBOARD-ANLAGE.",
+         "description": "Im Sommer 2017 erbaut, ist Wakeground die erste und bisher einzige Wakeboard-Anlage im Burgenland. Zwei 180 Meter lange Loric Gatewake-Anlagen auf neun Metern Höhe laufen parallel und sind in eine Pro- und eine Rookie-Line unterteilt — damit jeder auf seinem Niveau fährt. Perfekt für Anfänger: Ohne Schwimmen direkt weiterfahren. Nicht nur eine Sommeralternative für Snowboarder, sondern Funsport für alle, die Action mögen. Keine Frage des Alters — ein Sportvergnügen für die ganze Familie.",
+
+         "stats": [
+            {
+               "stat": "2017",
+               "label": "Erbaut — Burgenlands erste & einzige Anlage"
+            },
+            {
+               "stat": "180 m",
+               "label": "Loric Gatewake Anlagenlänge"
+            },
+            {
+               "stat": "0 m",
+               "label": "Schwimmen nötig, um weiterzufahren — einfach weiterreiten"
+            },
+            {
+               "stat": "Alle",
+               "label": "Altersklassen willkommen — Familiensport auf dem Wasser"
+            }
+         ]
+      },
+      "newsEvents": {
+         "label": "News & Events",
+         "title": "DAS ERWARTET DICH",
+         "description": "Season-Updates, besondere Abende und Camp-Termine – alles, was am See los ist."
+      }
+   }
+}

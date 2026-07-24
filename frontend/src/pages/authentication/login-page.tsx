@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import type { Location } from "react-router-dom";
+import { useAuth } from "./auth-context";
+import { ArrowRight, Eye, EyeOff, Waves } from "lucide-react";
+import { Button } from "../../components/ui";
+
+export default function LoginPage() {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const from = (location.state as { from?: Location } | null)?.from;
+
+   const { login } = useAuth();
+
+   const [email, setEmail] = useState("");
+   const [password, setPassword] = useState("");
+   const [showPw, setShowPw] = useState(false);
+   const [error, setError] = useState("");
+   const [loading, setLoading] = useState(false);
+
+   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+      event.preventDefault();
+      setLoading(true);
+
+      try {
+         await login({ email, password });
+
+         if (from) {
+            navigate(from.pathname + from.search, { state: from.state });
+         } else {
+            navigate("/");
+         }
+      } catch {
+         setError("Invalid email or password");
+      } finally {
+         setLoading(false);
+      }
+   }
+
+   return (
+      <div className="min-h-screen pt-16 flex items-center justify-center px-5 bg-background">
+         <div className="w-full max-w-sm">
+            {/* Logo */}
+            <div className="flex flex-col items-center mb-10">
+               <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                  <Waves className="w-7 h-7 text-white" strokeWidth={2.5} />
+               </div>
+               <h1 className="section-heading-md text-center">Anmelden</h1>
+               <p className="text-muted-foreground text-sm mt-1 text-center">
+                  Willkommen zurück zu deiner WakeSite!
+               </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+               {/* Email */}
+               <div>
+                  <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
+                     E-Mail
+                  </label>
+                  <input
+                     value={email}
+                     onChange={(e) => setEmail(e.target.value)}
+                     required
+                     placeholder="max@wakeride.at"
+                     className="w-full px-4 py-3 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors"
+                  />
+               </div>
+
+               {/* Password */}
+               <div>
+                  <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
+                     Passwort
+                  </label>
+                  <div className="relative">
+                     <input
+                        type={showPw ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        placeholder="••••••••"
+                        className="w-full px-4 py-3 pr-11 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors"
+                     />
+                     <button
+                        type="button"
+                        onClick={() => setShowPw(!showPw)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                     >
+                        {showPw ? (
+                           <EyeOff className="w-4 h-4" />
+                        ) : (
+                           <Eye className="w-4 h-4" />
+                        )}
+                     </button>
+                  </div>
+               </div>
+
+               {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-600 text-xs font-semibold px-4 py-3 rounded-xl">
+                     {error}
+                  </div>
+               )}
+
+               <Button
+                  type="submit"
+                  rounded="xl"
+                  disabled={loading}
+                  className="w-full py-3.5 text-sm disabled:opacity-60"
+               >
+                  {loading ? (
+                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  ) : (
+                     <>
+                        Anmelden
+                        <ArrowRight className="w-4 h-4" />
+                     </>
+                  )}
+               </Button>
+            </form>
+
+            <div className="mt-6 text-center space-y-3">
+               <span className="text-xs text-muted-foreground">
+                  Noch kein Konto?
+               </span>
+               <p>
+                  <Link
+                     to="/register"
+                     className="text-xs text-primary font-bold hover:underline"
+                  >
+                     Registrieren
+                  </Link>
+               </p>
+            </div>
+
+            <div className="mt-8 bg-secondary border border-border rounded-xl p-4 text-xs text-muted-foreground text-center">
+               <p className="font-bold text-foreground mb-1">
+                  Demo credentials
+               </p>
+               <p>
+                  Email:{" "}
+                  <span className="font-mono text-primary">
+                     admin@wakesite.com
+                  </span>{" "}
+                  · Password:{" "}
+                  <span className="font-mono text-primary">admin123</span>
+               </p>
+            </div>
+         </div>
+      </div>
+   );
+}

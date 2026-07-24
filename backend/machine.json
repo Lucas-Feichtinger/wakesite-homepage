@@ -1,0 +1,8 @@
+{
+  "machineCode": "M001",
+  "name": "CNC Machine 1",
+  "location": "Factory A",
+  "manufacturer": "Siemens",
+  "installationDate": "2024-01-15",
+  "status": "ACTIVE"
+}

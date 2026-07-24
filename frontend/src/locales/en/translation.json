@@ -1,0 +1,322 @@
+{
+   "header": {
+      "about": "About",
+      "learn": "Park Setup",
+      "gallery": "Gallery",
+      "sessions": "Prices",
+      "findUs": "Find Us",
+      "stories": "Stories",
+      "backHome": "Back to Home",
+      "account": "Account",
+      "logout": "Log Out",
+      "login": "Log In",
+      "bookNow": "Book Now"
+   },
+   "footer": {
+      "tagline": "The lake is calling. Beginners, families, and pros — everyone belongs on the water.",
+      "address": {
+         "title": "Address",
+         "line": "Augasse 42, 7013 Klingenbach",
+         "phone": "+43 650 9060906",
+         "phoneRaw": "+436509060906"
+      },
+      "hours": {
+         "title": "Opening hours 2026",
+         "period": "June 2026",
+         "weekday": "Wed, Fri: 3–9 PM",
+         "weekend": "Sat, Sun & holidays: 11 AM–9 PM"
+      },
+      "contact": {
+         "title": "Contact",
+         "legalNotice": "Legal notice",
+         "disclaimer": "Disclaimer",
+         "termsConditions": "Terms & conditions",
+         "email": "office@wakeground.at",
+         "emailSubject": "Inquiry"
+      },
+      "nav": ["About", "Learn", "Sessions", "Stories", "Contact"],
+      "copyright": "© 2026 by Wakeground"
+   },
+   "homepage": {
+      "hero": {
+         "imageAlt": "Wakeboarder launching off a wave on a sunny lake",
+         "label": "Lake Life · All Ages · All Levels",
+         "titleLine1": "THE",
+         "titleLine2": "WAKE",
+         "titleHighlight": "SITE.",
+         "description": "From your very first pop off the water to landing pro tricks — wakeboarding is the sport that brings families together and pushes individuals to fly.",
+         "primaryButton": "Book a Session",
+         "secondaryButton": "Learn the Tricks",
+         "scroll": "scroll",
+         "stats": [
+            {
+               "label": "2,400+ Riders Taught"
+            },
+            {
+               "label": "Temp: 23°"
+            },
+            {
+               "label": "Pro Coaches"
+            },
+            {
+               "label": "Family Friendly"
+            }
+         ]
+      },
+      "findUsSection": {
+         "label": "How to Find Us",
+         "titleLine1": "WE'RE RIGHT",
+         "titleLine2": "ON THE LAKE.",
+         "description": "You'll find us at the southern shore of Neusiedler See — Austria's sunniest lake and the perfect playground for wakeboarding all season long.",
+         "addressLabel": "Address",
+         "street": "Augasse 42",
+         "city": "7013 Klingenbach",
+         "openInMaps": "Open in Maps",
+
+         "travel": {
+            "eisenstadt": {
+               "from": "Eisenstadt",
+               "time": "20 min",
+               "detail": "via B50 / Seestraße"
+            },
+            "vienna": {
+               "from": "Vienna",
+               "time": "40 min",
+               "detail": "via A4 Ostautobahn"
+            },
+            "gyor": {
+               "from": "Győr",
+               "time": "40 min",
+               "detail": "Country road to Austria"
+            }
+         }
+      },
+      "prices": {
+         "label": "Sessions & Prices",
+         "title": "CHOOSE YOUR RIDE",
+         "description": "Whether you're staying all day, riding for a few hours or want priority access, we've got the right option for you.",
+         "bookNow": "Book Now",
+         "startingAt": "From",
+         "viewFullList": "View Full Price List",
+         "hideFullList": "Hide Full Price List",
+         "ticket": "Ticket",
+         "children": "Children",
+         "adults": "Adults",
+         "packages": {
+            "liftRental": {
+               "name": "Lift Rental",
+               "price": "€100",
+               "per": "per hour",
+               "tag": "",
+               "features": [
+                  "Perfect for groups and families",
+                  "Get 5€ off consecutive hours",
+                  "Best for 4 up to 6 people",
+                  "Ride how you want",
+                  "Great value for your sessions"
+               ]
+            },
+            "threeHour": {
+               "name": "3 Hour Session",
+               "price": "€48",
+               "per": "per session",
+               "tag": "Most Popular",
+               "features": [
+                  "3 hours of lift access",
+                  "Ideal for after work",
+                  "Flexible session times",
+                  "Suitable for all skill levels",
+                  "Great balance of time and value"
+               ]
+            },
+            "priority": {
+               "name": "15 Min Priority",
+               "price": "€28",
+               "per": "Ticket",
+               "tag": "Skip the Queue",
+               "features": [
+                  "Priority boarding within 15 minutes",
+                  "Less waiting time on busy days",
+                  "Available with any ticket",
+                  "Ideal when you're short on time",
+                  "More ride time, less waiting"
+               ]
+            }
+         }
+      },
+      "gallery": {
+         "label": "A Day on the Lake",
+         "titleLine1": "THIS IS WHAT WEEKENDS",
+         "titleLine2": "LOOK LIKE.",
+         "description": "Sun on your face, water on your feet, and people you love cheering you on from the dock.",
+         "images": [
+            {
+               "alt": "Rider launching off the wake",
+               "caption": "Stick the landing"
+            },
+            {
+               "alt": "Group of friends jumping on a dock",
+               "caption": "Dock life"
+            },
+            {
+               "alt": "Woman jumping toward water in life vest",
+               "caption": "Jump in!"
+            },
+            {
+               "alt": "Wakeboarder in action on the lake",
+               "caption": "Find your flow"
+            },
+            {
+               "alt": "Sunset waves on the water",
+               "caption": "Golden hour"
+            }
+         ]
+      },
+      "parkSetup": {
+         "label": "Trick Progression",
+         "title": "LEARN YOUR WAY",
+         "description": "Every rider starts somewhere. Pick your level and see what's waiting for you on the water.",
+
+         "obstacles": {
+            "label": "Our Park Setup",
+            "title": "FEATURES FOR EVERY LEVEL",
+
+            "items": [
+               {
+                  "name": "Kicker",
+                  "description": "Our small and large kickers are perfect for inverts and spins of every kind. The possibilities are endless.",
+                  "alt": "Wakeboarder launching off a kicker ramp",
+                  "level": "All Levels"
+               },
+               {
+                  "name": "Flat Box",
+                  "description": "Our flat box is the ideal feature for beginners riding an obstacle for the very first time.",
+                  "alt": "Rider approaching a flat box obstacle",
+                  "level": "Beginner"
+               },
+               {
+                  "name": "Funbox",
+                  "description": "The rounded shape of our funbox makes transfers easier and safer to learn.",
+                  "alt": "Wakeboarder hitting a funbox feature",
+                  "level": "Intermediate"
+               },
+               {
+                  "name": "Slider Popoff",
+                  "description": "Our unique asymmetrical slider popoff offers an exciting challenge for intermediate riders.",
+                  "alt": "Rider on a slider popoff obstacle",
+                  "level": "Intermediate"
+               }
+            ]
+         },
+
+         "levels": {
+            "beginner": "Beginner",
+            "intermediate": "Intermediate",
+            "pro": "Pro"
+         },
+
+         "watchTutorial": "Watch tutorial",
+
+         "tricks": {
+            "beginner": [
+               {
+                  "name": "Deep Water Start",
+                  "description": "Master the foundation by getting up on the board from a standstill.",
+                  "time": "Day 1"
+               },
+               {
+                  "name": "Edge Control",
+                  "description": "Ride confidently up and down on the lift.",
+                  "time": "Day 1"
+               },
+               {
+                  "name": "Ride Curves",
+                  "description": "Start riding the heelside turn on the lift.",
+                  "time": "Day 1"
+               },
+               {
+                  "name": "Carves",
+                  "description": "Carve on the straigth or corners using both heel-side and toe-side edges.",
+                  "time": "Day 2"
+               }
+            ],
+
+            "intermediate": [
+               {
+                  "name": "Tantrum",
+                  "description": "A powerful backflip off the wake with full rotation.",
+                  "time": "Month 2"
+               },
+               {
+                  "name": "180° Surface Spin",
+                  "description": "Spin on the water and land switch with confidence.",
+                  "time": "Month 2"
+               },
+               {
+                  "name": "Raley",
+                  "description": "Extend fully above the water for the iconic Superman position.",
+                  "time": "Month 3"
+               },
+               {
+                  "name": "Heelside 360",
+                  "description": "Complete a full spin off the wake and stick the landing.",
+                  "time": "Month 4"
+               }
+            ],
+
+            "pro": [
+               {
+                  "name": "Scarecrow",
+                  "description": "A toeside tantrum combined with a 180 for advanced riders.",
+                  "time": "Year 1–2"
+               },
+               {
+                  "name": "Moby Dick",
+                  "description": "A front roll with a blind 180 requiring precision and commitment.",
+                  "time": "Year 2"
+               },
+               {
+                  "name": "KGB",
+                  "description": "A technical toeside backroll with a late 360.",
+                  "time": "Year 2"
+               },
+               {
+                  "name": "Double Up Sends",
+                  "description": "Launch huge airs using the double wake and combine advanced tricks.",
+                  "time": "Year 3"
+               }
+            ]
+         }
+      },
+      "introduction": {
+         "label": "About the Lift",
+         "titleLine1": "BURGENLAND'S FIRST",
+         "titleLine2": "WAKEBOARD CABLE.",
+         "description": "Built in summer 2017, Wakeground is the first and so far only wakeboard facility in Burgenland. Two 180-metre Loric Gatewake cables run at nine metres high, split into a Pro and a Rookie line so everyone rides at their own level. It's the perfect setup for beginners — no swimming needed, just get up and keep going. Not just a summer alternative for snowboarders, but a fun option for anyone who loves action sports. Age doesn't matter: a day on the water the whole family can enjoy.",
+
+         "stats": [
+            {
+               "stat": "2017",
+               "label": "Built — Burgenland's first & only cable"
+            },
+            {
+               "stat": "180 m",
+               "label": "Loric Gatewake cable length"
+            },
+            {
+               "stat": "0 m",
+               "label": "Swimming needed to continue — just ride on"
+            },
+            {
+               "stat": "All ages",
+               "label": "Family fun on the water"
+            }
+         ]
+      },
+      "newsEvents": {
+         "label": "News & Events",
+         "title": "WHAT'S COMING UP",
+         "description": "Season updates, special nights, and camp openings — everything happening at the lake."
+      }
+   }
+}

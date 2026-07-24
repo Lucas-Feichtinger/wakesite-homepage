@@ -1,0 +1,263 @@
+import { useEffect, useMemo, useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { Zap } from "lucide-react";
+import { bookingSessionApi } from "../booking-api";
+import type { HourAvailability } from "../booking-dto";
+import { pricesApi } from "../../homepage/prices/prices-api";
+import type { PriceResponse } from "../../homepage/prices/prices-dto";
+import { useAuth } from "../../authentication/auth-context";
+import { Container } from "../../../components/ui";
+import { AuthRequiredCard } from "../booking-details/auth-required-card";
+import { BookingConfirmation } from "../booking-details/booking-confirmation";
+import { BookingPricePreview } from "../booking-details/booking-price-preview";
+import type { LiftPref } from "../booking-details/booking-price-preview";
+import { CheckoutHero } from "../booking-details/checkout-hero";
+import { TicketCountStepper } from "../booking-details/ticket-count-stepper";
+import { useContactInfo } from "../use-contact-info";
+import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
+import { RentalTimePicker } from "./rental-time-picker";
+import type { AppliedCoupon } from "../booking-details/coupon-code-field";
+
+const LIFT_CAPACITY = 6;
+
+type RentalSelection = {
+   date: string;
+};
+
+function toLocalDateTime(isoDate: string, hour: number) {
+   const pad = (n: number) => String(n).padStart(2, "0");
+   return `${isoDate}T${pad(hour)}:00:00`;
+}
+
+export default function LiftRentalDetailsPage() {
+   const location = useLocation();
+   const { user } = useAuth();
+   const { contactName, contactPhone } = useContactInfo();
+   const selection = location.state as RentalSelection | null;
+   const date = selection?.date;
+
+   const [availability, setAvailability] = useState<HourAvailability[]>([]);
+   const [loadingAvailability, setLoadingAvailability] = useState(true);
+   const [startHour, setStartHour] = useState<number | null>(null);
+   const [duration, setDuration] = useState(1);
+
+   const [rentalPrice, setRentalPrice] = useState<PriceResponse | null>(null);
+
+   const [liftPreference, setLiftPreference] = useState<LiftPref>("regular");
+   const {
+      pool,
+      ownBoardCount,
+      setTicketCount,
+      setTicketType,
+      adjustBoard,
+      adjustOwnBoard,
+      adjustWetsuit,
+   } = useEquipmentPool(LIFT_CAPACITY);
+   const [submitting, setSubmitting] = useState(false);
+   const [error, setError] = useState("");
+   const [confirmed, setConfirmed] = useState(false);
+   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
+      null,
+   );
+   const [couponAmounts, setCouponAmounts] = useState({
+      ticketAmount: 0,
+      orderTotal: 0,
+   });
+
+   useEffect(() => {
+      if (!date) return;
+      let active = true;
+
+      async function load() {
+         setLoadingAvailability(true);
+         setStartHour(null);
+         setDuration(1);
+         try {
+            const data = await bookingSessionApi.getRentalAvailability(date!);
+            if (active) setAvailability(data);
+         } finally {
+            if (active) setLoadingAvailability(false);
+         }
+      }
+
+      load();
+
+      return () => {
+         active = false;
+      };
+   }, [date]);
+
+   useEffect(() => {
+      let active = true;
+
+      pricesApi
+         .get()
+         .then((items) => {
+            if (!active) return;
+            setRentalPrice(items.find((p) => p.bookingType === "RENTAL") ?? null);
+         })
+         .catch(() => {
+            /* description is a nice-to-have, fail silently */
+         });
+
+      return () => {
+         active = false;
+      };
+   }, []);
+
+   const maxDurationFromStart = useMemo(() => {
+      if (startHour === null) return 0;
+
+      let run = 0;
+      for (const entry of availability) {
+         const hour = Number(entry.hour.slice(0, 2));
+         if (hour < startHour) continue;
+         if (!entry.bookable) break;
+         run += 1;
+      }
+      return run;
+   }, [availability, startHour]);
+
+   function handleSelectHour(hour: number, bookable: boolean) {
+      if (!bookable) return;
+      setStartHour(hour);
+      setDuration(1);
+   }
+
+   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+      event.preventDefault();
+      if (!date) return;
+      if (startHour === null) {
+         setError("Bitte wähle eine Startzeit.");
+         return;
+      }
+
+      setSubmitting(true);
+      setError("");
+
+      try {
+         await bookingSessionApi.bookLiftRental({
+            startTime: toLocalDateTime(date, startHour),
+            endTime: toLocalDateTime(date, startHour + duration),
+            contactName,
+            contactPhone,
+            liftPreference,
+            tickets: buildTicketRequests(pool, ownBoardCount),
+            couponCode: appliedCoupon?.code,
+            ticketAmount: appliedCoupon ? couponAmounts.ticketAmount : undefined,
+            orderTotal: appliedCoupon ? couponAmounts.orderTotal : undefined,
+         });
+         setConfirmed(true);
+      } catch (err) {
+         setError(err instanceof Error ? err.message : "Booking failed.");
+      } finally {
+         setSubmitting(false);
+      }
+   }
+
+   if (!date) {
+      return <Navigate to="/booking-calendar?mode=rental" replace />;
+   }
+
+   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString("de-AT", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+   });
+   const endHour = startHour !== null ? startHour + duration : null;
+   const timeLabel =
+      startHour !== null
+         ? `${String(startHour).padStart(2, "0")}:00 – ${String(endHour).padStart(2, "0")}:00 Uhr`
+         : "Zeit noch offen";
+
+   return (
+      <main className="min-h-screen pt-16 pb-16 bg-background">
+         <CheckoutHero
+            step="Schritt 2 von 2 · Buchungsdetails"
+            title={
+               <>
+                  PRIVATE <span className="text-orange-400">LIFT-MIETE</span>
+               </>
+            }
+            subtitle={
+               <>
+                  <Zap className="w-4 h-4 shrink-0" /> {dateLabel} · {timeLabel}
+               </>
+            }
+            actions={
+               user && !confirmed ? (
+                  <TicketCountStepper
+                     count={pool.ticketCount}
+                     max={LIFT_CAPACITY}
+                     onChange={setTicketCount}
+                  />
+               ) : undefined
+            }
+         />
+
+         <Container className="max-w-4xl mt-8 space-y-6">
+            {confirmed ? (
+               <BookingConfirmation
+                  message={`Der Lift ist exklusiv für deine Gruppe von ${pool.ticketCount} Personen reserviert.`}
+                  rows={[
+                     { label: "Datum", value: dateLabel },
+                     { label: "Uhrzeit", value: timeLabel },
+                     { label: "Art", value: "Exklusive Lift-Miete" },
+                     {
+                        label: "Gruppengröße",
+                        value: `${pool.ticketCount} Personen`,
+                     },
+                     {
+                        label: "Lift",
+                        value: liftPreference === "pro" ? "Pro Lift" : "Regular Lift",
+                     },
+                     {
+                        label: "Kontakt",
+                        value: `${contactName} / ${contactPhone}`,
+                     },
+                  ]}
+               />
+            ) : !user ? (
+               <AuthRequiredCard message="Du brauchst ein Konto, um den Lift zu mieten. Deine ausgewählte Zeit bleibt erhalten." />
+            ) : (
+               <>
+                  <RentalTimePicker
+                     loading={loadingAvailability}
+                     availability={availability}
+                     startHour={startHour}
+                     duration={duration}
+                     maxDuration={maxDurationFromStart}
+                     timeLabel={timeLabel}
+                     onSelectHour={handleSelectHour}
+                     onDurationChange={setDuration}
+                  />
+
+                  <BookingPricePreview
+                     kind="exclusive"
+                     equipment={{
+                        pool,
+                        ownBoardCount,
+                        setTicketType,
+                        adjustBoard,
+                        adjustOwnBoard,
+                        adjustWetsuit,
+                     }}
+                     liftPreference={liftPreference}
+                     onLiftPreferenceChange={setLiftPreference}
+                     description={rentalPrice?.description}
+                     submitting={submitting}
+                     submitLabel="Lift-Miete bestätigen"
+                     error={error}
+                     onSubmit={handleSubmit}
+                     onCouponApplied={(coupon, amounts) => {
+                        setAppliedCoupon(coupon);
+                        setCouponAmounts(amounts);
+                     }}
+                  />
+               </>
+            )}
+         </Container>
+      </main>
+   );
+}

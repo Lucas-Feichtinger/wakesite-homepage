@@ -1,0 +1,185 @@
+package com.company.pricing.domain.service;
+
+import jakarta.inject.Singleton;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.company.authentication.domain.model.User;
+import com.company.authentication.domain.repository.AuthenticationRepository;
+import com.company.pricing.domain.model.Coupon;
+import com.company.pricing.domain.model.CouponRedemption;
+import com.company.pricing.domain.model.Product;
+import com.company.pricing.domain.model.ProductOrder;
+import com.company.pricing.domain.repository.CouponRedemptionRepository;
+import com.company.pricing.domain.repository.CouponRepository;
+import com.company.pricing.interfaces.rest.dto.CouponPreviewResponse;
+import com.company.pricing.interfaces.rest.dto.CouponResponse;
+
+import io.micronaut.http.HttpStatus;
+import io.micronaut.http.exceptions.HttpStatusException;
+import io.micronaut.transaction.annotation.Transactional;
+
+@Singleton
+public class CouponService {
+
+    private static final String TYPE_VIP_PERCENTAGE = "VIP_PERCENTAGE";
+    private static final String TYPE_BALANCE = "BALANCE";
+    private static final String STATUS_ACTIVE = "ACTIVE";
+    private static final String STATUS_EXHAUSTED = "EXHAUSTED";
+    private static final BigDecimal VIP_PERCENTAGE_OFF = new BigDecimal("33.00");
+    private static final String CODE_CHARSET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final int CODE_LENGTH = 6;
+
+    private final CouponRepository couponRepository;
+    private final CouponRedemptionRepository couponRedemptionRepository;
+    private final AuthenticationRepository authenticationRepository;
+    private final SecureRandom random = new SecureRandom();
+
+    public CouponService(CouponRepository couponRepository,
+            CouponRedemptionRepository couponRedemptionRepository,
+            AuthenticationRepository authenticationRepository) {
+        this.couponRepository = couponRepository;
+        this.couponRedemptionRepository = couponRedemptionRepository;
+        this.authenticationRepository = authenticationRepository;
+    }
+
+    @Transactional
+    public List<Coupon> generateForProductOrder(ProductOrder order, Product product) {
+        String code = product.getCode();
+
+        if ("VIP_TICKET".equals(code)) {
+            List<Coupon> coupons = new ArrayList<>();
+            int quantity = order.getQuantity() != null ? order.getQuantity() : 1;
+            for (int i = 0; i < quantity; i++) {
+                Coupon coupon = new Coupon();
+                coupon.setCode(generateUniqueCode("VIP"));
+                coupon.setOwnerId(order.getCustomerId());
+                coupon.setSourceProductOrderId(order.getId());
+                coupon.setType(TYPE_VIP_PERCENTAGE);
+                coupon.setPercentageOff(VIP_PERCENTAGE_OFF);
+                coupon.setStatus(STATUS_ACTIVE);
+                coupon.setCreatedAt(LocalDateTime.now());
+                coupon.setUpdatedAt(LocalDateTime.now());
+                coupons.add(couponRepository.save(coupon));
+            }
+            return coupons;
+        }
+
+        if ("GIFT_VOUCHER".equals(code)) {
+            BigDecimal value = order.getCouponValue() != null
+                    ? BigDecimal.valueOf(order.getCouponValue())
+                    : BigDecimal.ZERO;
+
+            Coupon coupon = new Coupon();
+            coupon.setCode(generateUniqueCode("GUT"));
+            coupon.setOwnerId(order.getCustomerId());
+            coupon.setSourceProductOrderId(order.getId());
+            coupon.setType(TYPE_BALANCE);
+            coupon.setOriginalValue(value);
+            coupon.setRemainingValue(value);
+            coupon.setStatus(STATUS_ACTIVE);
+            coupon.setCreatedAt(LocalDateTime.now());
+            coupon.setUpdatedAt(LocalDateTime.now());
+            return List.of(couponRepository.save(coupon));
+        }
+
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
+    public CouponPreviewResponse preview(String code, BigDecimal ticketAmount, BigDecimal orderTotal) {
+        Coupon coupon = requireCoupon(code);
+        BigDecimal discount = computeDiscount(coupon, ticketAmount, orderTotal);
+        BigDecimal remainingAfter = TYPE_BALANCE.equals(coupon.getType())
+                ? coupon.getRemainingValue().subtract(discount)
+                : null;
+        return new CouponPreviewResponse(coupon.getCode(), coupon.getType(), discount, remainingAfter);
+    }
+
+    @Transactional
+    public BigDecimal redeem(String code, BigDecimal ticketAmount, BigDecimal orderTotal, UUID bookingId) {
+        Coupon coupon = requireCoupon(code);
+        BigDecimal discount = computeDiscount(coupon, ticketAmount, orderTotal);
+
+        if (TYPE_BALANCE.equals(coupon.getType())) {
+            BigDecimal remaining = coupon.getRemainingValue().subtract(discount);
+            coupon.setRemainingValue(remaining);
+            if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+                coupon.setStatus(STATUS_EXHAUSTED);
+            }
+            coupon.setUpdatedAt(LocalDateTime.now());
+            couponRepository.update(coupon);
+        }
+
+        CouponRedemption redemption = new CouponRedemption();
+        redemption.setCouponId(coupon.getId());
+        redemption.setBookingId(bookingId);
+        redemption.setDiscountAmount(discount);
+        redemption.setCreatedAt(LocalDateTime.now());
+        couponRedemptionRepository.save(redemption);
+
+        return discount;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CouponResponse> findMine(String customerEmail) {
+        User customer = authenticationRepository.findByEmail(customerEmail)
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Account not found."));
+
+        return couponRepository.findByOwnerIdOrderByCreatedAtDesc(customer.getId()).stream()
+                .map(coupon -> new CouponResponse(
+                        coupon.getCode(),
+                        coupon.getType(),
+                        coupon.getPercentageOff(),
+                        coupon.getOriginalValue(),
+                        coupon.getRemainingValue(),
+                        coupon.getStatus(),
+                        coupon.getCreatedAt()))
+                .toList();
+    }
+
+    private Coupon requireCoupon(String code) {
+        return couponRepository.findByCode(code)
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Ungültiger Gutscheincode."));
+    }
+
+    private BigDecimal computeDiscount(Coupon coupon, BigDecimal ticketAmount, BigDecimal orderTotal) {
+        if (TYPE_VIP_PERCENTAGE.equals(coupon.getType())) {
+            if (ticketAmount == null) {
+                throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Ticket amount is required for this coupon.");
+            }
+            return ticketAmount.multiply(coupon.getPercentageOff())
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        }
+
+        if (TYPE_BALANCE.equals(coupon.getType())) {
+            if (coupon.getRemainingValue().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new HttpStatusException(HttpStatus.CONFLICT, "Dieser Gutschein ist bereits aufgebraucht.");
+            }
+            if (orderTotal == null) {
+                throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Order total is required for this coupon.");
+            }
+            return orderTotal.min(coupon.getRemainingValue()).setScale(2, RoundingMode.HALF_UP);
+        }
+
+        throw new HttpStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Unknown coupon type.");
+    }
+
+    private String generateUniqueCode(String prefix) {
+        String code;
+        do {
+            StringBuilder suffix = new StringBuilder(CODE_LENGTH);
+            for (int i = 0; i < CODE_LENGTH; i++) {
+                suffix.append(CODE_CHARSET.charAt(random.nextInt(CODE_CHARSET.length())));
+            }
+            code = prefix + "-" + suffix;
+        } while (couponRepository.findByCode(code).isPresent());
+        return code;
+    }
+}
