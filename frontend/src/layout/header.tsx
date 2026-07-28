@@ -7,6 +7,7 @@ import { HashLink } from "react-router-hash-link";
 import { Button, Container, Logo } from "../components/ui";
 import { cn } from "../utils/cn";
 import { accountApi } from "../pages/account/account-api";
+import { languageOptions } from "./language-options";
 
 const NAV_LINKS_KEYS = [
    { key: "header.about", href: "/#about" },
@@ -17,6 +18,42 @@ const NAV_LINKS_KEYS = [
    { key: "header.stories", href: "/#stories" },
 ];
 
+type LanguageSwitcherProps = {
+   current: string;
+   onChange: (code: string) => void;
+   className?: string;
+};
+
+function LanguageSwitcher({ current, onChange, className }: LanguageSwitcherProps) {
+   return (
+      <div
+         className={cn(
+            "inline-flex items-center rounded-full border border-border overflow-hidden shrink-0",
+            className,
+         )}
+      >
+         {languageOptions.map(({ code }) => {
+            const active = current.startsWith(code);
+            return (
+               <button
+                  key={code}
+                  type="button"
+                  onClick={() => onChange(code)}
+                  aria-pressed={active}
+                  className={`px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors ${
+                     active
+                        ? "bg-primary text-white"
+                        : "text-muted-foreground hover:text-foreground"
+                  }`}
+               >
+                  {code}
+               </button>
+            );
+         })}
+      </div>
+   );
+}
+
 export default function Header() {
    const [menuOpen, setMenuOpen] = useState(false);
    const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -25,7 +62,16 @@ export default function Header() {
    const navigate = useNavigate();
    const { user, logout } = useAuth();
 
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
+
+   function handleLanguageChange(code: string) {
+      i18n.changeLanguage(code);
+      if (user) {
+         accountApi.updateLanguage(code).catch(() => {
+            // Non-critical: the UI already reflects the new language.
+         });
+      }
+   }
 
    const isBooking = pathname === "/booking";
    const isLogin = pathname === "/login";
@@ -95,6 +141,11 @@ export default function Header() {
 
                {/* Right side: user/login + book */}
                <div className="hidden md:flex items-center gap-3 shrink-0">
+                  <LanguageSwitcher
+                     current={i18n.language}
+                     onChange={handleLanguageChange}
+                  />
+
                   {/* User menu or sign-in */}
                   {user ? (
                      <div className="relative">
@@ -219,6 +270,12 @@ export default function Header() {
                         {t("header.login")}
                      </Link>
                   )}
+
+                  <LanguageSwitcher
+                     current={i18n.language}
+                     onChange={handleLanguageChange}
+                     className="self-start"
+                  />
 
                   <Button
                      onClick={() => {

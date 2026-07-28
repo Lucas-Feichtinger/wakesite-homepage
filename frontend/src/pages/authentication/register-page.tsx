@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "./auth-context";
 import { register } from "./auth-service";
 import { ArrowRight, Waves } from "lucide-react";
@@ -11,6 +12,7 @@ const LABEL_CLASSES =
    "font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5";
 
 export default function RegisterPage() {
+   const { t } = useTranslation();
    const navigate = useNavigate();
    const { login } = useAuth();
 
@@ -28,7 +30,7 @@ export default function RegisterPage() {
       setError("");
 
       if (password !== confirmPassword) {
-         setError("Die Passwörter stimmen nicht überein");
+         setError(t("auth.register.passwordMismatch"));
          return;
       }
 
@@ -46,7 +48,9 @@ export default function RegisterPage() {
          await login({ email, password });
          navigate("/");
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Registrierung fehlgeschlagen");
+         setError(
+            err instanceof Error ? err.message : t("errors.registrationFailed"),
+         );
       } finally {
          setLoading(false);
       }
@@ -59,15 +63,17 @@ export default function RegisterPage() {
                <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
                   <Waves className="w-7 h-7 text-white" strokeWidth={2.5} />
                </div>
-               <h1 className="section-heading-md text-center">Registrieren</h1>
+               <h1 className="section-heading-md text-center">
+                  {t("auth.register.title")}
+               </h1>
                <p className="text-muted-foreground text-sm mt-1 text-center">
-                  Erstelle dein WakeSite-Konto
+                  {t("auth.register.subtitle")}
                </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
                <div>
-                  <label className={LABEL_CLASSES}>E-Mail</label>
+                  <label className={LABEL_CLASSES}>{t("auth.register.email")}</label>
                   <input
                      type="email"
                      value={email}
@@ -80,7 +86,9 @@ export default function RegisterPage() {
 
                <div className="grid grid-cols-2 gap-3">
                   <div>
-                     <label className={LABEL_CLASSES}>Vorname</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("auth.register.firstName")}
+                     </label>
                      <input
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
@@ -89,7 +97,9 @@ export default function RegisterPage() {
                      />
                   </div>
                   <div>
-                     <label className={LABEL_CLASSES}>Nachname</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("auth.register.lastName")}
+                     </label>
                      <input
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
@@ -100,7 +110,7 @@ export default function RegisterPage() {
                </div>
 
                <div>
-                  <label className={LABEL_CLASSES}>Telefon</label>
+                  <label className={LABEL_CLASSES}>{t("auth.register.phone")}</label>
                   <input
                      value={phone}
                      onChange={(e) => setPhone(e.target.value)}
@@ -110,7 +120,9 @@ export default function RegisterPage() {
                </div>
 
                <div>
-                  <label className={LABEL_CLASSES}>Passwort</label>
+                  <label className={LABEL_CLASSES}>
+                     {t("auth.register.password")}
+                  </label>
                   <input
                      type="password"
                      value={password}
@@ -122,7 +134,9 @@ export default function RegisterPage() {
                </div>
 
                <div>
-                  <label className={LABEL_CLASSES}>Passwort bestätigen</label>
+                  <label className={LABEL_CLASSES}>
+                     {t("auth.register.confirmPassword")}
+                  </label>
                   <input
                      type="password"
                      value={confirmPassword}
@@ -149,7 +163,7 @@ export default function RegisterPage() {
                      <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   ) : (
                      <>
-                        Registrieren
+                        {t("auth.register.submit")}
                         <ArrowRight className="w-4 h-4" />
                      </>
                   )}
@@ -158,13 +172,13 @@ export default function RegisterPage() {
 
             <div className="mt-6 text-center">
                <span className="text-xs text-muted-foreground">
-                  Bereits ein Konto?
+                  {t("auth.register.hasAccount")}
                </span>{" "}
                <Link
                   to="/login"
                   className="text-xs text-primary font-bold hover:underline"
                >
-                  Anmelden
+                  {t("auth.register.login")}
                </Link>
             </div>
          </div>

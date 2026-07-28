@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { CalendarDay } from "../models/calendar-types";
 import { toIsoDate } from "../../../utils/util-functions";
 
@@ -8,14 +9,15 @@ type Props = {
 };
 
 export function CalendarHeader({ weekDays, activeDayIndex, onSelectDay }: Props) {
+   const { t } = useTranslation();
    const todayIso = toIsoDate(new Date());
 
    return (
       <>
-         <div className="hidden lg:grid grid-cols-[90px_repeat(7,minmax(140px,1fr))] border-b border-border bg-secondary/40">
+         <div className="shrink-0 hidden lg:grid grid-cols-[90px_repeat(7,minmax(140px,1fr))] border-b border-border bg-secondary/40">
             <div className="border-r border-border p-3">
                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  Zeit
+                  {t("booking.calendar.time")}
                </span>
             </div>
 
@@ -38,7 +40,7 @@ export function CalendarHeader({ weekDays, activeDayIndex, onSelectDay }: Props)
                      </div>
                      {isToday && (
                         <div className="text-[9px] font-bold text-primary">
-                           Heute
+                           {t("booking.calendar.today")}
                         </div>
                      )}
                   </div>
@@ -46,7 +48,7 @@ export function CalendarHeader({ weekDays, activeDayIndex, onSelectDay }: Props)
             })}
          </div>
 
-         <div className="lg:hidden flex gap-2 overflow-x-auto border-b border-border bg-secondary/40 px-3 py-3">
+         <div className="shrink-0 lg:hidden flex gap-2 overflow-x-auto border-b border-border bg-secondary/40 px-3 py-3">
             {weekDays.map((day, index) => {
                const isToday = day.isoDate === todayIso;
                const isActive = index === activeDayIndex;
@@ -74,7 +76,7 @@ export function CalendarHeader({ weekDays, activeDayIndex, onSelectDay }: Props)
                         <span
                            className={`text-[8px] font-bold ${isActive ? "text-white/80" : "text-primary"}`}
                         >
-                           Heute
+                           {t("booking.calendar.today")}
                         </span>
                      )}
                   </button>

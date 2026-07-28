@@ -1,5 +1,6 @@
 import api from "../../utils/app-api";
 import { getErrorMessage } from "../../utils/error-message";
+import i18n from "../../utils/i18n";
 import type {
    AssignEmployeesRequest,
    BookingHistoryEntry,
@@ -18,7 +19,7 @@ export const bookingSessionApi = {
          const response = await api.get<SessionCalendarEntry>(`sessions/${id}`);
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -31,7 +32,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -45,7 +46,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -62,7 +63,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -72,7 +73,7 @@ export const bookingSessionApi = {
       try {
          await api.delete(`sessions/${id}`);
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -89,7 +90,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -106,7 +107,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Booking failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.bookingFailed")), {
             cause: error,
          });
       }
@@ -122,7 +123,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Booking failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.bookingFailed")), {
             cause: error,
          });
       }
@@ -135,7 +136,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -151,7 +152,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -164,7 +165,7 @@ export const bookingSessionApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }

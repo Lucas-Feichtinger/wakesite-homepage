@@ -1,5 +1,6 @@
 import api from "../../utils/app-api";
 import { getErrorMessage } from "../../utils/error-message";
+import i18n from "../../utils/i18n";
 import type {
    AccountResponse,
    AccountUpdateRequest,
@@ -12,7 +13,7 @@ export const accountApi = {
          const response = await api.get<AccountResponse>("/account");
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -23,7 +24,7 @@ export const accountApi = {
          const response = await api.put<AccountResponse>("/account", request);
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -33,7 +34,7 @@ export const accountApi = {
       try {
          await api.put("/account/password", request);
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -46,7 +47,7 @@ export const accountApi = {
          });
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }

@@ -102,6 +102,7 @@ public class CouponService {
         return new CouponPreviewResponse(coupon.getCode(), coupon.getType(), discount, remainingAfter);
     }
 
+    // ticketAmount/orderTotal must be server-computed by the caller, never taken from client input.
     @Transactional
     public BigDecimal redeem(String code, BigDecimal ticketAmount, BigDecimal orderTotal, UUID bookingId) {
         Coupon coupon = requireCoupon(code);
@@ -149,6 +150,7 @@ public class CouponService {
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Ungültiger Gutscheincode."));
     }
 
+    // ticketAmount/orderTotal must be server-computed by the caller, never taken from client input.
     private BigDecimal computeDiscount(Coupon coupon, BigDecimal ticketAmount, BigDecimal orderTotal) {
         if (TYPE_VIP_PERCENTAGE.equals(coupon.getType())) {
             if (ticketAmount == null) {

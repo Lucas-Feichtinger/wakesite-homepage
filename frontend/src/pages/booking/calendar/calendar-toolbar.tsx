@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { BookingMode } from "../models/calendar-types";
-import { sessionTypeToFilter } from "./use-calendar-data";
+import { ALL_SESSIONS_FILTER, sessionTypeToFilter } from "./use-calendar-data";
 
 type Props = {
    bookingMode: BookingMode;
@@ -25,8 +26,10 @@ export function CalendarToolbar({
    prevDisabled,
    nextDisabled,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
-      <div className="flex flex-col gap-4 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="shrink-0 flex flex-col gap-4 border-b border-border px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
          <div className="w-full md:w-auto justify-between md:justify-start inline-flex rounded-full border-0 md:border border-border bg-white p-1 self-start">
             <button
                onClick={() => onBookingModeChange("calendar")}
@@ -36,7 +39,8 @@ export function CalendarToolbar({
                      : "text-muted-foreground hover:text-foreground"
                }`}
             >
-               <CalendarDays className="w-3.5 h-3.5" /> Kalender
+               <CalendarDays className="w-3.5 h-3.5" />{" "}
+               {t("booking.calendar.calendarTab")}
             </button>
             <button
                onClick={() => onBookingModeChange("rental")}
@@ -46,7 +50,7 @@ export function CalendarToolbar({
                      : "text-muted-foreground hover:text-foreground"
                }`}
             >
-               <Zap className="w-3.5 h-3.5" /> Lift mieten
+               <Zap className="w-3.5 h-3.5" /> {t("booking.calendar.rentalTab")}
             </button>
          </div>
 
@@ -57,11 +61,13 @@ export function CalendarToolbar({
                   onChange={(e) => onFilterChange(e.target.value)}
                   className="hidden md:block rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-foreground focus:outline-none focus:border-primary"
                >
-                  <option value="Alle Sessions">Alle Sessions</option>
+                  <option value={ALL_SESSIONS_FILTER}>
+                     {t("booking.calendar.allSessions")}
+                  </option>
 
-                  {Object.values(sessionTypeToFilter).map((label) => (
-                     <option key={label} value={label}>
-                        {label}
+                  {Object.entries(sessionTypeToFilter).map(([code, labelKey]) => (
+                     <option key={code} value={code}>
+                        {t(labelKey)}
                      </option>
                   ))}
                </select>

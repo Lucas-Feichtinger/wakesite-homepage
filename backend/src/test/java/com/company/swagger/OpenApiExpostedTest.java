@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-@MicronautTest 
+@MicronautTest
 class OpenApiExposedTest {
 
     @Test
-    void openApi(@Client("/") HttpClient httpClient) { 
+    void openApi(@Client("/") HttpClient httpClient) {
         BlockingHttpClient client = httpClient.toBlocking();
-        assertDoesNotThrow(() -> client.exchange("/swagger/machine_management-1.0.yml"));
+        assertDoesNotThrow(() -> client.exchange("/swagger/wakesite_homepage-1.0.yml"));
     }
 }

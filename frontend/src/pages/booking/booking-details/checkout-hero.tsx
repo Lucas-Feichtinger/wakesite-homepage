@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Container } from "../../../components/ui";
 
 type Props = {
@@ -17,21 +18,26 @@ export function CheckoutHero({
    title,
    subtitle,
    backHref = "/booking-calendar",
-   backLabel = "Zurück zum Kalender",
+   backLabel,
    actions,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
-      <div className="bg-gradient-to-br from-primary to-[#083a66] text-white py-10 px-5 shadow-[0_8px_24px_-8px_rgba(11,79,138,0.5)]">
+      <div className="bg-linear-to-br from-primary to-[#083a66] text-white py-10 px-5 shadow-[0_8px_24px_-8px_rgba(11,79,138,0.5)]">
          <Container className="max-w-4xl">
             <Link
                to={backHref}
                className="flex items-center gap-2 text-sky-300 text-sm font-semibold mb-4 hover:text-white transition-colors"
             >
-               <ArrowLeft className="w-4 h-4" /> {backLabel}
+               <ArrowLeft className="w-4 h-4" />{" "}
+               {backLabel ?? t("booking.hero.backToCalendar")}
             </Link>
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
                <div>
-                  <span className="section-eyebrow text-orange-300">{step}</span>
+                  <span className="section-eyebrow text-orange-300">
+                     {step}
+                  </span>
                   <h1 className="font-display text-white mt-1 leading-none text-3xl sm:text-4xl font-black">
                      {title}
                   </h1>

@@ -36,6 +36,10 @@ public class AuthenticationProvider implements HttpRequestAuthenticationProvider
          return AuthenticationResponse.failure(AuthenticationFailureReason.CREDENTIALS_DO_NOT_MATCH);
       }
 
+      if (!Boolean.TRUE.equals(user.getEnabled())) {
+         return AuthenticationResponse.failure(AuthenticationFailureReason.USER_DISABLED);
+      }
+
       if (validCredentials(authRequest, user)) {
          return AuthenticationResponse.success(
                authRequest.getIdentity(),
@@ -46,11 +50,6 @@ public class AuthenticationProvider implements HttpRequestAuthenticationProvider
    }
 
    private boolean validCredentials(AuthenticationRequest<String, String> authRequest, User user) {
-
-      if (!passwordEncoder.matches(authRequest.getSecret(), user.getPasswordHash())) {
-         return false;
-      }
-
-      return true;
+      return passwordEncoder.matches(authRequest.getSecret(), user.getPasswordHash());
    }
 }

@@ -3,6 +3,7 @@ package com.company.pricing.interfaces.rest;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
 import io.micronaut.security.annotation.Secured;
+import jakarta.validation.Valid;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 
@@ -34,7 +35,7 @@ public class PriceController {
 
     @Secured("ADMIN")
     @Put("/{id}")
-    public PriceResponse update(UUID id, @Body PriceUpdateRequest request) {
+    public PriceResponse update(UUID id, @Valid @Body PriceUpdateRequest request) {
         return service.update(id, request);
     }
 }

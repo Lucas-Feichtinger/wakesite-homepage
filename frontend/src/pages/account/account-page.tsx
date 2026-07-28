@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import i18next from "i18next";
+import { useTranslation } from "react-i18next";
 import { CalendarDays, LogOut, MapPin, Tag, User, Users } from "lucide-react";
 import { useAuth } from "../authentication/auth-context";
 import { accountApi } from "./account-api";
@@ -14,21 +15,14 @@ import { couponApi } from "../booking/direct/coupon-api";
 import type { CouponResponse } from "../booking/direct/coupon-dto";
 import { couponLabel } from "../booking/direct/coupon-label";
 
-const STATUS_LABELS: Record<string, string> = {
-   CONFIRMED: "Bestätigt",
-   CANCELLED: "Storniert",
-};
-
-const PRODUCT_TYPE_LABELS: Record<string, string> = {
-   PRIORITY: "Fast-Lane-Vorrang · kein fester Termin",
-};
-
 const INPUT_CLASSES =
    "w-full px-4 py-3 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors disabled:opacity-60 disabled:bg-secondary";
 const LABEL_CLASSES =
    "font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5";
 
 export default function AccountPage() {
+   const { t, i18n } = useTranslation();
+   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
    const navigate = useNavigate();
    const { logout } = useAuth();
 
@@ -96,10 +90,10 @@ export default function AccountPage() {
             phone: phone || undefined,
          });
          setAccount(updated);
-         setProfileMessage("Profil gespeichert.");
+         setProfileMessage(t("account.profile.saved"));
       } catch (err) {
          setProfileMessage(
-            err instanceof Error ? err.message : "Speichern fehlgeschlagen.",
+            err instanceof Error ? err.message : t("account.profile.saveFailed"),
          );
       } finally {
          setProfileSaving(false);
@@ -110,7 +104,7 @@ export default function AccountPage() {
       event.preventDefault();
 
       if (newPassword !== confirmNewPassword) {
-         setPasswordMessage("Die neuen Passwörter stimmen nicht überein.");
+         setPasswordMessage(t("account.password.mismatch"));
          return;
       }
 
@@ -122,10 +116,10 @@ export default function AccountPage() {
          setCurrentPassword("");
          setNewPassword("");
          setConfirmNewPassword("");
-         setPasswordMessage("Passwort geändert.");
+         setPasswordMessage(t("account.password.changed"));
       } catch (err) {
          setPasswordMessage(
-            err instanceof Error ? err.message : "Passwort ändern fehlgeschlagen.",
+            err instanceof Error ? err.message : t("account.password.changeFailed"),
          );
       } finally {
          setPasswordSaving(false);
@@ -177,10 +171,14 @@ export default function AccountPage() {
 
             {/* Profile */}
             <Card className="bg-white p-6">
-               <h2 className="section-heading-sm mb-4">Profil</h2>
+               <h2 className="section-heading-sm mb-4">
+                  {t("account.profile.title")}
+               </h2>
                <form onSubmit={handleProfileSubmit} className="space-y-4">
                   <div>
-                     <label className={LABEL_CLASSES}>E-Mail</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("account.profile.email")}
+                     </label>
                      <input
                         type="email"
                         value={email}
@@ -192,7 +190,9 @@ export default function AccountPage() {
 
                   <div className="grid grid-cols-2 gap-3">
                      <div>
-                        <label className={LABEL_CLASSES}>Vorname</label>
+                        <label className={LABEL_CLASSES}>
+                           {t("account.profile.firstName")}
+                        </label>
                         <input
                            value={firstName}
                            onChange={(e) => setFirstName(e.target.value)}
@@ -200,7 +200,9 @@ export default function AccountPage() {
                         />
                      </div>
                      <div>
-                        <label className={LABEL_CLASSES}>Nachname</label>
+                        <label className={LABEL_CLASSES}>
+                           {t("account.profile.lastName")}
+                        </label>
                         <input
                            value={lastName}
                            onChange={(e) => setLastName(e.target.value)}
@@ -210,7 +212,9 @@ export default function AccountPage() {
                   </div>
 
                   <div>
-                     <label className={LABEL_CLASSES}>Telefon</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("account.profile.phone")}
+                     </label>
                      <input
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -230,17 +234,21 @@ export default function AccountPage() {
                      disabled={profileSaving}
                      className="text-sm px-6 py-3"
                   >
-                     Speichern
+                     {t("account.profile.save")}
                   </Button>
                </form>
             </Card>
 
             {/* Password */}
             <Card className="bg-white p-6">
-               <h2 className="section-heading-sm mb-4">Passwort ändern</h2>
+               <h2 className="section-heading-sm mb-4">
+                  {t("account.password.title")}
+               </h2>
                <form onSubmit={handlePasswordSubmit} className="space-y-4">
                   <div>
-                     <label className={LABEL_CLASSES}>Aktuelles Passwort</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("account.password.current")}
+                     </label>
                      <input
                         type="password"
                         value={currentPassword}
@@ -250,7 +258,9 @@ export default function AccountPage() {
                      />
                   </div>
                   <div>
-                     <label className={LABEL_CLASSES}>Neues Passwort</label>
+                     <label className={LABEL_CLASSES}>
+                        {t("account.password.new")}
+                     </label>
                      <input
                         type="password"
                         value={newPassword}
@@ -261,7 +271,7 @@ export default function AccountPage() {
                   </div>
                   <div>
                      <label className={LABEL_CLASSES}>
-                        Neues Passwort bestätigen
+                        {t("account.password.confirmNew")}
                      </label>
                      <input
                         type="password"
@@ -284,14 +294,16 @@ export default function AccountPage() {
                      disabled={passwordSaving}
                      className="text-sm px-6 py-3"
                   >
-                     Passwort ändern
+                     {t("account.password.submit")}
                   </Button>
                </form>
             </Card>
 
             {/* Language */}
             <Card className="bg-white p-6">
-               <h2 className="section-heading-sm mb-4">Sprache</h2>
+               <h2 className="section-heading-sm mb-4">
+                  {t("account.language.title")}
+               </h2>
                <select
                   value={language}
                   onChange={handleLanguageChange}
@@ -308,7 +320,9 @@ export default function AccountPage() {
 
             {/* Bookings */}
             <Card className="bg-white p-6">
-               <h2 className="section-heading-sm mb-4">Meine Buchungen</h2>
+               <h2 className="section-heading-sm mb-4">
+                  {t("account.bookings.title")}
+               </h2>
 
                {bookingsLoading ? (
                   <div className="flex items-center justify-center py-8">
@@ -318,8 +332,7 @@ export default function AccountPage() {
                   <div className="flex flex-col items-center text-center gap-3 py-8">
                      <CalendarDays className="w-8 h-8 text-muted-foreground" />
                      <p className="text-muted-foreground text-sm max-w-xs">
-                        Du hast noch keine Buchungen. Sobald du eine Session
-                        buchst, erscheint sie hier.
+                        {t("account.bookings.empty")}
                      </p>
                      <Button
                         href="/booking-calendar"
@@ -327,7 +340,7 @@ export default function AccountPage() {
                         rounded="xl"
                         className="text-sm px-6 py-3 mt-2"
                      >
-                        Session buchen
+                        {t("account.bookings.bookSession")}
                      </Button>
                   </div>
                ) : (
@@ -336,6 +349,12 @@ export default function AccountPage() {
                         const isPast = booking.startTime
                            ? new Date(booking.startTime) < new Date()
                            : null;
+                        const typeLabel =
+                           booking.sessionType === "PRIORITY"
+                              ? t("account.bookings.priorityLabel")
+                              : sessionTypeToFilter[booking.sessionType]
+                                ? t(sessionTypeToFilter[booking.sessionType])
+                                : booking.sessionType;
                         return (
                            <div
                               key={booking.bookingId}
@@ -347,9 +366,7 @@ export default function AccountPage() {
                                        {booking.title}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                       {PRODUCT_TYPE_LABELS[booking.sessionType] ??
-                                          sessionTypeToFilter[booking.sessionType] ??
-                                          booking.sessionType}
+                                       {typeLabel}
                                     </p>
                                  </div>
                                  <div className="flex flex-col items-end gap-1 shrink-0">
@@ -361,14 +378,16 @@ export default function AccountPage() {
                                        }`}
                                     >
                                        {isPast === null
-                                          ? "Kein fester Termin"
+                                          ? t("account.bookings.noFixedDate")
                                           : isPast
-                                            ? "Vergangen"
-                                            : "Bevorstehend"}
+                                            ? t("account.bookings.past")
+                                            : t("account.bookings.upcoming")}
                                     </Badge>
                                     {booking.status !== "CONFIRMED" && (
                                        <Badge className="px-2.5 py-1 bg-red-100 text-red-700">
-                                          {STATUS_LABELS[booking.status] ?? booking.status}
+                                          {booking.status === "CANCELLED"
+                                             ? t("account.bookings.statusCancelled")
+                                             : booking.status}
                                        </Badge>
                                     )}
                                  </div>
@@ -377,18 +396,18 @@ export default function AccountPage() {
                                  {booking.startTime && booking.endTime && (
                                     <span className="flex items-center gap-1">
                                        <CalendarDays className="w-3.5 h-3.5" />
-                                       {new Date(booking.startTime).toLocaleDateString("de-AT", {
+                                       {new Date(booking.startTime).toLocaleDateString(dateLocale, {
                                           day: "2-digit",
                                           month: "long",
                                           year: "numeric",
                                        })}
                                        {" · "}
-                                       {new Date(booking.startTime).toLocaleTimeString("de-AT", {
+                                       {new Date(booking.startTime).toLocaleTimeString(dateLocale, {
                                           hour: "2-digit",
                                           minute: "2-digit",
                                        })}
                                        {" – "}
-                                       {new Date(booking.endTime).toLocaleTimeString("de-AT", {
+                                       {new Date(booking.endTime).toLocaleTimeString(dateLocale, {
                                           hour: "2-digit",
                                           minute: "2-digit",
                                        })}
@@ -414,7 +433,9 @@ export default function AccountPage() {
 
             {/* Coupons */}
             <Card className="bg-white p-6">
-               <h2 className="section-heading-sm mb-4">Meine Coupons</h2>
+               <h2 className="section-heading-sm mb-4">
+                  {t("account.coupons.title")}
+               </h2>
 
                {couponsLoading ? (
                   <div className="flex items-center justify-center py-8">
@@ -424,8 +445,7 @@ export default function AccountPage() {
                   <div className="flex flex-col items-center text-center gap-3 py-8">
                      <Tag className="w-8 h-8 text-muted-foreground" />
                      <p className="text-muted-foreground text-sm max-w-xs">
-                        Du hast noch keine Coupons. VIP-Tickets und Gutscheine
-                        erscheinen hier mit ihrem Einlösecode.
+                        {t("account.coupons.empty")}
                      </p>
                   </div>
                ) : (
@@ -447,7 +467,7 @@ export default function AccountPage() {
                            </div>
                            {coupon.status === "EXHAUSTED" && (
                               <Badge className="px-2.5 py-1 bg-secondary text-muted-foreground shrink-0">
-                                 Aufgebraucht
+                                 {t("account.coupons.exhausted")}
                               </Badge>
                            )}
                         </div>
@@ -461,7 +481,7 @@ export default function AccountPage() {
                className="w-full inline-flex items-center justify-center gap-2 font-bold transition-all rounded-xl text-sm px-6 py-3 bg-white border border-red-200 text-red-600 hover:bg-red-50"
             >
                <LogOut className="w-4 h-4" />
-               Abmelden
+               {t("account.logout")}
             </button>
          </div>
       </div>

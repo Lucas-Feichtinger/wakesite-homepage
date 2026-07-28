@@ -40,6 +40,7 @@ import com.company.pricing.domain.model.ProductOrder;
 import com.company.pricing.domain.repository.ProductOrderRepository;
 import com.company.pricing.domain.repository.ProductRepository;
 import com.company.pricing.domain.service.CouponService;
+import com.company.pricing.domain.service.PriceService;
 
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.exceptions.HttpStatusException;
@@ -65,6 +66,7 @@ public class BookingSessionService {
     private final ProductOrderRepository productOrderRepository;
     private final ProductRepository productRepository;
     private final CouponService couponService;
+    private final PriceService priceService;
 
     public BookingSessionService(ScheduledSessionRepository sessionRepository,
             SessionTypeRepository sessionTypeRepository,
@@ -74,7 +76,8 @@ public class BookingSessionService {
             BookingConfirmationMailer confirmationMailer,
             ProductOrderRepository productOrderRepository,
             ProductRepository productRepository,
-            CouponService couponService) {
+            CouponService couponService,
+            PriceService priceService) {
         this.sessionRepository = sessionRepository;
         this.sessionTypeRepository = sessionTypeRepository;
         this.bookingRepository = bookingRepository;
@@ -84,6 +87,32 @@ public class BookingSessionService {
         this.productOrderRepository = productOrderRepository;
         this.productRepository = productRepository;
         this.couponService = couponService;
+        this.priceService = priceService;
+    }
+
+    private BigDecimal computeSharedBookingAmount(SessionType type, List<TicketGearRequest> tickets) {
+        BigDecimal amount = BigDecimal.ZERO;
+        for (TicketGearRequest ticket : tickets) {
+            BigDecimal unitPrice = "CHILD".equals(ticket.ticketType()) ? type.getPriceChild() : type.getPriceAdult();
+            amount = amount.add(unitPrice);
+            amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit())));
+        }
+        return amount.setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal computeExclusiveRentalAmount(ScheduledSession session, List<TicketGearRequest> tickets) {
+        SessionType rentalType = requireSessionTypeByCode("RENTAL");
+        long hours = Duration.between(session.getStartTime(), session.getEndTime()).toHours();
+        BigDecimal amount = rentalType.getPriceAdult()
+                .add(priceService.getRentalExtraHourPrice().multiply(BigDecimal.valueOf(Math.max(0, hours - 1))));
+
+        if (tickets != null && !tickets.isEmpty()) {
+            for (TicketGearRequest ticket : tickets) {
+                amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit())));
+            }
+        }
+
+        return amount.setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
     private SessionType requireSessionTypeByCode(String code) {
@@ -218,7 +247,7 @@ public class BookingSessionService {
     @Transactional
     public ScheduledSession update(UUID id, SessionUpdateRequest request) {
         ScheduledSession session = sessionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Session not found."));
 
         SessionType type = requireSessionTypeByCode(request.sessionType());
         session.setSessionTypeId(type.getId());
@@ -238,7 +267,7 @@ public class BookingSessionService {
     @Transactional
     public void delete(UUID id) {
         ScheduledSession session = sessionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Session not found."));
         session.setDeletedAt(LocalDateTime.now());
         session.setUpdatedAt(LocalDateTime.now());
         sessionRepository.update(session);
@@ -247,7 +276,7 @@ public class BookingSessionService {
     @Transactional
     public ScheduledSession assignEmployees(UUID sessionId, AssignEmployeesRequest request) {
         ScheduledSession session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Session not found."));
 
         Iterable<User> foundUsers = authenticationRepository.findAllById(request.employeeIds());
 
@@ -256,7 +285,7 @@ public class BookingSessionService {
                 .toList();
 
         if (employees.size() != request.employeeIds().size()) {
-            throw new RuntimeException("One or more users were not found or are not employees");
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "One or more users were not found or are not employees.");
         }
 
         session.setAssignedEmployees(new HashSet<>(employees));
@@ -285,10 +314,10 @@ public class BookingSessionService {
                         "Only lift rental sessions can be booked exclusively.");
             }
             return createExclusiveBooking(session, customer, request.contactName(), request.contactPhone(),
-                    request.partySize(), null, request.tickets(),
-                    request.couponCode(), request.ticketAmount(), request.orderTotal());
+                    request.partySize(), null, request.tickets(), request.couponCode());
         }
 
+        SessionType type = requireSessionTypeByCode(session.getSessionType());
         List<TicketGearRequest> tickets = request.tickets();
         validateTickets(tickets, MAX_TICKETS_PER_BOOKING);
 
@@ -316,7 +345,8 @@ public class BookingSessionService {
         bookingTicketRepository.saveAll(buildTicketEntities(booking.getId(), tickets));
 
         if (request.couponCode() != null) {
-            couponService.redeem(request.couponCode(), request.ticketAmount(), request.orderTotal(), booking.getId());
+            BigDecimal amount = computeSharedBookingAmount(type, tickets);
+            couponService.redeem(request.couponCode(), amount, amount, booking.getId());
         }
 
         session.setBookedCount(session.getBookedCount() + requestedTicketCount);
@@ -332,7 +362,7 @@ public class BookingSessionService {
 
     private ScheduledSession createExclusiveBooking(ScheduledSession session, User customer, String contactName,
             String contactPhone, Integer requestedPartySize, String liftPreference, List<TicketGearRequest> tickets,
-            String couponCode, BigDecimal ticketAmount, BigDecimal orderTotal) {
+            String couponCode) {
         if (session.getBookedCount() > 0) {
             throw new HttpStatusException(HttpStatus.CONFLICT,
                     "This slot already has bookings and can no longer be rented exclusively.");
@@ -360,7 +390,8 @@ public class BookingSessionService {
         }
 
         if (couponCode != null) {
-            couponService.redeem(couponCode, ticketAmount, orderTotal, booking.getId());
+            BigDecimal amount = computeExclusiveRentalAmount(session, tickets);
+            couponService.redeem(couponCode, amount, amount, booking.getId());
         }
 
         session.setBookedCount(partySize);
@@ -464,8 +495,7 @@ public class BookingSessionService {
         session.setDescription("Exclusive lift rental");
 
         return createExclusiveBooking(session, customer, request.contactName(), request.contactPhone(),
-                null, request.liftPreference(), request.tickets(),
-                request.couponCode(), request.ticketAmount(), request.orderTotal());
+                null, request.liftPreference(), request.tickets(), request.couponCode());
     }
 
     @Transactional(readOnly = true)

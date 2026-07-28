@@ -5,6 +5,7 @@ import io.micronaut.data.annotation.Id;
 import io.micronaut.data.annotation.MappedEntity;
 import io.micronaut.data.annotation.MappedProperty;
 import io.micronaut.serde.annotation.Serdeable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -23,10 +24,10 @@ public class Product {
     private String description;
 
     @MappedProperty("price_child")
-    private String priceChild;
+    private BigDecimal priceChild;
 
     @MappedProperty("price_adult")
-    private String priceAdult;
+    private BigDecimal priceAdult;
 
     @MappedProperty("sort_order")
     private Integer sortOrder;
@@ -75,19 +76,19 @@ public class Product {
         this.description = description;
     }
 
-    public String getPriceChild() {
+    public BigDecimal getPriceChild() {
         return priceChild;
     }
 
-    public void setPriceChild(String priceChild) {
+    public void setPriceChild(BigDecimal priceChild) {
         this.priceChild = priceChild;
     }
 
-    public String getPriceAdult() {
+    public BigDecimal getPriceAdult() {
         return priceAdult;
     }
 
-    public void setPriceAdult(String priceAdult) {
+    public void setPriceAdult(BigDecimal priceAdult) {
         this.priceAdult = priceAdult;
     }
 

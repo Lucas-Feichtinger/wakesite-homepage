@@ -1,4 +1,5 @@
 import { Minus, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { HourAvailability } from "../booking-dto";
 import { Card } from "../../../components/ui";
 
@@ -27,18 +28,20 @@ export function RentalTimePicker({
    onSelectHour,
    onDurationChange,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
       <Card className="p-5 sm:p-6">
          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-            Startzeit
+            {t("booking.liftRental.startTime")}
          </p>
          {loading ? (
             <div className="rounded-xl border border-border bg-secondary/40 p-6 text-center text-sm text-muted-foreground">
-               Verfügbarkeit wird geladen...
+               {t("booking.liftRental.availabilityLoading")}
             </div>
          ) : (
             <>
-               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-4">
+               <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2 mb-4">
                   {availability.map((entry) => {
                      const hour = Number(entry.hour.slice(0, 2));
                      const selected = startHour === hour;
@@ -66,7 +69,7 @@ export function RentalTimePicker({
                   <div className="rounded-xl border-2 border-primary bg-secondary/40 p-4 flex items-center justify-between gap-4">
                      <div>
                         <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                           Mietdauer
+                           {t("booking.liftRental.rentalDuration")}
                         </p>
                         <p className="font-display text-lg font-black text-foreground">
                            {timeLabel}

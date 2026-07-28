@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Ticket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../authentication/auth-context";
 import { priceOrderApi } from "./price-order-api";
 import { Card, Container } from "../../../components/ui";
@@ -16,12 +17,13 @@ import { PriceLoadGuard } from "./price-load-guard";
 import { CouponValuePicker } from "./coupon-value-picker";
 
 export default function CouponBookingPage() {
+   const { t } = useTranslation();
    const { priceId } = useParams<{ priceId: string }>();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
    const { price, loading, loadError } = usePriceLookup(
       priceId,
-      "Gutschein konnte nicht geladen werden.",
+      t("booking.direct.loadErrorCoupon"),
    );
 
    const [couponValue, setCouponValue] = useState<number>(20);
@@ -50,7 +52,9 @@ export default function CouponBookingPage() {
          setCouponCodes(response.couponCodes ?? []);
          setConfirmed(true);
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Buchung fehlgeschlagen.");
+         setError(
+            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+         );
       } finally {
          setSubmitting(false);
       }
@@ -61,11 +65,12 @@ export default function CouponBookingPage() {
          {(price) => (
             <main className="min-h-screen pt-16 pb-16 bg-background">
                <CheckoutHero
-                  step="Schritt 2 von 2 · Buchungsdetails"
+                  step={t("booking.detailsPage.step")}
                   title={price.name}
                   subtitle={
                      <>
-                        <Ticket className="w-4 h-4 shrink-0" /> Direktbuchung
+                        <Ticket className="w-4 h-4 shrink-0" />{" "}
+                        {t("booking.direct.directBooking")}
                      </>
                   }
                />
@@ -73,23 +78,30 @@ export default function CouponBookingPage() {
                <Container className="max-w-4xl mt-8 space-y-6">
                   {confirmed ? (
                      <BookingConfirmation
-                        message={`Deine Buchung für „${price.name}“ ist eingegangen. Wir melden uns bei Bedarf telefonisch.`}
+                        message={t("booking.direct.confirmedMessage", {
+                           name: price.name,
+                        })}
                         rows={[
                            {
-                              label: "Gutschein",
+                              label: t("booking.direct.coupon"),
                               value: formatEuroAmount(couponValue),
                            },
                            ...(couponCodes.length > 0
-                              ? [{ label: "Gutscheincode", value: couponCodes.join(", ") }]
+                              ? [
+                                   {
+                                      label: t("booking.direct.couponCode"),
+                                      value: couponCodes.join(", "),
+                                   },
+                                ]
                               : []),
                            {
-                              label: "Kontakt",
+                              label: t("booking.detailsPage.contact"),
                               value: `${contactName} / ${contactPhone}`,
                            },
                         ]}
                      />
                   ) : !user ? (
-                     <AuthRequiredCard message="Du brauchst ein Konto, um diesen Gutschein zu kaufen. Deine Auswahl bleibt erhalten." />
+                     <AuthRequiredCard message={t("booking.direct.authRequiredCoupon")} />
                   ) : (
                      <>
                         <Card className="p-6 sm:p-8">
@@ -107,14 +119,14 @@ export default function CouponBookingPage() {
                            directPricing={{
                               rows: [
                                  {
-                                    label: "Gutschein",
+                                    label: t("booking.direct.coupon"),
                                     value: formatEuroAmount(couponValue),
                                  },
                               ],
                               total: couponValue,
                            }}
                            submitting={submitting}
-                           submitLabel="Buchung bestätigen"
+                           submitLabel={t("booking.detailsPage.confirmBooking")}
                            error={error}
                            onSubmit={(e) => handleSubmit(e, price.id)}
                         />

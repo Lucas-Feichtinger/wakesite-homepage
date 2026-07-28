@@ -7,14 +7,9 @@ export type TicketGear = {
    ticketType?: "ADULT" | "CHILD";
 };
 
-export const LIFT_PRICES: Record<PriceKind, Record<LiftPref, number>> = {
-   shared: { regular: 45, pro: 59 },
-   exclusive: { regular: 360, pro: 480 },
-};
-
-export const UNIT_LABEL: Record<PriceKind, string> = {
-   shared: "/ Person",
-   exclusive: "/ Miete",
+export const LIFT_PRICES: Record<PriceKind, number> = {
+   shared: 45,
+   exclusive: 360,
 };
 
 export const GEAR_PRICES = { boardBeginner: 10, boardPro: 20, wetsuit: 8 };

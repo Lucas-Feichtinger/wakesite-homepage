@@ -16,6 +16,7 @@ import com.company.booking.interfaces.rest.dto.LiftRentalRequest;
 import com.company.booking.interfaces.rest.dto.SessionBookingRequest;
 import com.company.booking.interfaces.rest.dto.SessionCreateRequest;
 import com.company.booking.interfaces.rest.dto.SessionUpdateRequest;
+import jakarta.validation.Valid;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -52,13 +53,13 @@ public class BookingSessionController {
 
     @Secured("ADMIN")
     @Post
-    public ScheduledSession create(@Body SessionCreateRequest request) {
+    public ScheduledSession create(@Valid @Body SessionCreateRequest request) {
         return service.create(request);
     }
 
     @Secured("ADMIN")
     @Put("/{id}")
-    public ScheduledSession update(UUID id, @Body SessionUpdateRequest request) {
+    public ScheduledSession update(UUID id, @Valid @Body SessionUpdateRequest request) {
         return service.update(id, request);
     }
 
@@ -70,17 +71,17 @@ public class BookingSessionController {
 
     @Secured("ADMIN")
     @Post("/{id}/employees")
-    public ScheduledSession assignEmployees(UUID id, @Body AssignEmployeesRequest request) {
+    public ScheduledSession assignEmployees(UUID id, @Valid @Body AssignEmployeesRequest request) {
         return service.assignEmployees(id, request);
     }
 
     @Post("/{id}/book")
-    public ScheduledSession book(UUID id, Authentication authentication, @Body SessionBookingRequest request) {
+    public ScheduledSession book(UUID id, Authentication authentication, @Valid @Body SessionBookingRequest request) {
         return service.book(id, authentication.getName(), request);
     }
 
     @Post("/rentals")
-    public ScheduledSession bookLiftRental(Authentication authentication, @Body LiftRentalRequest request) {
+    public ScheduledSession bookLiftRental(Authentication authentication, @Valid @Body LiftRentalRequest request) {
         return service.bookLiftRental(authentication.getName(), request);
     }
 

@@ -12,6 +12,7 @@ import io.micronaut.security.annotation.Secured;
 import io.micronaut.security.authentication.Authentication;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
+import jakarta.validation.Valid;
 
 import com.company.pricing.domain.service.CouponService;
 import com.company.pricing.interfaces.rest.dto.CouponPreviewRequest;
@@ -38,8 +39,10 @@ public class CouponController {
         return service.findMine(authentication.getName());
     }
 
+    // Read-only estimate; never persisted or trusted by CouponService.redeem(), so client-supplied
+    // amounts here are intentionally out of scope for server-side price validation.
     @Post("/{code}/preview")
-    public CouponPreviewResponse preview(@PathVariable String code, @Body CouponPreviewRequest request) {
+    public CouponPreviewResponse preview(@PathVariable String code, @Valid @Body CouponPreviewRequest request) {
         return service.preview(code, request.ticketAmount(), request.orderTotal());
     }
 }

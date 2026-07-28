@@ -1,4 +1,11 @@
 {
+   "errors": {
+      "requestFailed": "Anfrage fehlgeschlagen.",
+      "bookingFailed": "Buchung fehlgeschlagen.",
+      "invalidCoupon": "Ungültiger Gutscheincode.",
+      "invalidCredentials": "Ungültige E-Mail oder ungültiges Passwort.",
+      "registrationFailed": "Registrierung fehlgeschlagen."
+   },
    "header": {
       "about": "Über uns",
       "learn": "Park Setup",
@@ -11,6 +18,74 @@
       "logout": "Abmelden",
       "login": "Anmelden",
       "bookNow": "Jetzt buchen"
+   },
+   "auth": {
+      "login": {
+         "title": "Anmelden",
+         "subtitle": "Willkommen zurück zu deiner WakeSite!",
+         "email": "E-Mail",
+         "password": "Passwort",
+         "submit": "Anmelden",
+         "noAccount": "Noch kein Konto?",
+         "register": "Registrieren",
+         "demoCredentials": "Demo credentials"
+      },
+      "register": {
+         "title": "Registrieren",
+         "subtitle": "Erstelle dein WakeSite-Konto",
+         "email": "E-Mail",
+         "firstName": "Vorname",
+         "lastName": "Nachname",
+         "phone": "Telefon",
+         "password": "Passwort",
+         "confirmPassword": "Passwort bestätigen",
+         "passwordMismatch": "Die Passwörter stimmen nicht überein",
+         "submit": "Registrieren",
+         "hasAccount": "Bereits ein Konto?",
+         "login": "Anmelden"
+      }
+   },
+   "account": {
+      "profile": {
+         "title": "Profil",
+         "email": "E-Mail",
+         "firstName": "Vorname",
+         "lastName": "Nachname",
+         "phone": "Telefon",
+         "save": "Speichern",
+         "saved": "Profil gespeichert.",
+         "saveFailed": "Speichern fehlgeschlagen."
+      },
+      "password": {
+         "title": "Passwort ändern",
+         "current": "Aktuelles Passwort",
+         "new": "Neues Passwort",
+         "confirmNew": "Neues Passwort bestätigen",
+         "mismatch": "Die neuen Passwörter stimmen nicht überein.",
+         "submit": "Passwort ändern",
+         "changed": "Passwort geändert.",
+         "changeFailed": "Passwort ändern fehlgeschlagen."
+      },
+      "language": {
+         "title": "Sprache"
+      },
+      "bookings": {
+         "title": "Meine Buchungen",
+         "empty": "Du hast noch keine Buchungen. Sobald du eine Session buchst, erscheint sie hier.",
+         "bookSession": "Session buchen",
+         "noFixedDate": "Kein fester Termin",
+         "past": "Vergangen",
+         "upcoming": "Bevorstehend",
+         "statusConfirmed": "Bestätigt",
+         "statusCancelled": "Storniert",
+         "priorityLabel": "Fast-Lane-Vorrang · kein fester Termin"
+      },
+      "coupons": {
+         "title": "Meine Coupons",
+         "empty": "Du hast noch keine Coupons. VIP-Tickets und Gutscheine erscheinen hier mit ihrem Einlösecode.",
+         "exhausted": "Aufgebraucht"
+      },
+      "logout": "Abmelden"
    },
    "footer": {
       "tagline": "Der See ruft. Anfänger, Familien und Profis — alle gehören aufs Wasser.",
@@ -317,6 +392,250 @@
          "label": "News & Events",
          "title": "DAS ERWARTET DICH",
          "description": "Season-Updates, besondere Abende und Camp-Termine – alles, was am See los ist."
+      },
+      "testimonials": {
+         "eyebrow": "Geschichten vom Wasser",
+         "titleLine1": "DIE FAHRT SPRICHT",
+         "titleLine2": "FÜR SICH.",
+         "items": [
+            {
+               "name": "Sarah & Tom Kramer",
+               "role": "Familie aus Austin, TX",
+               "text": "Wir haben unsere drei Kinder mitgebracht – 8, 11 und 14 Jahre alt – und am Ende des Tages ist jedes von ihnen gefahren. Die Trainer haben es total sicher und wahnsinnig lustig gemacht. Wir planen schon den nächsten Sommer.",
+               "alt": "Familie springt auf einem Steg am See"
+            },
+            {
+               "name": "Marcus Delgado",
+               "role": "Fortgeschrittener Rider",
+               "text": "Nach drei Monaten Training habe ich hier meinen ersten Tantrum gelandet. Die Coaches erklären jeden Trick Schritt für Schritt. Die Community feuert sich gegenseitig an – das habe ich in keinem anderen Sport erlebt.",
+               "alt": "Wakeboarder fährt auf dem Wasser"
+            },
+            {
+               "name": "Lily Chen, 12 Jahre",
+               "role": "Anfängerin",
+               "text": "Am Anfang hatte ich richtig Angst, aber nach 20 Minuten bin ich schon allein über die Wake gefahren! Das war der beste Teil meines ganzen Sommers. Nächstes Mal probier ich den 180er!",
+               "alt": "Person springt ins Seewasser"
+            }
+         ]
+      }
+   },
+   "booking": {
+      "hero": {
+         "backToCalendar": "Zurück zum Kalender"
+      },
+      "ticketStepper": {
+         "label": "Anzahl Tickets",
+         "max": "max. {{count}}"
+      },
+      "equipment": {
+         "title": "Ausrüstung",
+         "ownBoard": "Eigenes Board",
+         "ownBoardSub": "Selbst mitbringen · inklusive",
+         "beginnerBoard": "Beginner Board",
+         "proBoard": "Pro Board",
+         "surchargeSub": "+€{{price}} Aufpreis",
+         "wetsuit": "Neoprenanzug",
+         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar"
+      },
+      "ticketType": {
+         "title": "Ticket-Typ",
+         "totalTickets_one": "{{count}} Ticket insgesamt",
+         "totalTickets_other": "{{count}} Tickets insgesamt",
+         "adults": "Erwachsene",
+         "adultsSub": "Ab 14 Jahren",
+         "children": "Kinder",
+         "childrenSub": "Bis 13 Jahren"
+      },
+      "liftPreference": {
+         "title": "Lift-Präferenz",
+         "optional": "Optional",
+         "disclaimer": "Unverbindlich – das Team entscheidet vor Ort, welcher Lift zu dir passt.",
+         "regular": {
+            "name": "Regular Lift",
+            "description": "Viel Platz und kleine Feature für entspannte Runden.",
+            "features": ["Box", "Rooftop", "Small Kicker"]
+         },
+         "pro": {
+            "name": "Pro Lift",
+            "description": "Größere Features für erfahrene Rider.",
+            "features": ["Elephant", "Transfer", "Medium Kicker"]
+         }
+      },
+      "paymentMethod": {
+         "title": "Zahlungsmethode",
+         "paypal": "PayPal",
+         "card": "Visa",
+         "onSite": "Bar / Vor Ort"
+      },
+      "coupon": {
+         "title": "Gutscheincode",
+         "addLink": "Gutscheincode hinzufügen",
+         "placeholder": "z.B. VIP-A1B2C3",
+         "redeem": "Einlösen",
+         "invalid": "Ungültiger Gutscheincode.",
+         "applied": "{{code}} eingelöst — {{amount}} Rabatt",
+         "remaining": "({{amount}} Restguthaben)"
+      },
+      "priceBreakdown": {
+         "title": "Preisübersicht",
+         "ticket_one": "{{count}} Ticket",
+         "ticket_other": "{{count}} Tickets",
+         "preview": "Vorschau",
+         "estimatedPrice": "Geschätzter Preis",
+         "disclaimerWithPayment": "Unverbindliche Vorschau. Die gewählte Zahlungsart dient nur der Vorauswahl — Online-Zahlung folgt in Kürze, vor Ort ist Barzahlung immer möglich.",
+         "disclaimerNoPayment": "Unverbindliche Vorschau. Bezahlung erfolgt bar oder mit Karte vor Ort — Online-Zahlung folgt in Kürze.",
+         "groupSize": "Gruppengröße",
+         "groupSizeMax": " (max. {{max}})",
+         "submitting": "Wird gebucht..."
+      },
+      "pricing": {
+         "sharedSession": "Gemeinsame Session",
+         "exclusiveLiftRental": "Exklusive Lift-Miete",
+         "proBoard_one": "Pro Board",
+         "proBoard_other": "Pro Board ({{count}}x)",
+         "beginnerBoard_one": "Beginner Board",
+         "beginnerBoard_other": "Beginner Board ({{count}}x)",
+         "wetsuit_one": "Neoprenanzug",
+         "wetsuit_other": "Neoprenanzug ({{count}}x)",
+         "coupon": "Gutschein ({{code}})"
+      },
+      "topSummary": {
+         "soldOut": "Ausgebucht",
+         "almostFull": "Fast voll",
+         "available": "Frei",
+         "hostedBy": "Betreut von"
+      },
+      "authRequired": {
+         "title": "Zum Buchen anmelden",
+         "login": "Anmelden"
+      },
+      "confirmation": {
+         "title": "DU BIST GEBUCHT!",
+         "backHome": "Zurück zur Startseite"
+      },
+      "info": {
+         "title": "Mehr Informationen",
+         "included": "Enthalten",
+         "includedText": "All-you-can-ride – 3 Stunden Fahrspaß am Lift sind inklusive.",
+         "toBring": "Zum Mitbringen",
+         "toBringText": "Badehose oder Bikini, ein Handtuch – und gute Laune!",
+         "languages": "Sprachen",
+         "languagesText": "Wir sprechen Deutsch, Englisch und Ungarisch.",
+         "requirements": "Anforderungen",
+         "requirementsText": "Einmal pro Jahr braucht jede:r einen unterschriebenen Haftungsausschluss – bequem vorab online oder direkt bei uns vor Ort. Unter 18-Jährige brauchen zusätzlich die Zustimmung eines Erziehungsberechtigten; das Formular dafür gibt's ebenfalls auf unserer Website.",
+         "waiverLink": "Haftungsausschluss online unterschreiben"
+      },
+      "stickyBar": {
+         "total": "Gesamt"
+      },
+      "gearPicker": {
+         "ownBoard": "Eigenes Board",
+         "ownBoardSub": "Selbst mitbringen",
+         "beginnerBoard": "Beginner Board",
+         "proBoard": "Pro Board",
+         "surcharge": "+€{{price}} Aufpreis",
+         "wetsuit": "Neoprenanzug",
+         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar"
+      },
+      "ticketGearCard": {
+         "ticketLabel": "Ticket {{index}}",
+         "adult": "Erwachsener",
+         "child": "Kind"
+      },
+      "detailsPage": {
+         "step": "Schritt 2 von 2 · Buchungsdetails",
+         "loading": "Wird geladen...",
+         "notFound": "Session nicht gefunden.",
+         "confirmedMessage": "Du hast dir Plätze in dieser Session gesichert.",
+         "date": "Datum",
+         "time": "Uhrzeit",
+         "type": "Art",
+         "sharedSessionType": "Gemeinsame Session",
+         "tickets": "Tickets",
+         "ticketsSplit": "{{adults}} Erwachsene, {{children}} Kinder",
+         "contact": "Kontakt",
+         "notBookable": "Dieser Slot ist online nicht mehr buchbar.",
+         "authRequiredMessage": "Du brauchst ein Konto, um diesen Slot zu reservieren.",
+         "confirmBooking": "Buchung bestätigen",
+         "bookingFailed": "Buchung fehlgeschlagen.",
+         "durationHours_one": "{{count}} Std",
+         "durationHours_other": "{{count}} Std",
+         "durationMinutes_one": "{{count}} Min",
+         "durationMinutes_other": "{{count}} Min"
+      },
+      "calendar": {
+         "sessionTypes": {
+            "beginner": "Beginner Session",
+            "advanced": "Advanced Session",
+            "rental": "Lift Rentals",
+            "camp": "Summer Camp",
+            "evening": "Evening Session"
+         },
+         "allSessions": "Alle Sessions",
+         "sessionsLoading": "Sessions werden geladen...",
+         "calendarTab": "Kalender",
+         "rentalTab": "Lift mieten",
+         "anyDay": "Beliebiger Tag",
+         "heroEyebrow": "Neusiedler See",
+         "heroTitleLine1": "SESSION",
+         "heroTitleHighlight": "BUCHEN",
+         "heroDescription": "Wähle einen freien Slot im Kalender oder miete dir deinen eigenen Lift.",
+         "time": "Zeit",
+         "today": "Heute",
+         "quickAccess": "Schnellzugriff",
+         "statusAvailable": "Frei",
+         "statusPartial": "Fast voll",
+         "statusFull": "Voll",
+         "statusLimited": "Begrenzt",
+         "statusSoldOut": "Ausgebucht",
+         "weekdaysShort": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+      },
+      "direct": {
+         "loadErrorTicket": "Ticket konnte nicht geladen werden.",
+         "loadErrorCoupon": "Gutschein konnte nicht geladen werden.",
+         "directBooking": "Direktbuchung",
+         "noFixedDate": "Ohne festen Termin",
+         "confirmedMessage": "Deine Buchung für „{{name}}“ ist eingegangen. Wir melden uns bei Bedarf telefonisch.",
+         "priorityConfirmedMessage": "Dein Priority-Ticket ist bereit. Komm einfach vorbei, solange der Lift in Betrieb ist, und melde dich am Steg.",
+         "authRequiredTicket": "Du brauchst ein Konto, um dieses Ticket zu buchen. Deine Auswahl bleibt erhalten.",
+         "authRequiredCoupon": "Du brauchst ein Konto, um diesen Gutschein zu kaufen. Deine Auswahl bleibt erhalten.",
+         "ticket": "Ticket",
+         "quantity": "Menge",
+         "priceAdult": "Preis (Erwachsene)",
+         "children": "Kinder",
+         "adults": "Erwachsene",
+         "coupon": "Gutschein",
+         "couponCode": "Gutscheincode",
+         "ticketType": "Ticket-Typ",
+         "recipient": "Empfänger",
+         "discountCodes": "Rabattcode(s)",
+         "ticketCountMax": "Anzahl Tickets (max. {{max}})",
+         "value": "Wert",
+         "giftForSomeoneElse": "Für jemand anderen kaufen?",
+         "giftRecipientNote": "Wir hinterlegen den Namen der beschenkten Person.",
+         "firstName": "Vorname",
+         "lastName": "Nachname",
+         "adultCount_one": "Erwachsener",
+         "adultCount_other": "Erwachsener ({{count}}x)",
+         "childCount_one": "Kind",
+         "childCount_other": "Kind ({{count}}x)",
+         "couponLabelVip": "{{percent}}% Rabatt auf 1 Ticket · mehrfach einlösbar",
+         "couponLabelBalance": "{{remaining}} von {{original}} übrig"
+      },
+      "liftRental": {
+         "title": "PRIVATE",
+         "titleHighlight": "LIFT-MIETE",
+         "startTimeRequired": "Bitte wähle eine Startzeit.",
+         "confirmedMessage": "Der Lift ist exklusiv für deine Gruppe von {{count}} Personen reserviert.",
+         "groupSizeValue": "{{count}} Personen",
+         "lift": "Lift",
+         "authRequiredMessage": "Du brauchst ein Konto, um den Lift zu mieten. Deine ausgewählte Zeit bleibt erhalten.",
+         "confirmRental": "Lift-Miete bestätigen",
+         "timeOpen": "Zeit noch offen",
+         "timeRange": "{{start}} – {{end}} Uhr",
+         "startTime": "Startzeit",
+         "availabilityLoading": "Verfügbarkeit wird geladen...",
+         "rentalDuration": "Mietdauer"
       }
    }
 }

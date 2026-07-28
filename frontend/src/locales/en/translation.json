@@ -1,4 +1,11 @@
 {
+   "errors": {
+      "requestFailed": "Request failed.",
+      "bookingFailed": "Booking failed.",
+      "invalidCoupon": "Invalid coupon code.",
+      "invalidCredentials": "Invalid email or password.",
+      "registrationFailed": "Registration failed."
+   },
    "header": {
       "about": "About",
       "learn": "Park Setup",
@@ -11,6 +18,74 @@
       "logout": "Log Out",
       "login": "Log In",
       "bookNow": "Book Now"
+   },
+   "auth": {
+      "login": {
+         "title": "Log In",
+         "subtitle": "Welcome back to your WakeSite!",
+         "email": "Email",
+         "password": "Password",
+         "submit": "Log In",
+         "noAccount": "No account yet?",
+         "register": "Register",
+         "demoCredentials": "Demo credentials"
+      },
+      "register": {
+         "title": "Register",
+         "subtitle": "Create your WakeSite account",
+         "email": "Email",
+         "firstName": "First Name",
+         "lastName": "Last Name",
+         "phone": "Phone",
+         "password": "Password",
+         "confirmPassword": "Confirm Password",
+         "passwordMismatch": "Passwords don't match",
+         "submit": "Register",
+         "hasAccount": "Already have an account?",
+         "login": "Log In"
+      }
+   },
+   "account": {
+      "profile": {
+         "title": "Profile",
+         "email": "Email",
+         "firstName": "First Name",
+         "lastName": "Last Name",
+         "phone": "Phone",
+         "save": "Save",
+         "saved": "Profile saved.",
+         "saveFailed": "Failed to save."
+      },
+      "password": {
+         "title": "Change Password",
+         "current": "Current Password",
+         "new": "New Password",
+         "confirmNew": "Confirm New Password",
+         "mismatch": "The new passwords don't match.",
+         "submit": "Change Password",
+         "changed": "Password changed.",
+         "changeFailed": "Failed to change password."
+      },
+      "language": {
+         "title": "Language"
+      },
+      "bookings": {
+         "title": "My Bookings",
+         "empty": "You don't have any bookings yet. Once you book a session, it'll show up here.",
+         "bookSession": "Book a Session",
+         "noFixedDate": "No Fixed Date",
+         "past": "Past",
+         "upcoming": "Upcoming",
+         "statusConfirmed": "Confirmed",
+         "statusCancelled": "Cancelled",
+         "priorityLabel": "Fast-lane priority · no fixed date"
+      },
+      "coupons": {
+         "title": "My Coupons",
+         "empty": "You don't have any coupons yet. VIP tickets and gift coupons will show up here with their redemption code.",
+         "exhausted": "Used Up"
+      },
+      "logout": "Log Out"
    },
    "footer": {
       "tagline": "The lake is calling. Beginners, families, and pros — everyone belongs on the water.",
@@ -317,6 +392,250 @@
          "label": "News & Events",
          "title": "WHAT'S COMING UP",
          "description": "Season updates, special nights, and camp openings — everything happening at the lake."
+      },
+      "testimonials": {
+         "eyebrow": "Stories from the Water",
+         "titleLine1": "THE RIDE SPEAKS",
+         "titleLine2": "FOR ITSELF.",
+         "items": [
+            {
+               "name": "Sarah & Tom Kramer",
+               "role": "Family from Austin, TX",
+               "text": "We brought our three kids — ages 8, 11, and 14 — and every one of them was up and riding by the end of the day. The instructors made it feel completely safe and ridiculously fun. We're already planning next summer.",
+               "alt": "Family jumping on a dock by the lake"
+            },
+            {
+               "name": "Marcus Delgado",
+               "role": "Intermediate rider",
+               "text": "I landed my first tantrum here after three months of sessions. The coaches break every trick down frame by frame. The community cheers each other on — it's unlike anything I've experienced in another sport.",
+               "alt": "Wakeboarder riding on water"
+            },
+            {
+               "name": "Lily Chen, age 12",
+               "role": "Beginner rider",
+               "text": "I was so scared at first but after 20 minutes I was crossing the wake by myself! It was the best part of my whole summer. Next time I'm going for the 180!",
+               "alt": "Person jumping into lake water"
+            }
+         ]
+      }
+   },
+   "booking": {
+      "hero": {
+         "backToCalendar": "Back to calendar"
+      },
+      "ticketStepper": {
+         "label": "Ticket Count",
+         "max": "max. {{count}}"
+      },
+      "equipment": {
+         "title": "Gear",
+         "ownBoard": "Own Board",
+         "ownBoardSub": "Bring your own · included",
+         "beginnerBoard": "Beginner Board",
+         "proBoard": "Pro Board",
+         "surchargeSub": "+€{{price}} surcharge",
+         "wetsuit": "Wetsuit",
+         "wetsuitSub": "+€{{price}} · All sizes available"
+      },
+      "ticketType": {
+         "title": "Ticket Type",
+         "totalTickets_one": "{{count}} ticket total",
+         "totalTickets_other": "{{count}} tickets total",
+         "adults": "Adults",
+         "adultsSub": "Age 14+",
+         "children": "Children",
+         "childrenSub": "Up to age 13"
+      },
+      "liftPreference": {
+         "title": "Lift Preference",
+         "optional": "Optional",
+         "disclaimer": "Non-binding – the team decides on-site which lift suits you.",
+         "regular": {
+            "name": "Regular Lift",
+            "description": "Plenty of room and small features for relaxed laps.",
+            "features": ["Box", "Rooftop", "Small Kicker"]
+         },
+         "pro": {
+            "name": "Pro Lift",
+            "description": "Bigger features for experienced riders.",
+            "features": ["Elephant", "Transfer", "Medium Kicker"]
+         }
+      },
+      "paymentMethod": {
+         "title": "Payment Method",
+         "paypal": "PayPal",
+         "card": "Visa",
+         "onSite": "Cash / On-Site"
+      },
+      "coupon": {
+         "title": "Coupon Code",
+         "addLink": "Add a coupon code",
+         "placeholder": "e.g. VIP-A1B2C3",
+         "redeem": "Redeem",
+         "invalid": "Invalid coupon code.",
+         "applied": "{{code}} redeemed — {{amount}} off",
+         "remaining": "({{amount}} balance remaining)"
+      },
+      "priceBreakdown": {
+         "title": "Price Summary",
+         "ticket_one": "{{count}} Ticket",
+         "ticket_other": "{{count}} Tickets",
+         "preview": "Preview",
+         "estimatedPrice": "Estimated Price",
+         "disclaimerWithPayment": "Non-binding preview. The selected payment method is only a preference — online payment is coming soon, cash on-site is always possible.",
+         "disclaimerNoPayment": "Non-binding preview. Payment is made by cash or card on-site — online payment is coming soon.",
+         "groupSize": "Group Size",
+         "groupSizeMax": " (max. {{max}})",
+         "submitting": "Booking..."
+      },
+      "pricing": {
+         "sharedSession": "Shared Session",
+         "exclusiveLiftRental": "Exclusive Lift Rental",
+         "proBoard_one": "Pro Board",
+         "proBoard_other": "Pro Board ({{count}}x)",
+         "beginnerBoard_one": "Beginner Board",
+         "beginnerBoard_other": "Beginner Board ({{count}}x)",
+         "wetsuit_one": "Wetsuit",
+         "wetsuit_other": "Wetsuit ({{count}}x)",
+         "coupon": "Coupon ({{code}})"
+      },
+      "topSummary": {
+         "soldOut": "Sold Out",
+         "almostFull": "Almost Full",
+         "available": "Open",
+         "hostedBy": "Hosted by"
+      },
+      "authRequired": {
+         "title": "Sign in to book",
+         "login": "Log In"
+      },
+      "confirmation": {
+         "title": "YOU'RE BOOKED!",
+         "backHome": "Back to Home"
+      },
+      "info": {
+         "title": "More Information",
+         "included": "Included",
+         "includedText": "All-you-can-ride – 3 hours of lift time included.",
+         "toBring": "What to Bring",
+         "toBringText": "Swim trunks or a bikini, a towel – and a good mood!",
+         "languages": "Languages",
+         "languagesText": "We speak German, English, and Hungarian.",
+         "requirements": "Requirements",
+         "requirementsText": "Everyone needs a signed liability waiver once a year – easily done online in advance or on-site with us. Under-18s additionally need a parent or guardian's consent; that form is also available on our website.",
+         "waiverLink": "Sign the waiver online"
+      },
+      "stickyBar": {
+         "total": "Total"
+      },
+      "gearPicker": {
+         "ownBoard": "Own Board",
+         "ownBoardSub": "Bring your own",
+         "beginnerBoard": "Beginner Board",
+         "proBoard": "Pro Board",
+         "surcharge": "+€{{price}} surcharge",
+         "wetsuit": "Wetsuit",
+         "wetsuitSub": "+€{{price}} · All sizes available"
+      },
+      "ticketGearCard": {
+         "ticketLabel": "Ticket {{index}}",
+         "adult": "Adult",
+         "child": "Child"
+      },
+      "detailsPage": {
+         "step": "Step 2 of 2 · Booking Details",
+         "loading": "Loading...",
+         "notFound": "Session not found.",
+         "confirmedMessage": "You've secured your spots in this session.",
+         "date": "Date",
+         "time": "Time",
+         "type": "Type",
+         "sharedSessionType": "Shared Session",
+         "tickets": "Tickets",
+         "ticketsSplit": "{{adults}} adults, {{children}} children",
+         "contact": "Contact",
+         "notBookable": "This slot is no longer bookable online.",
+         "authRequiredMessage": "You need an account to reserve this slot.",
+         "confirmBooking": "Confirm Booking",
+         "bookingFailed": "Booking failed.",
+         "durationHours_one": "{{count}} hr",
+         "durationHours_other": "{{count}} hrs",
+         "durationMinutes_one": "{{count}} min",
+         "durationMinutes_other": "{{count}} min"
+      },
+      "calendar": {
+         "sessionTypes": {
+            "beginner": "Beginner Session",
+            "advanced": "Advanced Session",
+            "rental": "Lift Rentals",
+            "camp": "Summer Camp",
+            "evening": "Evening Session"
+         },
+         "allSessions": "All Sessions",
+         "sessionsLoading": "Loading sessions...",
+         "calendarTab": "Calendar",
+         "rentalTab": "Rent a Lift",
+         "anyDay": "Any Day",
+         "heroEyebrow": "Neusiedler See",
+         "heroTitleLine1": "BOOK A",
+         "heroTitleHighlight": "SESSION",
+         "heroDescription": "Choose an open slot on the calendar or rent your own lift.",
+         "time": "Time",
+         "today": "Today",
+         "quickAccess": "Quick Access",
+         "statusAvailable": "Open",
+         "statusPartial": "Almost Full",
+         "statusFull": "Full",
+         "statusLimited": "Limited",
+         "statusSoldOut": "Sold Out",
+         "weekdaysShort": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+      },
+      "direct": {
+         "loadErrorTicket": "Couldn't load this ticket.",
+         "loadErrorCoupon": "Couldn't load this coupon.",
+         "directBooking": "Direct Booking",
+         "noFixedDate": "No Fixed Date",
+         "confirmedMessage": "Your booking for “{{name}}” has been received. We'll call you if needed.",
+         "priorityConfirmedMessage": "Your Priority ticket is ready. Just stop by while the lift is running and check in at the dock.",
+         "authRequiredTicket": "You need an account to book this ticket. Your selection will be kept.",
+         "authRequiredCoupon": "You need an account to buy this coupon. Your selection will be kept.",
+         "ticket": "Ticket",
+         "quantity": "Quantity",
+         "priceAdult": "Price (Adults)",
+         "children": "Children",
+         "adults": "Adults",
+         "coupon": "Coupon",
+         "couponCode": "Coupon Code",
+         "ticketType": "Ticket Type",
+         "recipient": "Recipient",
+         "discountCodes": "Discount Code(s)",
+         "ticketCountMax": "Ticket Count (max. {{max}})",
+         "value": "Value",
+         "giftForSomeoneElse": "Buying for someone else?",
+         "giftRecipientNote": "We'll put the recipient's name on file.",
+         "firstName": "First Name",
+         "lastName": "Last Name",
+         "adultCount_one": "Adult",
+         "adultCount_other": "Adult ({{count}}x)",
+         "childCount_one": "Child",
+         "childCount_other": "Child ({{count}}x)",
+         "couponLabelVip": "{{percent}}% off 1 ticket · reusable",
+         "couponLabelBalance": "{{remaining}} of {{original}} left"
+      },
+      "liftRental": {
+         "title": "PRIVATE",
+         "titleHighlight": "LIFT RENTAL",
+         "startTimeRequired": "Please choose a start time.",
+         "confirmedMessage": "The lift is exclusively reserved for your group of {{count}}.",
+         "groupSizeValue": "{{count}} people",
+         "lift": "Lift",
+         "authRequiredMessage": "You need an account to rent the lift. Your selected time will be kept.",
+         "confirmRental": "Confirm Rental",
+         "timeOpen": "Time not yet set",
+         "timeRange": "{{start}} – {{end}}",
+         "startTime": "Start Time",
+         "availabilityLoading": "Loading availability...",
+         "rentalDuration": "Rental Duration"
       }
    }
 }

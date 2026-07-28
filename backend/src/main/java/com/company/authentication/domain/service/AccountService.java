@@ -34,7 +34,10 @@ public class AccountService {
     public User updateProfile(String email, AccountUpdateRequest request) {
         User user = getCurrentUser(email);
 
-        if (request.email() != null) {
+        if (request.email() != null && !request.email().equalsIgnoreCase(user.getEmail())) {
+            authenticationRepository.findByEmail(request.email()).ifPresent(existing -> {
+                throw new HttpStatusException(HttpStatus.CONFLICT, "Email already registered.");
+            });
             user.setEmail(request.email());
         }
         user.setFirstName(request.firstName());

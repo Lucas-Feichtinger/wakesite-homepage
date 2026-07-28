@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { bookingSessionApi } from "../booking-api";
 import type { HourAvailability } from "../booking-dto";
 import { pricesApi } from "../../homepage/prices/prices-api";
@@ -30,6 +31,8 @@ function toLocalDateTime(isoDate: string, hour: number) {
 }
 
 export default function LiftRentalDetailsPage() {
+   const { t, i18n } = useTranslation();
+   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
    const location = useLocation();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
@@ -47,8 +50,9 @@ export default function LiftRentalDetailsPage() {
    const {
       pool,
       ownBoardCount,
+      adultCount,
       setTicketCount,
-      setTicketType,
+      adjustChildCount,
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
@@ -94,7 +98,9 @@ export default function LiftRentalDetailsPage() {
          .get()
          .then((items) => {
             if (!active) return;
-            setRentalPrice(items.find((p) => p.bookingType === "RENTAL") ?? null);
+            setRentalPrice(
+               items.find((p) => p.bookingType === "RENTAL") ?? null,
+            );
          })
          .catch(() => {
             /* description is a nice-to-have, fail silently */
@@ -128,7 +134,7 @@ export default function LiftRentalDetailsPage() {
       event.preventDefault();
       if (!date) return;
       if (startHour === null) {
-         setError("Bitte wähle eine Startzeit.");
+         setError(t("booking.liftRental.startTimeRequired"));
          return;
       }
 
@@ -144,12 +150,16 @@ export default function LiftRentalDetailsPage() {
             liftPreference,
             tickets: buildTicketRequests(pool, ownBoardCount),
             couponCode: appliedCoupon?.code,
-            ticketAmount: appliedCoupon ? couponAmounts.ticketAmount : undefined,
+            ticketAmount: appliedCoupon
+               ? couponAmounts.ticketAmount
+               : undefined,
             orderTotal: appliedCoupon ? couponAmounts.orderTotal : undefined,
          });
          setConfirmed(true);
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Booking failed.");
+         setError(
+            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+         );
       } finally {
          setSubmitting(false);
       }
@@ -159,7 +169,7 @@ export default function LiftRentalDetailsPage() {
       return <Navigate to="/booking-calendar?mode=rental" replace />;
    }
 
-   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString("de-AT", {
+   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale, {
       weekday: "long",
       day: "2-digit",
       month: "long",
@@ -168,16 +178,28 @@ export default function LiftRentalDetailsPage() {
    const endHour = startHour !== null ? startHour + duration : null;
    const timeLabel =
       startHour !== null
-         ? `${String(startHour).padStart(2, "0")}:00 – ${String(endHour).padStart(2, "0")}:00 Uhr`
-         : "Zeit noch offen";
+         ? t("booking.liftRental.timeRange", {
+              start: `${String(startHour).padStart(2, "0")}:00`,
+              end: `${String(endHour).padStart(2, "0")}:00`,
+           })
+         : t("booking.liftRental.timeOpen");
+   const showCheckout = Boolean(user) && !confirmed;
+   const liftName = t(
+      liftPreference === "pro"
+         ? "booking.liftPreference.pro.name"
+         : "booking.liftPreference.regular.name",
+   );
 
    return (
       <main className="min-h-screen pt-16 pb-16 bg-background">
          <CheckoutHero
-            step="Schritt 2 von 2 · Buchungsdetails"
+            step={t("booking.detailsPage.step")}
             title={
                <>
-                  PRIVATE <span className="text-orange-400">LIFT-MIETE</span>
+                  {t("booking.liftRental.title")}{" "}
+                  <span className="logo-heading font-black tracking-tight text-accent">
+                     {t("booking.liftRental.titleHighlight")}
+                  </span>
                </>
             }
             subtitle={
@@ -196,30 +218,39 @@ export default function LiftRentalDetailsPage() {
             }
          />
 
-         <Container className="max-w-4xl mt-8 space-y-6">
+         <Container
+            className={`${showCheckout ? "max-w-6xl" : "max-w-2xl"} mt-8 space-y-6`}
+         >
             {confirmed ? (
                <BookingConfirmation
-                  message={`Der Lift ist exklusiv für deine Gruppe von ${pool.ticketCount} Personen reserviert.`}
+                  message={t("booking.liftRental.confirmedMessage", {
+                     count: pool.ticketCount,
+                  })}
                   rows={[
-                     { label: "Datum", value: dateLabel },
-                     { label: "Uhrzeit", value: timeLabel },
-                     { label: "Art", value: "Exklusive Lift-Miete" },
+                     { label: t("booking.detailsPage.date"), value: dateLabel },
+                     { label: t("booking.detailsPage.time"), value: timeLabel },
                      {
-                        label: "Gruppengröße",
-                        value: `${pool.ticketCount} Personen`,
+                        label: t("booking.detailsPage.type"),
+                        value: t("booking.pricing.exclusiveLiftRental"),
                      },
                      {
-                        label: "Lift",
-                        value: liftPreference === "pro" ? "Pro Lift" : "Regular Lift",
+                        label: t("booking.priceBreakdown.groupSize"),
+                        value: t("booking.liftRental.groupSizeValue", {
+                           count: pool.ticketCount,
+                        }),
                      },
                      {
-                        label: "Kontakt",
+                        label: t("booking.liftRental.lift"),
+                        value: liftName,
+                     },
+                     {
+                        label: t("booking.detailsPage.contact"),
                         value: `${contactName} / ${contactPhone}`,
                      },
                   ]}
                />
             ) : !user ? (
-               <AuthRequiredCard message="Du brauchst ein Konto, um den Lift zu mieten. Deine ausgewählte Zeit bleibt erhalten." />
+               <AuthRequiredCard message={t("booking.liftRental.authRequiredMessage")} />
             ) : (
                <>
                   <RentalTimePicker
@@ -238,7 +269,8 @@ export default function LiftRentalDetailsPage() {
                      equipment={{
                         pool,
                         ownBoardCount,
-                        setTicketType,
+                        adultCount,
+                        adjustChildCount,
                         adjustBoard,
                         adjustOwnBoard,
                         adjustWetsuit,
@@ -247,7 +279,7 @@ export default function LiftRentalDetailsPage() {
                      onLiftPreferenceChange={setLiftPreference}
                      description={rentalPrice?.description}
                      submitting={submitting}
-                     submitLabel="Lift-Miete bestätigen"
+                     submitLabel={t("booking.liftRental.confirmRental")}
                      error={error}
                      onSubmit={handleSubmit}
                      onCouponApplied={(coupon, amounts) => {

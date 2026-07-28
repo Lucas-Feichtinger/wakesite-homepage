@@ -10,6 +10,7 @@ import io.micronaut.security.annotation.Secured;
 import io.micronaut.security.authentication.Authentication;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
+import jakarta.validation.Valid;
 
 import com.company.pricing.domain.service.PriceOrderService;
 import com.company.pricing.interfaces.rest.dto.PriceOrderRequest;
@@ -29,7 +30,7 @@ public class PriceOrderController {
     }
 
     @Post
-    public PriceOrderResponse create(Authentication authentication, @Body PriceOrderRequest request) {
+    public PriceOrderResponse create(Authentication authentication, @Valid @Body PriceOrderRequest request) {
         return service.create(authentication.getName(), request);
     }
 }

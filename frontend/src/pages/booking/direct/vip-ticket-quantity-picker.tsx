@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { TicketType } from "./price-order-dto";
 
 const INPUT_CLASSES =
@@ -24,10 +25,12 @@ export function VipTicketQuantityPicker({
    onQuantityChange,
    maxQuantity,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
       <>
          <div>
-            <label className={LABEL_CLASSES}>Ticket-Typ</label>
+            <label className={LABEL_CLASSES}>{t("booking.direct.ticketType")}</label>
             <div className="grid grid-cols-2 gap-3">
                {(["ADULT", "CHILD"] as TicketType[]).map((type) => {
                   const active = ticketType === type;
@@ -43,7 +46,9 @@ export function VipTicketQuantityPicker({
                         }`}
                      >
                         <p className="font-display text-base font-black text-foreground">
-                           {type === "ADULT" ? "Erwachsener" : "Kind"}
+                           {type === "ADULT"
+                              ? t("booking.ticketGearCard.adult")
+                              : t("booking.ticketGearCard.child")}
                         </p>
                         <p className="font-display text-lg font-black text-primary mt-1.5">
                            {type === "ADULT" ? priceAdult : priceChild}
@@ -56,7 +61,7 @@ export function VipTicketQuantityPicker({
 
          <div>
             <label className={LABEL_CLASSES}>
-               Anzahl Tickets (max. {maxQuantity})
+               {t("booking.direct.ticketCountMax", { max: maxQuantity })}
             </label>
             <input
                type="number"

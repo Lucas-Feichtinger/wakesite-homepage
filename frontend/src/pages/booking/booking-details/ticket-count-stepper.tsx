@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 type Props = {
    count: number;
    max: number;
@@ -5,13 +7,17 @@ type Props = {
 };
 
 export function TicketCountStepper({ count, max, onChange }: Props) {
+   const { t } = useTranslation();
+
    return (
       <div className="flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/25 rounded-2xl pl-4 pr-3 py-2.5">
          <div>
             <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-200">
-               Anzahl Tickets
+               {t("booking.ticketStepper.label")}
             </p>
-            <p className="text-[10px] text-sky-300/80">max. {max}</p>
+            <p className="text-[10px] text-sky-300/80">
+               {t("booking.ticketStepper.max", { count: max })}
+            </p>
          </div>
          <div className="flex items-center gap-2">
             <button

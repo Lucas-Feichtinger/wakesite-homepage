@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Ticket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../authentication/auth-context";
 import { priceOrderApi } from "./price-order-api";
 import { Card, Container } from "../../../components/ui";
@@ -18,12 +19,13 @@ const LABEL_CLASSES =
    "font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-1.5";
 
 export default function DirectBookingPage() {
+   const { t } = useTranslation();
    const { priceId } = useParams<{ priceId: string }>();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
    const { price, loading, loadError } = usePriceLookup(
       priceId,
-      "Ticket konnte nicht geladen werden.",
+      t("booking.direct.loadErrorTicket"),
    );
 
    const [quantity, setQuantity] = useState(1);
@@ -49,7 +51,9 @@ export default function DirectBookingPage() {
          });
          setConfirmed(true);
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Buchung fehlgeschlagen.");
+         setError(
+            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+         );
       } finally {
          setSubmitting(false);
       }
@@ -60,12 +64,12 @@ export default function DirectBookingPage() {
          {(price) => (
             <main className="min-h-screen pt-16 pb-16 bg-background">
                <CheckoutHero
-                  step="Schritt 2 von 2 · Buchungsdetails"
+                  step={t("booking.detailsPage.step")}
                   title={price.name}
                   subtitle={
                      <>
-                        <Ticket className="w-4 h-4 shrink-0" /> Direktbuchung ·{" "}
-                        {price.priceAdult}
+                        <Ticket className="w-4 h-4 shrink-0" />{" "}
+                        {t("booking.direct.directBooking")} · {price.priceAdult}
                      </>
                   }
                />
@@ -73,19 +77,24 @@ export default function DirectBookingPage() {
                <Container className="max-w-2xl mt-8 space-y-6">
                   {confirmed ? (
                      <BookingConfirmation
-                        message={`Deine Buchung für „${price.name}“ ist eingegangen. Wir melden uns bei Bedarf telefonisch.`}
+                        message={t("booking.direct.confirmedMessage", {
+                           name: price.name,
+                        })}
                         rows={[
-                           { label: "Ticket", value: price.name },
-                           { label: "Menge", value: `${quantity}` },
-                           { label: "Preis (Erwachsene)", value: price.priceAdult },
+                           { label: t("booking.direct.ticket"), value: price.name },
+                           { label: t("booking.direct.quantity"), value: `${quantity}` },
                            {
-                              label: "Kontakt",
+                              label: t("booking.direct.priceAdult"),
+                              value: price.priceAdult,
+                           },
+                           {
+                              label: t("booking.detailsPage.contact"),
                               value: `${contactName} / ${contactPhone}`,
                            },
                         ]}
                      />
                   ) : !user ? (
-                     <AuthRequiredCard message="Du brauchst ein Konto, um dieses Ticket zu buchen. Deine Auswahl bleibt erhalten." />
+                     <AuthRequiredCard message={t("booking.direct.authRequiredTicket")} />
                   ) : (
                      <Card className="p-6 sm:p-8 space-y-6">
                         <div>
@@ -93,7 +102,7 @@ export default function DirectBookingPage() {
                            <div className="flex items-baseline gap-4 mt-4">
                               <div>
                                  <span className="text-xs text-muted-foreground uppercase tracking-wide block">
-                                    Kinder
+                                    {t("booking.direct.children")}
                                  </span>
                                  <span className="font-display text-xl font-black text-foreground">
                                     {price.priceChild}
@@ -101,7 +110,7 @@ export default function DirectBookingPage() {
                               </div>
                               <div>
                                  <span className="text-xs text-muted-foreground uppercase tracking-wide block">
-                                    Erwachsene
+                                    {t("booking.direct.adults")}
                                  </span>
                                  <span className="font-display text-xl font-black text-foreground">
                                     {price.priceAdult}
@@ -115,7 +124,9 @@ export default function DirectBookingPage() {
                            className="space-y-4"
                         >
                            <div>
-                              <label className={LABEL_CLASSES}>Menge</label>
+                              <label className={LABEL_CLASSES}>
+                                 {t("booking.direct.quantity")}
+                              </label>
                               <input
                                  type="number"
                                  min={1}
@@ -139,7 +150,9 @@ export default function DirectBookingPage() {
                               disabled={submitting}
                               className="w-full bg-accent hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl text-sm transition-colors disabled:opacity-60"
                            >
-                              {submitting ? "Wird gebucht..." : "Buchung bestätigen"}
+                              {submitting
+                                 ? t("booking.priceBreakdown.submitting")
+                                 : t("booking.detailsPage.confirmBooking")}
                            </button>
                         </form>
                      </Card>

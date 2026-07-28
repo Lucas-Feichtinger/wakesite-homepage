@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { BoardChoice } from "./booking-shared";
 import { GEAR_PRICES } from "./booking-shared";
 import { BoardIcon } from "./board-icon";
@@ -15,29 +16,33 @@ export function GearPicker({
    onBoardChange,
    onWetsuitChange,
 }: Props) {
+   const { t } = useTranslation();
+
+   const boardOptions = [
+      {
+         value: "none" as BoardChoice,
+         label: t("booking.gearPicker.ownBoard"),
+         sub: t("booking.gearPicker.ownBoardSub"),
+         price: null,
+      },
+      {
+         value: "beginner" as BoardChoice,
+         label: t("booking.gearPicker.beginnerBoard"),
+         sub: t("booking.gearPicker.surcharge", { price: GEAR_PRICES.boardBeginner }),
+         price: `+€${GEAR_PRICES.boardBeginner}`,
+      },
+      {
+         value: "pro" as BoardChoice,
+         label: t("booking.gearPicker.proBoard"),
+         sub: t("booking.gearPicker.surcharge", { price: GEAR_PRICES.boardPro }),
+         price: `+€${GEAR_PRICES.boardPro}`,
+      },
+   ];
+
    return (
       <>
          <div className="grid grid-cols-3 gap-2.5 mb-3">
-            {[
-               {
-                  value: "none" as BoardChoice,
-                  label: "Eigenes Board",
-                  sub: "Selbst mitbringen",
-                  price: null,
-               },
-               {
-                  value: "beginner" as BoardChoice,
-                  label: "Beginner Board",
-                  sub: `+€${GEAR_PRICES.boardBeginner} Aufpreis`,
-                  price: `+€${GEAR_PRICES.boardBeginner}`,
-               },
-               {
-                  value: "pro" as BoardChoice,
-                  label: "Pro Board",
-                  sub: `+€${GEAR_PRICES.boardPro} Aufpreis`,
-                  price: `+€${GEAR_PRICES.boardPro}`,
-               },
-            ].map(({ value, label, sub, price }) => {
+            {boardOptions.map(({ value, label, sub, price }) => {
                const active = board === value;
                return (
                   <button
@@ -73,9 +78,11 @@ export function GearPicker({
 
          <div className="flex items-center justify-between bg-white border border-border rounded-xl p-3.5">
             <div>
-               <p className="text-sm font-bold text-foreground">Neoprenanzug</p>
+               <p className="text-sm font-bold text-foreground">
+                  {t("booking.gearPicker.wetsuit")}
+               </p>
                <p className="text-xs text-muted-foreground">
-                  +€{GEAR_PRICES.wetsuit} · Alle Größen verfügbar
+                  {t("booking.gearPicker.wetsuitSub", { price: GEAR_PRICES.wetsuit })}
                </p>
             </div>
             <button

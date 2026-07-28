@@ -11,6 +11,7 @@ import com.company.authentication.domain.model.User;
 import com.company.authentication.domain.service.RegisterService;
 import com.company.authentication.interfaces.rest.dto.RegisterRequest;
 import com.company.authentication.interfaces.rest.dto.RegisterResponse;
+import jakarta.validation.Valid;
 
 @Validated
 @Produces(MediaType.APPLICATION_JSON)
@@ -27,7 +28,7 @@ public class RegisterController {
 
     @Post
     @Status(HttpStatus.CREATED)
-    public RegisterResponse register(@Body RegisterRequest request) {
+    public RegisterResponse register(@Valid @Body RegisterRequest request) {
         User user = registerService.register(request);
         return new RegisterResponse(user.getEmail());
     }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { bookingSessionApi } from "../booking-api";
 import type { ViewMode } from "../models/calendar-types";
 import type { SessionCalendarEntry } from "../models/session-calendar-entry";
@@ -6,19 +7,23 @@ import { toIsoDate } from "../../../utils/util-functions";
 
 const START_HOUR = 8;
 const END_HOUR = 21;
-const ROW_HEIGHT = 65;
 
+export const ALL_SESSIONS_FILTER = "ALL";
+
+/** Maps a session type code to its i18n key, used both for display and as the filter's own value. */
 export const sessionTypeToFilter: Record<string, string> = {
-   BEGINNER: "Beginner Session",
-   ADVANCED: "Advanced Session",
-   RENTAL: "Lift Rentals",
-   CAMP: "Summer Camp",
-   EVENING: "Evening Session",
+   BEGINNER: "booking.calendar.sessionTypes.beginner",
+   ADVANCED: "booking.calendar.sessionTypes.advanced",
+   RENTAL: "booking.calendar.sessionTypes.rental",
+   CAMP: "booking.calendar.sessionTypes.camp",
+   EVENING: "booking.calendar.sessionTypes.evening",
 };
 
 export function useBookingCalendar(rangeStart: Date, rangeEnd: Date) {
+   const { i18n } = useTranslation();
+   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
    const [viewMode, setViewMode] = useState<ViewMode>("week");
-   const [selectedFilter, setSelectedFilter] = useState("Alle Sessions");
+   const [selectedFilter, setSelectedFilter] = useState(ALL_SESSIONS_FILTER);
    const [sessions, setSessions] = useState<SessionCalendarEntry[]>([]);
    const [loading, setLoading] = useState(true);
 
@@ -51,15 +56,15 @@ export function useBookingCalendar(rangeStart: Date, rangeEnd: Date) {
          date.setDate(date.getDate() + i);
          return {
             date,
-            short: date.toLocaleDateString("de-AT", { weekday: "short" }),
-            label: date.toLocaleDateString("de-AT", {
+            short: date.toLocaleDateString(dateLocale, { weekday: "short" }),
+            label: date.toLocaleDateString(dateLocale, {
                day: "2-digit",
                month: "2-digit",
             }),
             isoDate: toIsoDate(date),
          };
       });
-   }, [rangeStart]);
+   }, [rangeStart, dateLocale]);
 
    const timeRows = useMemo(() => {
       return Array.from({ length: END_HOUR - START_HOUR }, (_, i) => {
@@ -69,11 +74,8 @@ export function useBookingCalendar(rangeStart: Date, rangeEnd: Date) {
    }, []);
 
    const filteredSessions = useMemo(() => {
-      if (selectedFilter === "Alle Sessions") return sessions;
-      return sessions.filter(
-         (session) =>
-            sessionTypeToFilter[session.sessionType] === selectedFilter,
-      );
+      if (selectedFilter === ALL_SESSIONS_FILTER) return sessions;
+      return sessions.filter((session) => session.sessionType === selectedFilter);
    }, [sessions, selectedFilter]);
 
    const positionedSessions = useMemo(() => {
@@ -122,6 +124,5 @@ export function useBookingCalendar(rangeStart: Date, rangeEnd: Date) {
       weekDays,
       timeRows,
       positionedSessions,
-      rowHeight: ROW_HEIGHT,
    };
 }

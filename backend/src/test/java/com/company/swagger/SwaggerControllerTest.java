@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Property(name = "micronaut.http.client.follow-redirects", value = StringUtils.FALSE) 
-@MicronautTest 
+@Property(name = "micronaut.http.client.follow-redirects", value = StringUtils.FALSE)
+@MicronautTest
 class SwaggerControllerTest {
 
     @Test
-    void testRedirectionToSwaggerUi(@Client("/") HttpClient httpClient) {  
+    void testRedirectionToSwaggerUi(@Client("/") HttpClient httpClient) {
         BlockingHttpClient client = httpClient.toBlocking();
         HttpResponse<?> response = assertDoesNotThrow(() -> client.exchange("/"));
         assertEquals(HttpStatus.SEE_OTHER, response.getStatus());
@@ -29,10 +29,10 @@ class SwaggerControllerTest {
     @Test
     void swaggerControllerIsHidden(@Client("/") HttpClient httpClient) {
         BlockingHttpClient client = httpClient.toBlocking();
-        
-        String yaml = assertDoesNotThrow(() -> client.retrieve("/swagger/machine_management-1.0.yml"));
-        
+
+        String yaml = assertDoesNotThrow(() -> client.retrieve("/swagger/wakesite_homepage-1.0.yml"));
+
         assertNotNull(yaml);
-        assertTrue(yaml.contains("machine_management"));
+        assertTrue(yaml.contains("wakesite_homepage"));
     }
 }

@@ -13,6 +13,7 @@ import com.company.authentication.interfaces.rest.dto.AccountResponse;
 import com.company.authentication.interfaces.rest.dto.AccountUpdateRequest;
 import com.company.authentication.interfaces.rest.dto.LanguageUpdateRequest;
 import com.company.authentication.interfaces.rest.dto.PasswordUpdateRequest;
+import jakarta.validation.Valid;
 
 @Validated
 @Produces(MediaType.APPLICATION_JSON)
@@ -33,17 +34,17 @@ public class AccountController {
     }
 
     @Put
-    public AccountResponse update(Authentication authentication, @Body AccountUpdateRequest request) {
+    public AccountResponse update(Authentication authentication, @Valid @Body AccountUpdateRequest request) {
         return toResponse(accountService.updateProfile(authentication.getName(), request));
     }
 
     @Put("/password")
-    public void updatePassword(Authentication authentication, @Body PasswordUpdateRequest request) {
+    public void updatePassword(Authentication authentication, @Valid @Body PasswordUpdateRequest request) {
         accountService.updatePassword(authentication.getName(), request);
     }
 
     @Put("/language")
-    public AccountResponse updateLanguage(Authentication authentication, @Body LanguageUpdateRequest request) {
+    public AccountResponse updateLanguage(Authentication authentication, @Valid @Body LanguageUpdateRequest request) {
         return toResponse(accountService.updateLanguage(authentication.getName(), request.language()));
     }
 

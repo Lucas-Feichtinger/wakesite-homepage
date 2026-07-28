@@ -1,11 +1,9 @@
 import { useState } from "react";
 import type { TicketGearRequest } from "./booking-dto";
 
-export type TicketType = "ADULT" | "CHILD";
-
 export type EquipmentPool = {
    ticketCount: number;
-   ticketType: TicketType;
+   childCount: number;
    beginnerBoardCount: number;
    proBoardCount: number;
    wetsuitCount: number;
@@ -19,11 +17,13 @@ const MIN_COUNT = 1;
  * `ticketCount`, so the three board categories act as one 3-way split rather than
  * independent counters. `adjustOwnBoard` moves a unit back and forth from the cheaper
  * paid category (Beginner) so every control stays a simple, always-valid +/- stepper.
+ * `childCount` follows the same idea for ticket type — (derived) adult count is always
+ * `ticketCount - childCount`, so Erwachsene/Kinder act as one 2-way split.
  */
 export function useEquipmentPool(maxCount: number) {
    const [pool, setPool] = useState<EquipmentPool>({
       ticketCount: 1,
-      ticketType: "ADULT",
+      childCount: 0,
       beginnerBoardCount: 0,
       proBoardCount: 0,
       wetsuitCount: 0,
@@ -43,12 +43,17 @@ export function useEquipmentPool(maxCount: number) {
             beginnerBoardCount,
             proBoardCount,
             wetsuitCount: Math.min(prev.wetsuitCount, clamped),
+            childCount: Math.min(prev.childCount, clamped),
          };
       });
    }
 
-   function setTicketType(value: TicketType) {
-      setPool((prev) => ({ ...prev, ticketType: value }));
+   function adjustChildCount(delta: 1 | -1) {
+      setPool((prev) => {
+         const next = prev.childCount + delta;
+         if (next < 0 || next > prev.ticketCount) return prev;
+         return { ...prev, childCount: next };
+      });
    }
 
    function adjustBoard(kind: "beginner" | "pro", delta: 1 | -1) {
@@ -90,12 +95,14 @@ export function useEquipmentPool(maxCount: number) {
 
    const ownBoardCount =
       pool.ticketCount - pool.beginnerBoardCount - pool.proBoardCount;
+   const adultCount = pool.ticketCount - pool.childCount;
 
    return {
       pool,
       ownBoardCount,
+      adultCount,
       setTicketCount,
-      setTicketType,
+      adjustChildCount,
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
@@ -116,6 +123,6 @@ export function buildTicketRequests(
    return boards.map((boardChoice, i) => ({
       boardChoice,
       wetsuit: i < pool.wetsuitCount,
-      ticketType: pool.ticketType,
+      ticketType: i < pool.childCount ? "CHILD" : "ADULT",
    }));
 }

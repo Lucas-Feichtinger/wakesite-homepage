@@ -1,5 +1,6 @@
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Info } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Card } from "../../../components/ui";
 import { PriceRow } from "./price-row";
 import { PaymentMethodPicker } from "./payment-method-picker";
@@ -11,6 +12,8 @@ type Row = { label: string; value: string; highlight?: boolean };
 type Props = {
    rows: Row[];
    total: number;
+   ticketCount?: number;
+   promoSlot?: ReactNode;
    partySize?: number;
    onPartySizeChange?: (value: number) => void;
    partySizeMax?: number;
@@ -19,12 +22,15 @@ type Props = {
    submitting: boolean;
    submitLabel: string;
    error?: string;
+   formId?: string;
    onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 export function PriceBreakdownCard({
    rows,
    total,
+   ticketCount,
+   promoSlot,
    partySize,
    onPartySizeChange,
    partySizeMax,
@@ -33,14 +39,26 @@ export function PriceBreakdownCard({
    submitting,
    submitLabel,
    error,
+   formId,
    onSubmit,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
       <Card className={`relative overflow-hidden p-6 ${CARD_SHADOW}`}>
          <div className="flex items-center justify-between mb-4">
-            <p className="text-sm font-bold text-foreground">Preisübersicht</p>
+            <div className="flex items-center gap-2">
+               <p className="text-sm font-bold text-foreground">
+                  {t("booking.priceBreakdown.title")}
+               </p>
+               {ticketCount !== undefined && (
+                  <span className="text-[10px] font-bold text-primary bg-secondary px-2 py-0.5 rounded-full">
+                     {t("booking.priceBreakdown.ticket", { count: ticketCount })}
+                  </span>
+               )}
+            </div>
             <span className="text-[10px] font-bold text-accent bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full uppercase tracking-wide">
-               Vorschau
+               {t("booking.priceBreakdown.preview")}
             </span>
          </div>
 
@@ -55,6 +73,8 @@ export function PriceBreakdownCard({
             ))}
          </div>
 
+         {promoSlot && <div className="mt-3">{promoSlot}</div>}
+
          <div className="relative my-4">
             <div className="border-t-2 border-dashed border-border" />
             <span className="absolute -left-6 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-background" />
@@ -62,7 +82,9 @@ export function PriceBreakdownCard({
          </div>
 
          <div className="flex justify-between items-baseline">
-            <span className="font-bold text-foreground">Geschätzter Preis</span>
+            <span className="font-bold text-foreground">
+               {t("booking.priceBreakdown.estimatedPrice")}
+            </span>
             <span className="font-display font-black text-accent text-4xl">
                €{total}
             </span>
@@ -80,17 +102,21 @@ export function PriceBreakdownCard({
          <p className="text-[11px] text-muted-foreground mt-3 flex items-start gap-1.5">
             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             {paymentMethod
-               ? "Unverbindliche Vorschau. Die gewählte Zahlungsart dient nur der Vorauswahl — Online-Zahlung folgt in Kürze, vor Ort ist Barzahlung immer möglich."
-               : "Unverbindliche Vorschau. Bezahlung erfolgt bar oder mit Karte vor Ort — Online-Zahlung folgt in Kürze."}
+               ? t("booking.priceBreakdown.disclaimerWithPayment")
+               : t("booking.priceBreakdown.disclaimerNoPayment")}
          </p>
 
          <div className="border-t border-border mt-6 pt-6">
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form id={formId} onSubmit={onSubmit} className="space-y-4">
                {partySize !== undefined && onPartySizeChange && (
                   <div>
                      <label className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-1.5">
-                        Gruppengröße
-                        {partySizeMax ? ` (max. ${partySizeMax})` : ""}
+                        {t("booking.priceBreakdown.groupSize")}
+                        {partySizeMax
+                           ? t("booking.priceBreakdown.groupSizeMax", {
+                                max: partySizeMax,
+                             })
+                           : ""}
                      </label>
                      <input
                         type="number"
@@ -120,7 +146,7 @@ export function PriceBreakdownCard({
                   disabled={submitting}
                   className="w-full bg-accent hover:bg-orange-600 text-white font-bold py-4 rounded-xl text-base shadow-[0_8px_20px_-6px_rgba(255,107,26,0.55)] transition-all disabled:opacity-60 disabled:shadow-none"
                >
-                  {submitting ? "Wird gebucht..." : submitLabel}
+                  {submitting ? t("booking.priceBreakdown.submitting") : submitLabel}
                </button>
             </form>
          </div>

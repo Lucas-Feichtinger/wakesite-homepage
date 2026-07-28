@@ -1,5 +1,6 @@
 import api from "../../../utils/app-api";
 import { getErrorMessage } from "../../../utils/error-message";
+import i18n from "../../../utils/i18n";
 import type { PriceOrderRequest, PriceOrderResponse } from "./price-order-dto";
 
 export const priceOrderApi = {
@@ -11,7 +12,7 @@ export const priceOrderApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Booking failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.bookingFailed")), {
             cause: error,
          });
       }

@@ -1,5 +1,6 @@
 import api from "../../../utils/app-api";
 import { getErrorMessage } from "../../../utils/error-message";
+import i18n from "../../../utils/i18n";
 import type { CouponPreviewResponse, CouponResponse } from "./coupon-dto";
 
 export const couponApi = {
@@ -8,7 +9,7 @@ export const couponApi = {
          const response = await api.get<CouponResponse[]>("/coupons/mine");
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Request failed"), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
             cause: error,
          });
       }
@@ -26,7 +27,7 @@ export const couponApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, "Ungültiger Gutscheincode."), {
+         throw new Error(getErrorMessage(error, i18n.t("errors.invalidCoupon")), {
             cause: error,
          });
       }

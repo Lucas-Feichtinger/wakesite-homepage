@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatEuroAmount } from "../../../utils/currency";
 
 const LABEL_CLASSES =
@@ -11,9 +12,11 @@ type Props = {
 };
 
 export function CouponValuePicker({ value, onChange }: Props) {
+   const { t } = useTranslation();
+
    return (
       <div>
-         <label className={LABEL_CLASSES}>Wert</label>
+         <label className={LABEL_CLASSES}>{t("booking.direct.value")}</label>
          <div className="grid grid-cols-3 gap-3">
             {COUPON_VALUES.map((amount) => {
                const active = value === amount;

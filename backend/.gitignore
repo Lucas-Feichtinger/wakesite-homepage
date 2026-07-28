@@ -13,3 +13,9 @@ out/
 .settings
 .classpath
 .factorypath
+
+# Environment Dateien
+.env
+.env.local
+.env.*
+!.env.example

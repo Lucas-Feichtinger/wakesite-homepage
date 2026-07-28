@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Tag, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { SectionTitle } from "./section-title";
 import { couponApi } from "../direct/coupon-api";
 import type { CouponResponse } from "../direct/coupon-dto";
@@ -28,6 +29,7 @@ export function CouponCodeField({
    ticketAmount,
    orderTotal,
 }: Props) {
+   const { t } = useTranslation();
    const [input, setInput] = useState("");
    const [error, setError] = useState("");
    const [checking, setChecking] = useState(false);
@@ -65,7 +67,9 @@ export function CouponCodeField({
          });
       } catch (err) {
          onCleared();
-         setError(err instanceof Error ? err.message : "Ungültiger Gutscheincode.");
+         setError(
+            err instanceof Error ? err.message : t("booking.coupon.invalid"),
+         );
       } finally {
          setChecking(false);
       }
@@ -78,7 +82,7 @@ export function CouponCodeField({
 
    return (
       <div>
-         <SectionTitle>Gutscheincode</SectionTitle>
+         <SectionTitle>{t("booking.coupon.title")}</SectionTitle>
 
          {myCoupons.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-2">
@@ -112,7 +116,7 @@ export function CouponCodeField({
                      setInput(e.target.value);
                      setError("");
                   }}
-                  placeholder="z.B. VIP-A1B2C3"
+                  placeholder={t("booking.coupon.placeholder")}
                   className="w-full pl-9 pr-3 py-2.5 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors"
                />
             </div>
@@ -122,18 +126,22 @@ export function CouponCodeField({
                disabled={checking}
                className="px-4 py-2.5 bg-secondary border border-border rounded-xl text-sm font-bold text-primary hover:bg-muted transition-colors disabled:opacity-60"
             >
-               Einlösen
+               {t("booking.coupon.redeem")}
             </button>
          </div>
          {error && <p className="text-red-500 text-xs mt-1.5">{error}</p>}
          {applied && (
             <div className="flex items-center gap-2 mt-2 text-green-700 text-xs font-bold bg-green-50 border border-green-200 rounded-lg px-3 py-2">
                <Check className="w-3.5 h-3.5" />
-               {applied.code} eingelöst — {formatEuroAmount(applied.discount)}{" "}
-               Rabatt
+               {t("booking.coupon.applied", {
+                  code: applied.code,
+                  amount: formatEuroAmount(applied.discount),
+               })}
                {applied.type === "BALANCE" && applied.remainingAfter !== undefined && (
                   <span className="font-normal text-green-700/80">
-                     ({formatEuroAmount(applied.remainingAfter)} Restguthaben)
+                     {t("booking.coupon.remaining", {
+                        amount: formatEuroAmount(applied.remainingAfter),
+                     })}
                   </span>
                )}
                <button

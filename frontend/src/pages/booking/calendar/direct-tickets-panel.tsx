@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Ticket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { pricesApi } from "../../homepage/prices/prices-api";
 import type { PriceResponse } from "../../homepage/prices/prices-dto";
 import { resolveBookingPath } from "../booking-routing";
@@ -8,6 +9,7 @@ import { resolveBookingPath } from "../booking-routing";
 const PANEL_ITEM_NAMES = ["15 min Priority", "Gutschein", "VIP-Ticket"];
 
 export function DirectTicketsPanel() {
+   const { t } = useTranslation();
    const [items, setItems] = useState<PriceResponse[]>([]);
    const [loading, setLoading] = useState(true);
 
@@ -45,7 +47,7 @@ export function DirectTicketsPanel() {
          <div className="flex items-center gap-2 mb-3">
             <Ticket className="w-4 h-4 text-primary" />
             <h2 className="font-bold text-foreground text-sm">
-               Schnellzugriff
+               {t("booking.calendar.quickAccess")}
             </h2>
          </div>
 

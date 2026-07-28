@@ -1,9 +1,15 @@
+import i18n from "../../../utils/i18n";
 import { formatEuroAmount } from "../../../utils/currency";
 import type { CouponResponse } from "./coupon-dto";
 
 export function couponLabel(coupon: CouponResponse): string {
    if (coupon.type === "VIP_PERCENTAGE") {
-      return `${coupon.percentageOff ?? 33}% Rabatt auf 1 Ticket · mehrfach einlösbar`;
+      return i18n.t("booking.direct.couponLabelVip", {
+         percent: coupon.percentageOff ?? 33,
+      });
    }
-   return `${formatEuroAmount(coupon.remainingValue ?? 0)} von ${formatEuroAmount(coupon.originalValue ?? 0)} übrig`;
+   return i18n.t("booking.direct.couponLabelBalance", {
+      remaining: formatEuroAmount(coupon.remainingValue ?? 0),
+      original: formatEuroAmount(coupon.originalValue ?? 0),
+   });
 }

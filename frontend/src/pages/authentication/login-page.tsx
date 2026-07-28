@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Location } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "./auth-context";
 import { ArrowRight, Eye, EyeOff, Waves } from "lucide-react";
 import { Button } from "../../components/ui";
 
 export default function LoginPage() {
+   const { t } = useTranslation();
    const navigate = useNavigate();
    const location = useLocation();
    const from = (location.state as { from?: Location } | null)?.from;
@@ -31,7 +33,7 @@ export default function LoginPage() {
             navigate("/");
          }
       } catch {
-         setError("Invalid email or password");
+         setError(t("errors.invalidCredentials"));
       } finally {
          setLoading(false);
       }
@@ -45,9 +47,11 @@ export default function LoginPage() {
                <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
                   <Waves className="w-7 h-7 text-white" strokeWidth={2.5} />
                </div>
-               <h1 className="section-heading-md text-center">Anmelden</h1>
+               <h1 className="section-heading-md text-center">
+                  {t("auth.login.title")}
+               </h1>
                <p className="text-muted-foreground text-sm mt-1 text-center">
-                  Willkommen zurück zu deiner WakeSite!
+                  {t("auth.login.subtitle")}
                </p>
             </div>
 
@@ -55,7 +59,7 @@ export default function LoginPage() {
                {/* Email */}
                <div>
                   <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
-                     E-Mail
+                     {t("auth.login.email")}
                   </label>
                   <input
                      value={email}
@@ -69,7 +73,7 @@ export default function LoginPage() {
                {/* Password */}
                <div>
                   <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
-                     Passwort
+                     {t("auth.login.password")}
                   </label>
                   <div className="relative">
                      <input
@@ -110,7 +114,7 @@ export default function LoginPage() {
                      <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   ) : (
                      <>
-                        Anmelden
+                        {t("auth.login.submit")}
                         <ArrowRight className="w-4 h-4" />
                      </>
                   )}
@@ -119,21 +123,21 @@ export default function LoginPage() {
 
             <div className="mt-6 text-center space-y-3">
                <span className="text-xs text-muted-foreground">
-                  Noch kein Konto?
+                  {t("auth.login.noAccount")}
                </span>
                <p>
                   <Link
                      to="/register"
                      className="text-xs text-primary font-bold hover:underline"
                   >
-                     Registrieren
+                     {t("auth.login.register")}
                   </Link>
                </p>
             </div>
 
             <div className="mt-8 bg-secondary border border-border rounded-xl p-4 text-xs text-muted-foreground text-center">
                <p className="font-bold text-foreground mb-1">
-                  Demo credentials
+                  {t("auth.login.demoCredentials")}
                </p>
                <p>
                   Email:{" "}

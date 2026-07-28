@@ -68,7 +68,7 @@ public class PriceOrderService {
         if (request.couponValue() != null && !VALID_COUPON_VALUES.contains(request.couponValue())) {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid coupon value: " + request.couponValue());
         }
-        if ("VIP-Ticket".equals(product.getName()) && request.quantity() != null
+        if ("VIP_TICKET".equals(product.getCode()) && request.quantity() != null
                 && request.quantity() > MAX_VIP_TICKET_QUANTITY) {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST,
                     "VIP tickets can be booked for at most " + MAX_VIP_TICKET_QUANTITY + " people.");

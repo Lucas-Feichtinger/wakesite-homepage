@@ -12,6 +12,8 @@ import com.company.pricing.domain.repository.ProductRepository;
 import com.company.pricing.interfaces.rest.dto.PriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceUpdateRequest;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -75,8 +77,8 @@ public class PriceService {
         return new PriceResponse(
                 type.getId(),
                 type.getName(),
-                type.getPriceChild(),
-                type.getPriceAdult(),
+                formatPrice(type.getPriceChild()),
+                formatPrice(type.getPriceAdult()),
                 type.getHours(),
                 type.getSortOrder(),
                 type.getDescription(),
@@ -87,11 +89,42 @@ public class PriceService {
         return new PriceResponse(
                 product.getId(),
                 product.getName(),
-                product.getPriceChild(),
-                product.getPriceAdult(),
+                formatPrice(product.getPriceChild()),
+                formatPrice(product.getPriceAdult()),
                 "",
                 product.getSortOrder(),
                 product.getDescription(),
                 "DIRECT");
+    }
+
+    private String formatPrice(BigDecimal price) {
+        return price.setScale(2, RoundingMode.HALF_UP).toString().replace('.', ',') + " €";
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getAddonPrice(String code) {
+        Product product = productRepository.findByCode(code)
+                .orElseThrow(() -> new HttpStatusException(
+                        HttpStatus.INTERNAL_SERVER_ERROR, "Missing pricing configuration: " + code));
+        return product.getPriceAdult();
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getGearAddonAmount(String boardChoice, boolean wetsuit) {
+        BigDecimal amount = BigDecimal.ZERO;
+        if ("beginner".equals(boardChoice)) {
+            amount = amount.add(getAddonPrice("GEAR_BOARD_BEGINNER"));
+        } else if ("pro".equals(boardChoice)) {
+            amount = amount.add(getAddonPrice("GEAR_BOARD_PRO"));
+        }
+        if (wetsuit) {
+            amount = amount.add(getAddonPrice("GEAR_WETSUIT"));
+        }
+        return amount;
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal getRentalExtraHourPrice() {
+        return getAddonPrice("RENTAL_EXTRA_HOUR");
     }
 }

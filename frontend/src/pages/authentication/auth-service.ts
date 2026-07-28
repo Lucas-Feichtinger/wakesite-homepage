@@ -1,5 +1,6 @@
 import api from "../../utils/app-api";
 import { getErrorMessage } from "../../utils/error-message";
+import i18n from "../../utils/i18n";
 import type { LoginRequest } from "./login-request";
 import type { LoginResponse } from "./login-response";
 import type { RegisterRequest } from "./register-request";
@@ -15,7 +16,7 @@ export const login = async (request: LoginRequest): Promise<LoginResponse> => {
       });
       return response.data;
    } catch (error) {
-      throw new Error(getErrorMessage(error, "Invalid email or password"), {
+      throw new Error(getErrorMessage(error, i18n.t("errors.invalidCredentials")), {
          cause: error,
       });
    }
@@ -28,7 +29,7 @@ export const register = async (
       const response = await api.post<RegisterResponse>("/register", request);
       return response.data;
    } catch (error) {
-      throw new Error(getErrorMessage(error, "Registration failed"), {
+      throw new Error(getErrorMessage(error, i18n.t("errors.registrationFailed")), {
          cause: error,
       });
    }

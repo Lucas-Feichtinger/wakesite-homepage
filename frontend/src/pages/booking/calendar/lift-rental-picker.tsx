@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { bookingSessionApi } from "../booking-api";
 import type { DayAvailability } from "../booking-dto";
 import { toIsoDate } from "../../../utils/util-functions";
-
-const WEEKDAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 function startOfMonth(date: Date) {
    return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -38,24 +37,29 @@ function startOfToday() {
 
 const STATUS_STYLES: Record<
    DayAvailability["status"],
-   { cell: string; label: string }
+   { cell: string; labelKey: string }
 > = {
    FREE: {
       cell: "bg-green-50 border-green-300 text-green-800 hover:bg-green-100",
-      label: "Frei",
+      labelKey: "booking.calendar.statusAvailable",
    },
    LIMITED: {
       cell: "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100",
-      label: "Begrenzt",
+      labelKey: "booking.calendar.statusLimited",
    },
    FULL: {
       cell: "bg-red-50 border-red-200 text-red-800/60 cursor-not-allowed",
-      label: "Ausgebucht",
+      labelKey: "booking.calendar.statusSoldOut",
    },
 };
 
 export function LiftRentalPicker() {
    const navigate = useNavigate();
+   const { t, i18n } = useTranslation();
+   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
+   const weekdayLabels = t("booking.calendar.weekdaysShort", {
+      returnObjects: true,
+   }) as string[];
    const today = useMemo(() => startOfToday(), []);
    const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(today));
    const [availability, setAvailability] = useState<
@@ -126,8 +130,8 @@ export function LiftRentalPicker() {
    }
 
    return (
-      <div className="p-5 sm:p-6">
-         <div className="flex items-center justify-between mb-5">
+      <div className="p-5 sm:p-6 lg:flex-1 lg:min-h-0 lg:flex lg:flex-col">
+         <div className="shrink-0 flex items-center justify-between mb-5">
             <button
                onClick={() => setCurrentMonth((m) => addMonths(m, -1))}
                disabled={isCurrentMonth}
@@ -136,7 +140,7 @@ export function LiftRentalPicker() {
                <ChevronLeft className="w-4 h-4" />
             </button>
             <p className="font-display text-xl font-black text-foreground">
-               {currentMonth.toLocaleDateString("de-AT", {
+               {currentMonth.toLocaleDateString(dateLocale, {
                   month: "long",
                   year: "numeric",
                })}
@@ -149,8 +153,8 @@ export function LiftRentalPicker() {
             </button>
          </div>
 
-         <div className="grid grid-cols-7 gap-1.5 mb-2">
-            {WEEKDAY_LABELS.map((label) => (
+         <div className="shrink-0 grid grid-cols-7 gap-1.5 mb-2">
+            {weekdayLabels.map((label) => (
                <div
                   key={label}
                   className="font-display text-lg font-black text-foreground text-center"
@@ -160,9 +164,12 @@ export function LiftRentalPicker() {
             ))}
          </div>
 
-         <div className="space-y-1.5">
+         <div className="space-y-1.5 lg:flex-1 lg:min-h-0 lg:flex lg:flex-col lg:gap-1.5 lg:space-y-0">
             {weeks.map((week, i) => (
-               <div key={i} className="grid grid-cols-7 gap-1.5">
+               <div
+                  key={i}
+                  className="grid grid-cols-7 gap-1.5 lg:flex-1 lg:min-h-0"
+               >
                   {week.map((day) => {
                      const iso = toIsoDate(day);
                      const inMonth = day.getMonth() === currentMonth.getMonth();
@@ -177,9 +184,9 @@ export function LiftRentalPicker() {
                            onClick={() => handleSelectDay(day, status)}
                            disabled={!clickable}
                            title={
-                              status ? STATUS_STYLES[status].label : undefined
+                              status ? t(STATUS_STYLES[status].labelKey) : undefined
                            }
-                           className={`aspect-square rounded-lg border text-sm font-bold transition-colors ${
+                           className={`aspect-square lg:aspect-auto lg:h-full rounded-lg border text-sm font-bold transition-colors ${
                               !inMonth || isPast
                                  ? "border-transparent text-muted-foreground/30 cursor-not-allowed"
                                  : loading || !status
@@ -195,17 +202,18 @@ export function LiftRentalPicker() {
             ))}
          </div>
 
-         <div className="flex items-center gap-4 mt-5 text-xs text-muted-foreground">
+         <div className="shrink-0 flex items-center gap-4 mt-5 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
-               <span className="w-2.5 h-2.5 rounded-full bg-green-400" /> Frei
+               <span className="w-2.5 h-2.5 rounded-full bg-green-400" />{" "}
+               {t("booking.calendar.statusAvailable")}
             </span>
             <span className="flex items-center gap-1.5">
                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />{" "}
-               Begrenzt
+               {t("booking.calendar.statusLimited")}
             </span>
             <span className="flex items-center gap-1.5">
                <span className="w-2.5 h-2.5 rounded-full bg-red-300" />{" "}
-               Ausgebucht
+               {t("booking.calendar.statusSoldOut")}
             </span>
          </div>
       </div>

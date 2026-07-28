@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { TicketGear } from "./booking-shared";
 import { GearPicker } from "./gear-picker";
 
@@ -8,9 +9,13 @@ type Props = {
 };
 
 export function TicketGearCard({ index, ticket, onChange }: Props) {
+   const { t } = useTranslation();
+
    return (
       <div className="rounded-xl border border-border p-3.5 space-y-3">
-         <p className="text-xs font-bold text-foreground">Ticket {index + 1}</p>
+         <p className="text-xs font-bold text-foreground">
+            {t("booking.ticketGearCard.ticketLabel", { index: index + 1 })}
+         </p>
          <div className="grid grid-cols-2 gap-2">
             {(["ADULT", "CHILD"] as const).map((type) => {
                const active = ticket.ticketType === type;
@@ -25,7 +30,9 @@ export function TicketGearCard({ index, ticket, onChange }: Props) {
                            : "border-border bg-white text-muted-foreground hover:border-primary/40"
                      }`}
                   >
-                     {type === "ADULT" ? "Erwachsener" : "Kind"}
+                     {type === "ADULT"
+                        ? t("booking.ticketGearCard.adult")
+                        : t("booking.ticketGearCard.child")}
                   </button>
                );
             })}

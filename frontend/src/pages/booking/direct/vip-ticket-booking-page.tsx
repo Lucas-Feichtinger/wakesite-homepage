@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Ticket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../authentication/auth-context";
 import { priceOrderApi } from "./price-order-api";
 import type { TicketType } from "./price-order-dto";
@@ -20,12 +21,13 @@ import { VipTicketQuantityPicker } from "./vip-ticket-quantity-picker";
 const MAX_QUANTITY = 6;
 
 export default function VipTicketBookingPage() {
+   const { t } = useTranslation();
    const { priceId } = useParams<{ priceId: string }>();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
    const { price, loading, loadError } = usePriceLookup(
       priceId,
-      "Ticket konnte nicht geladen werden.",
+      t("booking.direct.loadErrorTicket"),
    );
 
    const [buyForSomeoneElse, setBuyForSomeoneElse] = useState(false);
@@ -64,7 +66,9 @@ export default function VipTicketBookingPage() {
          setCouponCodes(response.couponCodes ?? []);
          setConfirmed(true);
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Buchung fehlgeschlagen.");
+         setError(
+            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+         );
       } finally {
          setSubmitting(false);
       }
@@ -78,16 +82,20 @@ export default function VipTicketBookingPage() {
                   ? parseEuroAmount(price.priceChild)
                   : parseEuroAmount(price.priceAdult);
             const total = unitPrice * quantity;
+            const ticketTypeLabel =
+               ticketType === "CHILD"
+                  ? t("booking.ticketGearCard.child")
+                  : t("booking.ticketGearCard.adult");
 
             return (
                <main className="min-h-screen pt-16 pb-16 bg-background">
                   <CheckoutHero
-                     step="Schritt 2 von 2 · Buchungsdetails"
+                     step={t("booking.detailsPage.step")}
                      title={price.name}
                      subtitle={
                         <>
-                           <Ticket className="w-4 h-4 shrink-0" /> Direktbuchung ·{" "}
-                           {price.priceAdult}
+                           <Ticket className="w-4 h-4 shrink-0" />{" "}
+                           {t("booking.direct.directBooking")} · {price.priceAdult}
                         </>
                      }
                   />
@@ -95,18 +103,20 @@ export default function VipTicketBookingPage() {
                   <Container className="max-w-4xl mt-8 space-y-6">
                      {confirmed ? (
                         <BookingConfirmation
-                           message={`Deine Buchung für „${price.name}“ ist eingegangen. Wir melden uns bei Bedarf telefonisch.`}
+                           message={t("booking.direct.confirmedMessage", {
+                              name: price.name,
+                           })}
                            rows={[
-                              { label: "Ticket", value: price.name },
+                              { label: t("booking.direct.ticket"), value: price.name },
                               {
-                                 label: "Ticket-Typ",
-                                 value: ticketType === "CHILD" ? "Kind" : "Erwachsener",
+                                 label: t("booking.direct.ticketType"),
+                                 value: ticketTypeLabel,
                               },
-                              { label: "Menge", value: `${quantity}` },
+                              { label: t("booking.direct.quantity"), value: `${quantity}` },
                               ...(buyForSomeoneElse
                                  ? [
                                       {
-                                         label: "Empfänger",
+                                         label: t("booking.direct.recipient"),
                                          value: `${recipientFirstName} ${recipientLastName}`,
                                       },
                                    ]
@@ -114,19 +124,19 @@ export default function VipTicketBookingPage() {
                               ...(couponCodes.length > 0
                                  ? [
                                       {
-                                         label: "Rabattcode(s)",
+                                         label: t("booking.direct.discountCodes"),
                                          value: couponCodes.join(", "),
                                       },
                                    ]
                                  : []),
                               {
-                                 label: "Kontakt",
+                                 label: t("booking.detailsPage.contact"),
                                  value: `${contactName} / ${contactPhone}`,
                               },
                            ]}
                         />
                      ) : !user ? (
-                        <AuthRequiredCard message="Du brauchst ein Konto, um dieses Ticket zu buchen. Deine Auswahl bleibt erhalten." />
+                        <AuthRequiredCard message={t("booking.direct.authRequiredTicket")} />
                      ) : (
                         <>
                            <Card className="p-6 sm:p-8">
@@ -163,14 +173,14 @@ export default function VipTicketBookingPage() {
                               directPricing={{
                                  rows: [
                                     {
-                                       label: `${ticketType === "CHILD" ? "Kind" : "Erwachsener"} × ${quantity}`,
+                                       label: `${ticketTypeLabel} × ${quantity}`,
                                        value: formatEuroAmount(total),
                                     },
                                  ],
                                  total,
                               }}
                               submitting={submitting}
-                              submitLabel="Buchung bestätigen"
+                              submitLabel={t("booking.detailsPage.confirmBooking")}
                               error={error}
                               onSubmit={(e) => handleSubmit(e, price.id)}
                            />

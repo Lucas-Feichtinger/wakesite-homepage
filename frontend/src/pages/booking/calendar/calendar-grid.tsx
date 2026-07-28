@@ -4,11 +4,12 @@ import type {
 } from "../models/calendar-types";
 import { CalendarSessionBlock } from "./calendar-session-block";
 
+const MOBILE_ROW_HEIGHT = 56;
+
 type Props = {
    weekDays: CalendarDay[];
    timeRows: string[];
    positionedSessions: CalendarSessionPosition[];
-   rowHeight: number;
    activeDayIndex: number;
 };
 
@@ -16,7 +17,6 @@ export function CalendarGrid({
    weekDays,
    timeRows,
    positionedSessions,
-   rowHeight,
    activeDayIndex,
 }: Props) {
    const activeDaySessions = positionedSessions.filter(
@@ -25,20 +25,20 @@ export function CalendarGrid({
 
    return (
       <>
-         <div className="hidden lg:block overflow-x-auto">
-            <div className="min-w-[1100px]">
+         <div className="hidden lg:flex lg:flex-1 lg:min-h-0 overflow-x-auto">
+            <div className="min-w-[1100px] w-full h-full">
                <div
-                  className="relative bg-white"
+                  className="relative bg-white h-full"
                   style={{
                      display: "grid",
                      gridTemplateColumns: "90px repeat(7, minmax(140px, 1fr))",
-                     gridTemplateRows: `repeat(${timeRows.length}, ${rowHeight}px)`,
+                     gridTemplateRows: `repeat(${timeRows.length}, minmax(0, 1fr))`,
                   }}
                >
                   {timeRows.map((time, index) => (
                      <div key={time} className="contents">
                         <div
-                           className="font-mono border-r border-b border-border p-3 text-xs font-bold text-muted-foreground"
+                           className="font-mono border-r border-b border-border px-3 py-1 text-xs font-bold text-muted-foreground"
                            style={{ gridColumn: 1, gridRow: index }}
                         >
                            {time}
@@ -80,7 +80,7 @@ export function CalendarGrid({
                style={{
                   display: "grid",
                   gridTemplateColumns: "60px 1fr",
-                  gridTemplateRows: `repeat(${timeRows.length}, ${rowHeight}px)`,
+                  gridTemplateRows: `repeat(${timeRows.length}, ${MOBILE_ROW_HEIGHT}px)`,
                }}
             >
                {timeRows.map((time, index) => (

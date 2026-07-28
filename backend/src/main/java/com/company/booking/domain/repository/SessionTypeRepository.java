@@ -14,7 +14,7 @@ import io.micronaut.data.repository.CrudRepository;
 @JdbcRepository(dialect = Dialect.POSTGRES)
 public interface SessionTypeRepository extends CrudRepository<SessionType, UUID> {
 
-   @Query("SELECT * FROM session_types WHERE deleted_at IS NULL ORDER BY sort_order")
+   @Query("SELECT * FROM session_types WHERE deleted_at IS NULL AND is_active = TRUE ORDER BY sort_order")
    List<SessionType> findAllOrderBySortOrder();
 
    Optional<SessionType> findByCode(String code);

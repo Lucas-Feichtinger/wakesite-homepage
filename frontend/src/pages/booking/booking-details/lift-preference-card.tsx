@@ -1,32 +1,42 @@
 import { Check, Gauge, Rocket } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Card } from "../../../components/ui";
-import { CARD_SHADOW, LIFT_PRICES, UNIT_LABEL } from "./booking-shared";
-import type { LiftPref, PriceKind } from "./booking-shared";
+import { CARD_SHADOW } from "./booking-shared";
+import type { LiftPref } from "./booking-shared";
 import { SectionTitle } from "./section-title";
 
 type Props = {
-   kind: PriceKind;
    liftPref: LiftPref;
    onLiftPrefChange: (value: LiftPref) => void;
 };
 
-const LIFT_INFO: Record<
-   LiftPref,
-   { name: string; tag: string; speed: string; icon: typeof Gauge }
-> = {
-   regular: { name: "Regular Lift", tag: "Alle Levels", speed: "35 km/h", icon: Gauge },
-   pro: { name: "Pro Lift", tag: "Fortgeschritten", speed: "58 km/h", icon: Rocket },
+const ICONS: Record<LiftPref, typeof Gauge> = {
+   regular: Gauge,
+   pro: Rocket,
 };
 
-export function LiftPreferenceCard({ kind, liftPref, onLiftPrefChange }: Props) {
+export function LiftPreferenceCard({ liftPref, onLiftPrefChange }: Props) {
+   const { t } = useTranslation();
+
    return (
       <Card className={`p-6 sm:p-8 h-full ${CARD_SHADOW}`}>
-         <SectionTitle>Lift-Präferenz</SectionTitle>
+         <div className="flex items-center gap-2 mb-1">
+            <SectionTitle>{t("booking.liftPreference.title")}</SectionTitle>
+            <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full uppercase tracking-wide">
+               {t("booking.liftPreference.optional")}
+            </span>
+         </div>
+         <p className="text-xs text-muted-foreground mb-3">
+            {t("booking.liftPreference.disclaimer")}
+         </p>
+
          <div className="grid grid-cols-2 gap-3">
             {(["regular", "pro"] as LiftPref[]).map((pref) => {
                const active = liftPref === pref;
-               const info = LIFT_INFO[pref];
-               const Icon = info.icon;
+               const Icon = ICONS[pref];
+               const features = t(`booking.liftPreference.${pref}.features`, {
+                  returnObjects: true,
+               }) as string[];
                return (
                   <button
                      key={pref}
@@ -54,18 +64,23 @@ export function LiftPreferenceCard({ kind, liftPref, onLiftPrefChange }: Props) 
                      </div>
 
                      <p className="font-display text-base sm:text-lg font-black text-foreground mt-3 leading-tight">
-                        {info.name}
-                     </p>
-                     <p className="text-[11px] font-semibold text-muted-foreground mt-0.5">
-                        {info.tag} · {info.speed}
+                        {t(`booking.liftPreference.${pref}.name`)}
                      </p>
 
-                     <p className="font-display text-xl sm:text-2xl font-black text-primary mt-3">
-                        €{LIFT_PRICES[kind][pref]}
-                        <span className="font-sans text-muted-foreground font-normal text-xs ml-1">
-                           {UNIT_LABEL[kind]}
-                        </span>
+                     <p className="text-xs text-muted-foreground mt-2 leading-snug">
+                        {t(`booking.liftPreference.${pref}.description`)}
                      </p>
+
+                     <div className="flex flex-wrap gap-1 mt-2.5">
+                        {features.map((feature) => (
+                           <span
+                              key={feature}
+                              className="text-[10px] font-bold text-primary bg-white border border-primary/20 px-2 py-0.5 rounded-full"
+                           >
+                              {feature}
+                           </span>
+                        ))}
+                     </div>
                   </button>
                );
             })}

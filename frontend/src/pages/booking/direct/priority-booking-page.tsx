@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Zap } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../authentication/auth-context";
 import { priceOrderApi } from "./price-order-api";
 import { Card, Container } from "../../../components/ui";
@@ -24,12 +25,13 @@ const LABEL_CLASSES =
 const MAX_TICKETS = 12;
 
 export default function PriorityBookingPage() {
+   const { t } = useTranslation();
    const { priceId } = useParams<{ priceId: string }>();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
    const { price, loading, loadError } = usePriceLookup(
       priceId,
-      "Ticket konnte nicht geladen werden.",
+      t("booking.direct.loadErrorTicket"),
    );
 
    const {
@@ -56,15 +58,17 @@ export default function PriorityBookingPage() {
             priceId,
             contactName,
             contactPhone,
-            tickets: ticketsGear.map((t) => ({
-               boardChoice: t.board,
-               wetsuit: t.wetsuit,
-               ticketType: t.ticketType,
+            tickets: ticketsGear.map((ticket) => ({
+               boardChoice: ticket.board,
+               wetsuit: ticket.wetsuit,
+               ticketType: ticket.ticketType,
             })),
          });
          setConfirmed(true);
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Buchung fehlgeschlagen.");
+         setError(
+            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+         );
       } finally {
          setSubmitting(false);
       }
@@ -93,7 +97,7 @@ export default function PriorityBookingPage() {
                ...(adultCount > 0
                   ? [
                        {
-                          label: `Erwachsener${adultCount > 1 ? ` (${adultCount}x)` : ""}`,
+                          label: t("booking.direct.adultCount", { count: adultCount }),
                           value: formatEuroAmount(adultPrice * adultCount),
                        },
                     ]
@@ -101,7 +105,7 @@ export default function PriorityBookingPage() {
                ...(childCount > 0
                   ? [
                        {
-                          label: `Kind${childCount > 1 ? ` (${childCount}x)` : ""}`,
+                          label: t("booking.direct.childCount", { count: childCount }),
                           value: formatEuroAmount(childPrice * childCount),
                        },
                     ]
@@ -109,7 +113,7 @@ export default function PriorityBookingPage() {
                ...(boardProCount > 0
                   ? [
                        {
-                          label: `Pro Board${boardProCount > 1 ? ` (${boardProCount}x)` : ""}`,
+                          label: t("booking.pricing.proBoard", { count: boardProCount }),
                           value: `+€${GEAR_PRICES.boardPro * boardProCount}`,
                        },
                     ]
@@ -117,7 +121,9 @@ export default function PriorityBookingPage() {
                ...(boardBeginnerCount > 0
                   ? [
                        {
-                          label: `Beginner Board${boardBeginnerCount > 1 ? ` (${boardBeginnerCount}x)` : ""}`,
+                          label: t("booking.pricing.beginnerBoard", {
+                             count: boardBeginnerCount,
+                          }),
                           value: `+€${GEAR_PRICES.boardBeginner * boardBeginnerCount}`,
                        },
                     ]
@@ -125,7 +131,7 @@ export default function PriorityBookingPage() {
                ...(wetsuitCount > 0
                   ? [
                        {
-                          label: `Neoprenanzug${wetsuitCount > 1 ? ` (${wetsuitCount}x)` : ""}`,
+                          label: t("booking.pricing.wetsuit", { count: wetsuitCount }),
                           value: `+€${GEAR_PRICES.wetsuit * wetsuitCount}`,
                        },
                     ]
@@ -141,12 +147,12 @@ export default function PriorityBookingPage() {
             return (
                <main className="min-h-screen pt-16 pb-16 bg-background">
                   <CheckoutHero
-                     step="Schritt 2 von 2 · Buchungsdetails"
+                     step={t("booking.detailsPage.step")}
                      title={price.name}
                      subtitle={
                         <>
-                           <Zap className="w-4 h-4 shrink-0" /> Ohne festen
-                           Termin · {price.priceAdult}
+                           <Zap className="w-4 h-4 shrink-0" />{" "}
+                           {t("booking.direct.noFixedDate")} · {price.priceAdult}
                         </>
                      }
                   />
@@ -154,18 +160,21 @@ export default function PriorityBookingPage() {
                   <Container className="max-w-4xl mt-8 space-y-6">
                      {confirmed ? (
                         <BookingConfirmation
-                           message="Dein Priority-Ticket ist bereit. Komm einfach vorbei, solange der Lift in Betrieb ist, und melde dich am Steg."
+                           message={t("booking.direct.priorityConfirmedMessage")}
                            rows={[
-                              { label: "Ticket", value: price.name },
-                              { label: "Tickets", value: `${ticketCount}` },
+                              { label: t("booking.direct.ticket"), value: price.name },
                               {
-                                 label: "Kontakt",
+                                 label: t("booking.detailsPage.tickets"),
+                                 value: `${ticketCount}`,
+                              },
+                              {
+                                 label: t("booking.detailsPage.contact"),
                                  value: `${contactName} / ${contactPhone}`,
                               },
                            ]}
                         />
                      ) : !user ? (
-                        <AuthRequiredCard message="Du brauchst ein Konto, um dieses Ticket zu buchen. Deine Auswahl bleibt erhalten." />
+                        <AuthRequiredCard message={t("booking.direct.authRequiredTicket")} />
                      ) : (
                         <>
                            <Card className="p-6 sm:p-8">
@@ -174,7 +183,9 @@ export default function PriorityBookingPage() {
 
                                  <div>
                                     <label className={LABEL_CLASSES}>
-                                       Anzahl Tickets (max. {MAX_TICKETS})
+                                       {t("booking.direct.ticketCountMax", {
+                                          max: MAX_TICKETS,
+                                       })}
                                     </label>
                                     <input
                                        type="number"
@@ -198,7 +209,7 @@ export default function PriorityBookingPage() {
                               onTicketGearChange={handleTicketGearChange}
                               directPricing={{ rows, total }}
                               submitting={submitting}
-                              submitLabel="Buchung bestätigen"
+                              submitLabel={t("booking.detailsPage.confirmBooking")}
                               error={error}
                               onSubmit={(e) => handleSubmit(e, price.id)}
                            />

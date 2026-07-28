@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 const INPUT_CLASSES =
    "w-full rounded-xl border border-border px-4 py-3 text-sm text-foreground bg-white focus:outline-none focus:border-primary transition-colors";
 const LABEL_CLASSES =
@@ -20,15 +22,17 @@ export function VipGiftRecipient({
    lastName,
    onLastNameChange,
 }: Props) {
+   const { t } = useTranslation();
+
    return (
       <div>
          <div className="flex items-center justify-between bg-white border border-border rounded-xl p-3.5">
             <div>
                <p className="text-sm font-bold text-foreground">
-                  Für jemand anderen kaufen?
+                  {t("booking.direct.giftForSomeoneElse")}
                </p>
                <p className="text-xs text-muted-foreground">
-                  Wir hinterlegen den Namen der beschenkten Person.
+                  {t("booking.direct.giftRecipientNote")}
                </p>
             </div>
             <button
@@ -44,7 +48,9 @@ export function VipGiftRecipient({
          {enabled && (
             <div className="grid grid-cols-2 gap-3 mt-3">
                <div>
-                  <label className={LABEL_CLASSES}>Vorname</label>
+                  <label className={LABEL_CLASSES}>
+                     {t("booking.direct.firstName")}
+                  </label>
                   <input
                      type="text"
                      value={firstName}
@@ -54,7 +60,9 @@ export function VipGiftRecipient({
                   />
                </div>
                <div>
-                  <label className={LABEL_CLASSES}>Nachname</label>
+                  <label className={LABEL_CLASSES}>
+                     {t("booking.direct.lastName")}
+                  </label>
                   <input
                      type="text"
                      value={lastName}

@@ -3,6 +3,7 @@ package com.company.newsevents.interfaces.rest;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
 import io.micronaut.security.annotation.Secured;
+import jakarta.validation.Valid;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 
@@ -34,7 +35,7 @@ public class NewsEventController {
 
     @Secured("ADMIN")
     @Put("/{id}")
-    public NewsEventResponse update(UUID id, @Body NewsEventUpdateRequest request) {
+    public NewsEventResponse update(UUID id, @Valid @Body NewsEventUpdateRequest request) {
         return service.update(id, request);
     }
 }

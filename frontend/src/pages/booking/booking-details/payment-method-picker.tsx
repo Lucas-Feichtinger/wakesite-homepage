@@ -1,12 +1,13 @@
 import { Banknote, CreditCard, Wallet } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { SectionTitle } from "./section-title";
 
 export type PaymentMethod = "PAYPAL" | "CARD" | "ON_SITE";
 
-const METHODS: { value: PaymentMethod; label: string; icon: typeof Wallet }[] = [
-   { value: "PAYPAL", label: "PayPal", icon: Wallet },
-   { value: "CARD", label: "Visa", icon: CreditCard },
-   { value: "ON_SITE", label: "Bar / Vor Ort", icon: Banknote },
+const METHODS: { value: PaymentMethod; labelKey: string; icon: typeof Wallet }[] = [
+   { value: "PAYPAL", labelKey: "booking.paymentMethod.paypal", icon: Wallet },
+   { value: "CARD", labelKey: "booking.paymentMethod.card", icon: CreditCard },
+   { value: "ON_SITE", labelKey: "booking.paymentMethod.onSite", icon: Banknote },
 ];
 
 type Props = {
@@ -15,11 +16,13 @@ type Props = {
 };
 
 export function PaymentMethodPicker({ value, onChange }: Props) {
+   const { t } = useTranslation();
+
    return (
       <div>
-         <SectionTitle>Zahlungsmethode</SectionTitle>
+         <SectionTitle>{t("booking.paymentMethod.title")}</SectionTitle>
          <div className="grid grid-cols-3 gap-2">
-            {METHODS.map(({ value: methodValue, label, icon: Icon }) => {
+            {METHODS.map(({ value: methodValue, labelKey, icon: Icon }) => {
                const active = value === methodValue;
                return (
                   <button
@@ -36,7 +39,7 @@ export function PaymentMethodPicker({ value, onChange }: Props) {
                         className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`}
                      />
                      <span className="text-[11px] font-bold text-foreground">
-                        {label}
+                        {t(labelKey)}
                      </span>
                   </button>
                );

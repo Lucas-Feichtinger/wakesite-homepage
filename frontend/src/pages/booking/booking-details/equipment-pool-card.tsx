@@ -1,15 +1,15 @@
 import { Shirt } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Card } from "../../../components/ui";
 import { SectionTitle } from "./section-title";
 import { BoardIcon } from "./board-icon";
 import { GearListRow } from "./gear-list-row";
 import { CARD_SHADOW, GEAR_PRICES } from "./booking-shared";
-import type { EquipmentPool, TicketType } from "../use-equipment-pool";
+import type { EquipmentPool } from "../use-equipment-pool";
 
 type Props = {
    pool: EquipmentPool;
    ownBoardCount: number;
-   onSetTicketType: (value: TicketType) => void;
    onAdjustBoard: (kind: "beginner" | "pro", delta: 1 | -1) => void;
    onAdjustOwnBoard: (delta: 1 | -1) => void;
    onAdjustWetsuit: (delta: 1 | -1) => void;
@@ -18,52 +18,33 @@ type Props = {
 export function EquipmentPoolCard({
    pool,
    ownBoardCount,
-   onSetTicketType,
    onAdjustBoard,
    onAdjustOwnBoard,
    onAdjustWetsuit,
 }: Props) {
-   const paidBoardCount = pool.beginnerBoardCount + pool.proBoardCount;
+   const { t } = useTranslation();
 
    return (
       <Card className={`p-6 sm:p-8 h-full ${CARD_SHADOW}`}>
-         <SectionTitle>Ausrüstung</SectionTitle>
-
-         <div className="grid grid-cols-2 gap-2 mb-1">
-            {(["ADULT", "CHILD"] as const).map((type) => {
-               const active = pool.ticketType === type;
-               return (
-                  <button
-                     key={type}
-                     type="button"
-                     onClick={() => onSetTicketType(type)}
-                     className={`rounded-xl border-2 px-3 py-2 text-xs font-bold transition-colors ${
-                        active
-                           ? "border-primary bg-secondary text-foreground"
-                           : "border-border bg-white text-muted-foreground hover:border-primary/40"
-                     }`}
-                  >
-                     {type === "ADULT" ? "Erwachsener" : "Kind"}
-                  </button>
-               );
-            })}
-         </div>
+         <SectionTitle>{t("booking.equipment.title")}</SectionTitle>
 
          <div className="divide-y divide-border">
             <GearListRow
                icon={<BoardIcon className="w-4.5 h-4.5" />}
-               label="Eigenes Board"
-               sub="Selbst mitbringen · inklusive"
+               label={t("booking.equipment.ownBoard")}
+               sub={t("booking.equipment.ownBoardSub")}
                count={ownBoardCount}
                onIncrement={() => onAdjustOwnBoard(1)}
                onDecrement={() => onAdjustOwnBoard(-1)}
-               incrementDisabled={paidBoardCount <= 0}
+               incrementDisabled={pool.beginnerBoardCount + pool.proBoardCount <= 0}
                decrementDisabled={ownBoardCount <= 0}
             />
             <GearListRow
                icon={<BoardIcon className="w-4.5 h-4.5" />}
-               label="Beginner Board"
-               sub={`+€${GEAR_PRICES.boardBeginner} Aufpreis`}
+               label={t("booking.equipment.beginnerBoard")}
+               sub={t("booking.equipment.surchargeSub", {
+                  price: GEAR_PRICES.boardBeginner,
+               })}
                count={pool.beginnerBoardCount}
                onIncrement={() => onAdjustBoard("beginner", 1)}
                onDecrement={() => onAdjustBoard("beginner", -1)}
@@ -72,8 +53,10 @@ export function EquipmentPoolCard({
             />
             <GearListRow
                icon={<BoardIcon className="w-4.5 h-4.5" />}
-               label="Pro Board"
-               sub={`+€${GEAR_PRICES.boardPro} Aufpreis`}
+               label={t("booking.equipment.proBoard")}
+               sub={t("booking.equipment.surchargeSub", {
+                  price: GEAR_PRICES.boardPro,
+               })}
                count={pool.proBoardCount}
                onIncrement={() => onAdjustBoard("pro", 1)}
                onDecrement={() => onAdjustBoard("pro", -1)}
@@ -82,8 +65,10 @@ export function EquipmentPoolCard({
             />
             <GearListRow
                icon={<Shirt className="w-4.5 h-4.5" />}
-               label="Neoprenanzug"
-               sub={`+€${GEAR_PRICES.wetsuit} · Alle Größen verfügbar`}
+               label={t("booking.equipment.wetsuit")}
+               sub={t("booking.equipment.wetsuitSub", {
+                  price: GEAR_PRICES.wetsuit,
+               })}
                count={pool.wetsuitCount}
                onIncrement={() => onAdjustWetsuit(1)}
                onDecrement={() => onAdjustWetsuit(-1)}
