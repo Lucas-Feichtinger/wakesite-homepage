@@ -1,7 +1,9 @@
 import axios from "axios";
 
+export const apiBaseUrl = import.meta.env.PROD ? "/api" : "http://localhost:8080";
+
 const api = axios.create({
-   baseURL: import.meta.env.PROD ? "/api" : "http://localhost:8080",
+   baseURL: apiBaseUrl,
    headers: {
       "Content-Type": "application/json",
    },
@@ -40,13 +42,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-
-/* api.interceptors.request.use((config) => {
-   const raw = localStorage.getItem("auth");
-   if (raw) {
-      const auth = JSON.parse(raw);
-      config.headers.Authorization = `Bearer ${auth.accessToken}`;
-   }
-   return config;
-});
- */
