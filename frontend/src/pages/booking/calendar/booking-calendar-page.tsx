@@ -27,6 +27,14 @@ function addDays(date: Date, days: number) {
    return d;
 }
 
+function todayIndexInRange(rangeStart: Date) {
+   const todayIso = toIsoDate(new Date());
+   for (let i = 0; i < 7; i++) {
+      if (toIsoDate(addDays(rangeStart, i)) === todayIso) return i;
+   }
+   return 0;
+}
+
 function formatRangeLabel(start: Date, end: Date, locale: string) {
    return `${start.toLocaleDateString(locale, {
       day: "2-digit",
@@ -50,7 +58,14 @@ export default function BookingCalendarPage() {
 
    const rangeStart = useMemo(() => startOfWeek(currentDate), [currentDate]);
    const rangeEnd = useMemo(() => addDays(rangeStart, 6), [rangeStart]);
-   const [activeDayIndex, setActiveDayIndex] = useState(0);
+   const [activeDayIndex, setActiveDayIndex] = useState(() =>
+      todayIndexInRange(rangeStart),
+   );
+   const [prevRangeStart, setPrevRangeStart] = useState(rangeStart);
+   if (rangeStart !== prevRangeStart) {
+      setPrevRangeStart(rangeStart);
+      setActiveDayIndex(todayIndexInRange(rangeStart));
+   }
 
    const {
       selectedFilter,
@@ -65,12 +80,6 @@ export default function BookingCalendarPage() {
       const type = searchParams.get("type");
       if (type && type in sessionTypeToFilter) setSelectedFilter(type);
    }, [searchParams, setSelectedFilter]);
-
-   useEffect(() => {
-      const todayIso = toIsoDate(new Date());
-      const todayIndex = weekDays.findIndex((day) => day.isoDate === todayIso);
-      setActiveDayIndex(todayIndex >= 0 ? todayIndex : 0);
-   }, [weekDays]);
 
    const rangeLabel = useMemo(
       () => formatRangeLabel(rangeStart, rangeEnd, dateLocale),
@@ -89,7 +98,7 @@ export default function BookingCalendarPage() {
    };
 
    return (
-      <div className="min-h-screen lg:h-dvh flex flex-col pt-16 pb-16 lg:pb-0 bg-background lg:overflow-hidden">
+      <div className="min-h-screen lg:h-dvh flex flex-col pb-16 lg:pb-0 bg-background lg:overflow-hidden">
          <div className="shrink-0 bg-linear-to-br from-primary to-[#083a66] text-white py-10 px-5 shadow-[0_8px_24px_-8px_rgba(11,79,138,0.5)]">
             <Container>
                <span className="section-eyebrow text-orange-300">
