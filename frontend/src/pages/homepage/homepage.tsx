@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
    Trophy,
    Heart,
@@ -17,11 +17,25 @@ import Introduction from "./components/introduction";
 import NewsEvents from "./news-events/news-events";
 import { useTranslation } from "react-i18next";
 import { Button, Container, StatCard } from "../../components/ui";
+import { assetUrl, galleryApi } from "../../media/gallery-api";
+
+const FALLBACK_HERO_IMAGE =
+   "https://images.unsplash.com/photo-1683767106109-0cd8006f9b3f?w=1600&h=1000&fit=crop&auto=format";
 
 export default function Homepage() {
    const [email, setEmail] = useState("");
    const [subscribed, setSubscribed] = useState(false);
+   const [heroImage, setHeroImage] = useState(FALLBACK_HERO_IMAGE);
    const { t } = useTranslation();
+
+   useEffect(() => {
+      galleryApi
+         .get("HERO")
+         .then((images) => {
+            if (images[0]) setHeroImage(assetUrl(images[0].filePath));
+         })
+         .catch(() => {});
+   }, []);
 
    const handleSubscribe = (e: React.FormEvent) => {
       e.preventDefault();
@@ -44,11 +58,11 @@ export default function Homepage() {
          {/* ── HERO ────────────────────────────────────────────────── */}
          <section
             id="about"
-            className="relative mt-12 flex items-end pb-24 pt-16 bg-sky-900"
+            className="relative flex items-end pb-24 pt-16 bg-sky-900"
          >
             {/* Background image */}
             <img
-               src="https://images.unsplash.com/photo-1683767106109-0cd8006f9b3f?w=1600&h=1000&fit=crop&auto=format"
+               src={heroImage}
                alt={t("homepage.hero.imageAlt")}
                className="absolute inset-0 w-full h-full object-cover object-center"
             />

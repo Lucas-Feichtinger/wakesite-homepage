@@ -1,10 +1,18 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Container, SectionHeader } from "../../../components/ui";
+import { assetUrl, galleryApi } from "../../../media/gallery-api";
+import type { GalleryImageResponse } from "../../../media/gallery-dto";
 
 export default function Gallery() {
    const { t } = useTranslation();
+   const [images, setImages] = useState<GalleryImageResponse[]>([]);
 
-   const GALLERY = [
+   useEffect(() => {
+      galleryApi.get("GALLERY").then(setImages).catch(() => {});
+   }, []);
+
+   const FALLBACK_GALLERY = [
       {
          url: "https://images.unsplash.com/photo-1652553427090-aa9cbbcf6ba6?w=600&h=700&fit=crop&auto=format",
          alt: t("homepage.gallery.images.0.alt"),
@@ -36,6 +44,16 @@ export default function Gallery() {
          span: "",
       },
    ];
+
+   const GALLERY =
+      images.length > 0
+         ? images.map((image, i) => ({
+              url: assetUrl(image.filePath),
+              alt: image.altText ?? "",
+              caption: image.title ?? "",
+              span: i === 0 ? "row-span-2" : "",
+           }))
+         : FALLBACK_GALLERY;
 
    return (
       <section id="gallery" className="py-20 bg-white">

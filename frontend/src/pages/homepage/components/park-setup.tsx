@@ -1,19 +1,37 @@
 import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getObstacles, getTricks } from "./park-setup.data";
 import { useTranslation } from "react-i18next";
 import type { TrickLevel } from "./park-setup.data";
 import { Badge, Card, Container, SectionHeader } from "../../../components/ui";
 import { cn } from "../../../utils/cn";
+import { assetUrl, galleryApi } from "../../../media/gallery-api";
 
 export default function ParkSetup() {
    const [activeLevel, setActiveLevel] = useState<TrickLevel>("beginner");
+   const [obstacleImages, setObstacleImages] = useState<Record<string, string>>({});
 
    const { t } = useTranslation();
 
+   useEffect(() => {
+      galleryApi
+         .get("OBSTACLE")
+         .then((images) => {
+            const map: Record<string, string> = {};
+            images.forEach((image) => {
+               if (image.slotKey) map[image.slotKey] = assetUrl(image.filePath);
+            });
+            setObstacleImages(map);
+         })
+         .catch(() => {});
+   }, []);
+
    const tricks = getTricks(t);
-   const obstacles = getObstacles(t);
+   const obstacles = getObstacles(t).map((obstacle, index) => ({
+      ...obstacle,
+      img: obstacleImages[String(index)] ?? obstacle.img,
+   }));
 
    return (
       <section id="learn" className="py-20 bg-secondary">
