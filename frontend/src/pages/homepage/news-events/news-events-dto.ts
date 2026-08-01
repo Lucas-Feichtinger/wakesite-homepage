@@ -14,3 +14,5 @@ export type NewsEventUpdateRequest = {
    imageUrl: string;
    sortOrder: number;
 };
+
+export type NewsEventCreateRequest = NewsEventUpdateRequest;
