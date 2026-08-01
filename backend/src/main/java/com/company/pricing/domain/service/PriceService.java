@@ -9,6 +9,7 @@ import com.company.booking.domain.model.SessionType;
 import com.company.booking.domain.repository.SessionTypeRepository;
 import com.company.pricing.domain.model.Product;
 import com.company.pricing.domain.repository.ProductRepository;
+import com.company.pricing.interfaces.rest.dto.AddonPriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceUpdateRequest;
 
@@ -25,6 +26,11 @@ import java.util.stream.Stream;
  */
 @Singleton
 public class PriceService {
+
+    // Internal addon-config Products (is_active = FALSE) — not part of the public catalog,
+    // looked up individually by code for gear/rental-hour surcharge pricing.
+    private static final List<String> ADDON_CODES = List.of(
+            "GEAR_BOARD_BEGINNER", "GEAR_BOARD_PRO", "GEAR_WETSUIT", "RENTAL_EXTRA_HOUR");
 
     private final SessionTypeRepository sessionTypeRepository;
     private final ProductRepository productRepository;
@@ -77,6 +83,7 @@ public class PriceService {
         return new PriceResponse(
                 type.getId(),
                 type.getName(),
+                type.getCode(),
                 formatPrice(type.getPriceChild()),
                 formatPrice(type.getPriceAdult()),
                 type.getHours(),
@@ -89,6 +96,7 @@ public class PriceService {
         return new PriceResponse(
                 product.getId(),
                 product.getName(),
+                product.getCode(),
                 formatPrice(product.getPriceChild()),
                 formatPrice(product.getPriceAdult()),
                 "",
@@ -97,8 +105,15 @@ public class PriceService {
                 "DIRECT");
     }
 
-    private String formatPrice(BigDecimal price) {
+    public String formatPrice(BigDecimal price) {
         return price.setScale(2, RoundingMode.HALF_UP).toString().replace('.', ',') + " €";
+    }
+
+    @Transactional(readOnly = true)
+    public List<AddonPriceResponse> findAddonPrices() {
+        return ADDON_CODES.stream()
+                .map(code -> new AddonPriceResponse(code, formatPrice(getAddonPrice(code))))
+                .toList();
     }
 
     @Transactional(readOnly = true)

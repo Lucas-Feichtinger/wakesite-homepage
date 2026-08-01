@@ -1,13 +1,8 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Card } from "../../../components/ui";
-import { CARD_SHADOW, GEAR_PRICES, LIFT_PRICES } from "./booking-shared";
-import type { BoardChoice, LiftPref, PriceKind, TicketGear } from "./booking-shared";
-import { SectionTitle } from "./section-title";
-import { GearPicker } from "./gear-picker";
-import { TicketGearCard } from "./ticket-gear-card";
+import type { BoardChoice, LiftPref } from "./booking-shared";
 import { LiftPreferenceCard } from "./lift-preference-card";
 import { EquipmentPoolCard } from "./equipment-pool-card";
 import { TicketTypeCard } from "./ticket-type-card";
@@ -17,12 +12,13 @@ import type { AppliedCoupon } from "./coupon-code-field";
 import type { PaymentMethod } from "./payment-method-picker";
 import { PriceBreakdownCard } from "./price-breakdown-card";
 import { StickySubmitBar } from "./sticky-submit-bar";
+import { useAddonPrices } from "./use-addon-prices";
 import type { EquipmentPool } from "../use-equipment-pool";
 import type { Employee } from "../models/session-calendar-entry";
 
 const FORM_ID = "checkout-form";
 
-export type { BoardChoice, LiftPref, PriceKind, TicketGear } from "./booking-shared";
+export type { BoardChoice, LiftPref } from "./booking-shared";
 
 type EquipmentPoolProps = {
    pool: EquipmentPool;
@@ -43,18 +39,16 @@ type SessionInfo = {
 };
 
 type Props = {
-   kind: PriceKind;
    partySize?: number;
    onPartySizeChange?: (value: number) => void;
    partySizeMax?: number;
-   ticketsGear?: TicketGear[];
-   onTicketGearChange?: (index: number, patch: Partial<TicketGear>) => void;
    equipment?: EquipmentPoolProps;
    liftPreference?: LiftPref;
    onLiftPreferenceChange?: (value: LiftPref) => void;
    description?: string;
    sessionInfo?: SessionInfo;
-   directPricing?: { rows: { label: string; value: string }[]; total: number };
+   pricing: { rows: { label: string; value: string }[]; total: number };
+   mainContent?: ReactNode;
    submitting: boolean;
    submitLabel: string;
    error?: string;
@@ -66,41 +60,36 @@ type Props = {
 };
 
 /**
- * The checkout card: a decorative Lift-Preference/Gear price preview (local state,
- * never sent to the backend — real payment isn't implemented yet) plus a real
- * coupon-code field (validated against the backend), followed by the contact form
- * and submit button that actually create the booking. The applied coupon is
- * surfaced to the parent via `onCouponApplied` so it can be included in the
- * booking request.
+ * The checkout shell shared by every booking flow: a main column next to a sticky
+ * order-summary sidebar (Preisübersicht + submit), collapsing to a bottom sticky bar
+ * (`StickySubmitBar`) on mobile so price and submit are always reachable without
+ * scrolling.
  *
- * Two equipment modes:
- * - `equipment` (pool mode, used by real session/rental checkout): a session
- *   summary card + shared-pool gear/lift picker sit in a main column next to a
- *   sticky order-summary sidebar (Preisübersicht + Gutschein + submit), which
- *   collapses to a bottom sticky bar (`StickySubmitBar`) on mobile so price and
- *   submit are always reachable without scrolling.
- * - `ticketsGear`/`onTicketGearChange` (legacy per-ticket mode, used by direct
- *   product purchases like Priority): repeats a board/wetsuit picker once per
- *   ticket, standalone (no Lift-Präferenz), above the same summary card.
+ * `equipment` (pool mode, used by session/rental/priority checkout): the main column
+ * renders a session summary card plus the shared-pool ticket-type/gear/lift-preference
+ * pickers. Without it, the main column renders whatever `mainContent` the caller
+ * supplies instead (e.g. a coupon-value picker) — the sidebar/submit mechanics stay
+ * identical either way.
  *
- * When `directPricing` is supplied, the Lift-Präferenz, Ausrüstung, and Gutscheincode
- * sections are hidden entirely and the Preisübersicht card renders the given rows/total
- * instead of the computed lift/gear/discount breakdown — used for products (VIP ticket,
- * Gutschein) where those decorative sections don't apply.
+ * `pricing` gives the base rows/total for whatever's being booked (session price,
+ * ticket price, coupon value, ...). In pool mode this component appends its own
+ * gear-surcharge rows on top, priced live from the backend addon catalog, so callers
+ * never need to know about board/wetsuit pricing themselves.
+ *
+ * The Gutscheincode field only renders when `onCouponApplied` is supplied — pages
+ * whose price has its own rules (VIP tickets, coupon vouchers) simply omit it.
  */
 export function BookingPricePreview({
-   kind,
    partySize,
    onPartySizeChange,
    partySizeMax,
-   ticketsGear,
-   onTicketGearChange,
    equipment,
    liftPreference,
    onLiftPreferenceChange,
    description,
    sessionInfo,
-   directPricing,
+   pricing,
+   mainContent,
    submitting,
    submitLabel,
    error,
@@ -112,122 +101,81 @@ export function BookingPricePreview({
       useState<LiftPref>("regular");
    const liftPref = liftPreference ?? internalLiftPref;
    const setLiftPref = onLiftPreferenceChange ?? setInternalLiftPref;
-   const [board, setBoard] = useState<BoardChoice>("beginner");
-   const [wetsuit, setWetsuit] = useState(false);
    const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
       null,
    );
    const [couponOpen, setCouponOpen] = useState(false);
    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("ON_SITE");
+   const addonPrices = useAddonPrices();
 
-   const isDirect = directPricing !== undefined;
    const poolMode = equipment !== undefined;
-   const perTicketMode =
-      ticketsGear !== undefined && onTicketGearChange !== undefined;
-   const gearList: TicketGear[] = perTicketMode
-      ? ticketsGear!
-      : [{ board, wetsuit }];
 
-   const beginnerBoardCount = poolMode
-      ? equipment!.pool.beginnerBoardCount
-      : gearList.filter((t) => t.board === "beginner").length;
-   const proBoardCount = poolMode
-      ? equipment!.pool.proBoardCount
-      : gearList.filter((t) => t.board === "pro").length;
-   const wetsuitCount = poolMode
-      ? equipment!.pool.wetsuitCount
-      : gearList.filter((t) => t.wetsuit).length;
+   const beginnerBoardCount = poolMode ? equipment!.pool.beginnerBoardCount : 0;
+   const proBoardCount = poolMode ? equipment!.pool.proBoardCount : 0;
+   const wetsuitCount = poolMode ? equipment!.pool.wetsuitCount : 0;
 
-   const basePrice = LIFT_PRICES[kind];
    const boardExtra =
-      proBoardCount * GEAR_PRICES.boardPro +
-      beginnerBoardCount * GEAR_PRICES.boardBeginner;
-   const wetsuitExtra = wetsuitCount * GEAR_PRICES.wetsuit;
-   const subtotal = basePrice + boardExtra + wetsuitExtra;
+      proBoardCount * addonPrices.boardPro +
+      beginnerBoardCount * addonPrices.boardBeginner;
+   const wetsuitExtra = wetsuitCount * addonPrices.wetsuit;
+   const gearTotal = boardExtra + wetsuitExtra;
+   const subtotal = pricing.total + gearTotal;
    const discountAmt = appliedCoupon ? appliedCoupon.discount : 0;
-   const total = isDirect ? directPricing!.total : subtotal - discountAmt;
+   const total = subtotal - discountAmt;
 
    function applyCoupon(coupon: AppliedCoupon | null) {
       setAppliedCoupon(coupon);
-      onCouponApplied?.(coupon, { ticketAmount: basePrice, orderTotal: subtotal });
+      onCouponApplied?.(coupon, { ticketAmount: pricing.total, orderTotal: subtotal });
    }
 
-   const rows = isDirect
-      ? directPricing!.rows
-      : [
-           {
-              label:
-                 kind === "exclusive"
-                    ? t("booking.pricing.exclusiveLiftRental")
-                    : t("booking.pricing.sharedSession"),
-              value: `€${basePrice}`,
-           },
-           ...(proBoardCount > 0
-              ? [
-                   {
-                      label: t("booking.pricing.proBoard", { count: proBoardCount }),
-                      value: `+€${GEAR_PRICES.boardPro * proBoardCount}`,
-                   },
-                ]
-              : []),
-           ...(beginnerBoardCount > 0
-              ? [
-                   {
-                      label: t("booking.pricing.beginnerBoard", {
-                         count: beginnerBoardCount,
-                      }),
-                      value: `+€${GEAR_PRICES.boardBeginner * beginnerBoardCount}`,
-                   },
-                ]
-              : []),
-           ...(wetsuitCount > 0
-              ? [
-                   {
-                      label: t("booking.pricing.wetsuit", { count: wetsuitCount }),
-                      value: `+€${GEAR_PRICES.wetsuit * wetsuitCount}`,
-                   },
-                ]
-              : []),
-           ...(discountAmt > 0
-              ? [
-                   {
-                      label: t("booking.pricing.coupon", {
-                         code: appliedCoupon!.code,
-                      }),
-                      value: `−€${discountAmt}`,
-                      highlight: true,
-                   },
-                ]
-              : []),
-        ];
+   const rows = [
+      ...pricing.rows,
+      ...(proBoardCount > 0
+         ? [
+              {
+                 label: t("booking.pricing.proBoard", { count: proBoardCount }),
+                 value: `+€${addonPrices.boardPro * proBoardCount}`,
+              },
+           ]
+         : []),
+      ...(beginnerBoardCount > 0
+         ? [
+              {
+                 label: t("booking.pricing.beginnerBoard", {
+                    count: beginnerBoardCount,
+                 }),
+                 value: `+€${addonPrices.boardBeginner * beginnerBoardCount}`,
+              },
+           ]
+         : []),
+      ...(wetsuitCount > 0
+         ? [
+              {
+                 label: t("booking.pricing.wetsuit", { count: wetsuitCount }),
+                 value: `+€${addonPrices.wetsuit * wetsuitCount}`,
+              },
+           ]
+         : []),
+      ...(discountAmt > 0
+         ? [
+              {
+                 label: t("booking.pricing.coupon", {
+                    code: appliedCoupon!.code,
+                 }),
+                 value: `−€${discountAmt}`,
+                 highlight: true,
+              },
+           ]
+         : []),
+   ];
 
-   const legacyEquipment = perTicketMode ? (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-         {ticketsGear!.map((ticket, i) => (
-            <TicketGearCard
-               key={i}
-               index={i}
-               ticket={ticket}
-               onChange={(patch) => onTicketGearChange!(i, patch)}
-            />
-         ))}
-      </div>
-   ) : (
-      <GearPicker
-         board={board}
-         wetsuit={wetsuit}
-         onBoardChange={setBoard}
-         onWetsuitChange={setWetsuit}
-      />
-   );
-
-   const promoSlot = !isDirect ? (
+   const promoSlot = onCouponApplied ? (
       appliedCoupon || couponOpen ? (
          <CouponCodeField
             applied={appliedCoupon}
             onApplied={applyCoupon}
             onCleared={() => applyCoupon(null)}
-            ticketAmount={basePrice}
+            ticketAmount={pricing.total}
             orderTotal={subtotal}
          />
       ) : (
@@ -262,49 +210,44 @@ export function BookingPricePreview({
 
    return (
       <div className="pb-20 lg:pb-0">
-         {poolMode ? (
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-8 items-start">
-               <div className="space-y-6 min-w-0">
-                  <TopSummaryCard
-                     description={description}
-                     typeLabel={sessionInfo?.typeLabel}
-                     durationLabel={sessionInfo?.durationLabel}
-                     spotsLeft={sessionInfo?.spotsLeft}
-                     capacity={sessionInfo?.capacity}
-                     employees={sessionInfo?.employees}
-                  />
-                  <TicketTypeCard
-                     pool={equipment!.pool}
-                     adultCount={equipment!.adultCount}
-                     onAdjustChildCount={equipment!.adjustChildCount}
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-                     <EquipmentPoolCard
+         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-8 items-start">
+            <div className="space-y-6 min-w-0">
+               {poolMode ? (
+                  <>
+                     <TopSummaryCard
+                        description={description}
+                        typeLabel={sessionInfo?.typeLabel}
+                        durationLabel={sessionInfo?.durationLabel}
+                        spotsLeft={sessionInfo?.spotsLeft}
+                        capacity={sessionInfo?.capacity}
+                        employees={sessionInfo?.employees}
+                     />
+                     <TicketTypeCard
                         pool={equipment!.pool}
-                        ownBoardCount={equipment!.ownBoardCount}
-                        onAdjustBoard={equipment!.adjustBoard}
-                        onAdjustOwnBoard={equipment!.adjustOwnBoard}
-                        onAdjustWetsuit={equipment!.adjustWetsuit}
+                        adultCount={equipment!.adultCount}
+                        onAdjustChildCount={equipment!.adjustChildCount}
                      />
-                     <LiftPreferenceCard
-                        liftPref={liftPref}
-                        onLiftPrefChange={setLiftPref}
-                     />
-                  </div>
-               </div>
-               <div className="lg:sticky lg:top-24">{summary}</div>
-            </div>
-         ) : (
-            <div className="space-y-6">
-               {perTicketMode && (
-                  <Card className={`p-6 sm:p-8 ${CARD_SHADOW}`}>
-                     <SectionTitle>{t("booking.equipment.title")}</SectionTitle>
-                     {legacyEquipment}
-                  </Card>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+                        <EquipmentPoolCard
+                           pool={equipment!.pool}
+                           ownBoardCount={equipment!.ownBoardCount}
+                           addonPrices={addonPrices}
+                           onAdjustBoard={equipment!.adjustBoard}
+                           onAdjustOwnBoard={equipment!.adjustOwnBoard}
+                           onAdjustWetsuit={equipment!.adjustWetsuit}
+                        />
+                        <LiftPreferenceCard
+                           liftPref={liftPref}
+                           onLiftPrefChange={setLiftPref}
+                        />
+                     </div>
+                  </>
+               ) : (
+                  mainContent
                )}
-               {summary}
             </div>
-         )}
+            <div className="lg:sticky lg:top-24">{summary}</div>
+         </div>
 
          <StickySubmitBar
             total={total}

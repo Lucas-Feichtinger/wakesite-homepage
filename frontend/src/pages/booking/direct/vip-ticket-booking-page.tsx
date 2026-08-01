@@ -67,7 +67,9 @@ export default function VipTicketBookingPage() {
          setConfirmed(true);
       } catch (err) {
          setError(
-            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+            err instanceof Error
+               ? err.message
+               : t("booking.detailsPage.bookingFailed"),
          );
       } finally {
          setSubmitting(false);
@@ -88,14 +90,15 @@ export default function VipTicketBookingPage() {
                   : t("booking.ticketGearCard.adult");
 
             return (
-               <main className="min-h-screen pt-16 pb-16 bg-background">
+               <main className="min-h-screen pb-16 bg-background">
                   <CheckoutHero
                      step={t("booking.detailsPage.step")}
                      title={price.name}
                      subtitle={
                         <>
                            <Ticket className="w-4 h-4 shrink-0" />{" "}
-                           {t("booking.direct.directBooking")} · {price.priceAdult}
+                           {t("booking.direct.directBooking")} ·{" "}
+                           {price.priceAdult}
                         </>
                      }
                   />
@@ -107,12 +110,18 @@ export default function VipTicketBookingPage() {
                               name: price.name,
                            })}
                            rows={[
-                              { label: t("booking.direct.ticket"), value: price.name },
+                              {
+                                 label: t("booking.direct.ticket"),
+                                 value: price.name,
+                              },
                               {
                                  label: t("booking.direct.ticketType"),
                                  value: ticketTypeLabel,
                               },
-                              { label: t("booking.direct.quantity"), value: `${quantity}` },
+                              {
+                                 label: t("booking.direct.quantity"),
+                                 value: `${quantity}`,
+                              },
                               ...(buyForSomeoneElse
                                  ? [
                                       {
@@ -124,7 +133,9 @@ export default function VipTicketBookingPage() {
                               ...(couponCodes.length > 0
                                  ? [
                                       {
-                                         label: t("booking.direct.discountCodes"),
+                                         label: t(
+                                            "booking.direct.discountCodes",
+                                         ),
                                          value: couponCodes.join(", "),
                                       },
                                    ]
@@ -136,18 +147,24 @@ export default function VipTicketBookingPage() {
                            ]}
                         />
                      ) : !user ? (
-                        <AuthRequiredCard message={t("booking.direct.authRequiredTicket")} />
+                        <AuthRequiredCard
+                           message={t("booking.direct.authRequiredTicket")}
+                        />
                      ) : (
                         <>
                            <Card className="p-6 sm:p-8">
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                 <DescriptionBlock description={price.description} />
+                                 <DescriptionBlock
+                                    description={price.description}
+                                 />
 
                                  <div className="space-y-5">
                                     <VipGiftRecipient
                                        enabled={buyForSomeoneElse}
                                        onToggle={() =>
-                                          setBuyForSomeoneElse(!buyForSomeoneElse)
+                                          setBuyForSomeoneElse(
+                                             !buyForSomeoneElse,
+                                          )
                                        }
                                        firstName={recipientFirstName}
                                        onFirstNameChange={setRecipientFirstName}
@@ -169,8 +186,7 @@ export default function VipTicketBookingPage() {
                            </Card>
 
                            <BookingPricePreview
-                              kind="shared"
-                              directPricing={{
+                              pricing={{
                                  rows: [
                                     {
                                        label: `${ticketTypeLabel} × ${quantity}`,
@@ -180,7 +196,9 @@ export default function VipTicketBookingPage() {
                                  total,
                               }}
                               submitting={submitting}
-                              submitLabel={t("booking.detailsPage.confirmBooking")}
+                              submitLabel={t(
+                                 "booking.detailsPage.confirmBooking",
+                              )}
                               error={error}
                               onSubmit={(e) => handleSubmit(e, price.id)}
                            />

@@ -17,6 +17,7 @@ import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
 import type { AppliedCoupon } from "./coupon-code-field";
 import { sessionTypeToFilter } from "../calendar/use-calendar-data";
+import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
 
 const MAX_TICKETS = 12;
 
@@ -137,6 +138,29 @@ export default function BookingDetailsPage() {
       session.status === "ACTIVE" && session.bookedCount < session.capacity;
    const showCheckout = isBookable && user && !confirmed;
 
+   const adultPrice = parseEuroAmount(session.priceAdult);
+   const childPrice = parseEuroAmount(session.priceChild);
+   const childCount = pool.childCount;
+   const pricingRows = [
+      ...(adultCount > 0
+         ? [
+              {
+                 label: t("booking.direct.adultCount", { count: adultCount }),
+                 value: formatEuroAmount(adultPrice * adultCount),
+              },
+           ]
+         : []),
+      ...(childCount > 0
+         ? [
+              {
+                 label: t("booking.direct.childCount", { count: childCount }),
+                 value: formatEuroAmount(childPrice * childCount),
+              },
+           ]
+         : []),
+   ];
+   const pricingTotal = adultPrice * adultCount + childPrice * childCount;
+
    return (
       <main
          className={`min-h-screen pt-16 bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
@@ -214,7 +238,6 @@ export default function BookingDetailsPage() {
                />
             ) : (
                <BookingPricePreview
-                  kind="shared"
                   equipment={{
                      pool,
                      ownBoardCount,
@@ -236,6 +259,7 @@ export default function BookingDetailsPage() {
                      capacity: session.capacity,
                      employees: session.assignedEmployees,
                   }}
+                  pricing={{ rows: pricingRows, total: pricingTotal }}
                   submitting={submitting}
                   submitLabel={t("booking.detailsPage.confirmBooking")}
                   error={error}

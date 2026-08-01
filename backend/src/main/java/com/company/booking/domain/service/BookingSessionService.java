@@ -130,6 +130,8 @@ public class BookingSessionService {
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Session type not found."));
         session.setSessionType(type.getCode());
         session.setDescription(type.getDescription());
+        session.setPriceAdult(priceService.formatPrice(type.getPriceAdult()));
+        session.setPriceChild(priceService.formatPrice(type.getPriceChild()));
         return session;
     }
 
@@ -161,6 +163,8 @@ public class BookingSessionService {
             if (type != null) {
                 session.setSessionType(type.getCode());
                 session.setDescription(type.getDescription());
+                session.setPriceAdult(priceService.formatPrice(type.getPriceAdult()));
+                session.setPriceChild(priceService.formatPrice(type.getPriceChild()));
             }
         }
 

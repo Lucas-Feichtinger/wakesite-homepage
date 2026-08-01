@@ -489,7 +489,6 @@
          "submitting": "Booking..."
       },
       "pricing": {
-         "sharedSession": "Shared Session",
          "exclusiveLiftRental": "Exclusive Lift Rental",
          "proBoard_one": "Pro Board",
          "proBoard_other": "Pro Board ({{count}}x)",
@@ -497,6 +496,8 @@
          "beginnerBoard_other": "Beginner Board ({{count}}x)",
          "wetsuit_one": "Wetsuit",
          "wetsuit_other": "Wetsuit ({{count}}x)",
+         "extraHour_one": "Extra Hour",
+         "extraHour_other": "Extra Hours ({{count}}x)",
          "coupon": "Coupon ({{code}})"
       },
       "topSummary": {

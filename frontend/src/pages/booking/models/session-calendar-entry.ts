@@ -6,6 +6,8 @@ export interface SessionCalendarEntry {
    title: string;
    sessionType: SessionType;
    description?: string;
+   priceAdult: string;
+   priceChild: string;
 
    startTime: string;
    endTime: string;

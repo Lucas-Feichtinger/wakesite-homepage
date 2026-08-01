@@ -8,6 +8,7 @@ import java.util.UUID;
 public record PriceResponse(
         UUID id,
         String name,
+        String code,
         String priceChild,
         String priceAdult,
         String hours,

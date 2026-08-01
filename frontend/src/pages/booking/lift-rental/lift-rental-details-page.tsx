@@ -18,6 +18,8 @@ import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
 import { RentalTimePicker } from "./rental-time-picker";
 import type { AppliedCoupon } from "../booking-details/coupon-code-field";
+import { useAddonPrices } from "../booking-details/use-addon-prices";
+import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
 
 const LIFT_CAPACITY = 6;
 
@@ -67,6 +69,7 @@ export default function LiftRentalDetailsPage() {
       ticketAmount: 0,
       orderTotal: 0,
    });
+   const addonPrices = useAddonPrices();
 
    useEffect(() => {
       if (!date) return;
@@ -184,6 +187,24 @@ export default function LiftRentalDetailsPage() {
            })
          : t("booking.liftRental.timeOpen");
    const showCheckout = Boolean(user) && !confirmed;
+   const basePrice = rentalPrice ? parseEuroAmount(rentalPrice.priceAdult) : 0;
+   const extraHours = Math.max(0, duration - 1);
+   const extraHourCost = extraHours * addonPrices.rentalExtraHour;
+   const pricingRows = [
+      {
+         label: t("booking.pricing.exclusiveLiftRental"),
+         value: formatEuroAmount(basePrice),
+      },
+      ...(extraHours > 0
+         ? [
+              {
+                 label: t("booking.pricing.extraHour", { count: extraHours }),
+                 value: `+${formatEuroAmount(extraHourCost)}`,
+              },
+           ]
+         : []),
+   ];
+   const pricingTotal = basePrice + extraHourCost;
    const liftName = t(
       liftPreference === "pro"
          ? "booking.liftPreference.pro.name"
@@ -265,7 +286,6 @@ export default function LiftRentalDetailsPage() {
                   />
 
                   <BookingPricePreview
-                     kind="exclusive"
                      equipment={{
                         pool,
                         ownBoardCount,
@@ -278,6 +298,7 @@ export default function LiftRentalDetailsPage() {
                      liftPreference={liftPreference}
                      onLiftPreferenceChange={setLiftPreference}
                      description={rentalPrice?.description}
+                     pricing={{ rows: pricingRows, total: pricingTotal }}
                      submitting={submitting}
                      submitLabel={t("booking.liftRental.confirmRental")}
                      error={error}

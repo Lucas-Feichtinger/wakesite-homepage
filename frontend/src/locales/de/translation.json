@@ -489,7 +489,6 @@
          "submitting": "Wird gebucht..."
       },
       "pricing": {
-         "sharedSession": "Gemeinsame Session",
          "exclusiveLiftRental": "Exklusive Lift-Miete",
          "proBoard_one": "Pro Board",
          "proBoard_other": "Pro Board ({{count}}x)",
@@ -497,6 +496,8 @@
          "beginnerBoard_other": "Beginner Board ({{count}}x)",
          "wetsuit_one": "Neoprenanzug",
          "wetsuit_other": "Neoprenanzug ({{count}}x)",
+         "extraHour_one": "Zusätzliche Stunde",
+         "extraHour_other": "Zusätzliche Stunden ({{count}}x)",
          "coupon": "Gutschein ({{code}})"
       },
       "topSummary": {

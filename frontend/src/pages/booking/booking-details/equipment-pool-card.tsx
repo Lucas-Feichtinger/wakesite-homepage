@@ -4,12 +4,14 @@ import { Card } from "../../../components/ui";
 import { SectionTitle } from "./section-title";
 import { BoardIcon } from "./board-icon";
 import { GearListRow } from "./gear-list-row";
-import { CARD_SHADOW, GEAR_PRICES } from "./booking-shared";
+import { CARD_SHADOW } from "./booking-shared";
 import type { EquipmentPool } from "../use-equipment-pool";
+import type { AddonPrices } from "./use-addon-prices";
 
 type Props = {
    pool: EquipmentPool;
    ownBoardCount: number;
+   addonPrices: AddonPrices;
    onAdjustBoard: (kind: "beginner" | "pro", delta: 1 | -1) => void;
    onAdjustOwnBoard: (delta: 1 | -1) => void;
    onAdjustWetsuit: (delta: 1 | -1) => void;
@@ -18,6 +20,7 @@ type Props = {
 export function EquipmentPoolCard({
    pool,
    ownBoardCount,
+   addonPrices,
    onAdjustBoard,
    onAdjustOwnBoard,
    onAdjustWetsuit,
@@ -43,7 +46,7 @@ export function EquipmentPoolCard({
                icon={<BoardIcon className="w-4.5 h-4.5" />}
                label={t("booking.equipment.beginnerBoard")}
                sub={t("booking.equipment.surchargeSub", {
-                  price: GEAR_PRICES.boardBeginner,
+                  price: addonPrices.boardBeginner,
                })}
                count={pool.beginnerBoardCount}
                onIncrement={() => onAdjustBoard("beginner", 1)}
@@ -55,7 +58,7 @@ export function EquipmentPoolCard({
                icon={<BoardIcon className="w-4.5 h-4.5" />}
                label={t("booking.equipment.proBoard")}
                sub={t("booking.equipment.surchargeSub", {
-                  price: GEAR_PRICES.boardPro,
+                  price: addonPrices.boardPro,
                })}
                count={pool.proBoardCount}
                onIncrement={() => onAdjustBoard("pro", 1)}
@@ -67,7 +70,7 @@ export function EquipmentPoolCard({
                icon={<Shirt className="w-4.5 h-4.5" />}
                label={t("booking.equipment.wetsuit")}
                sub={t("booking.equipment.wetsuitSub", {
-                  price: GEAR_PRICES.wetsuit,
+                  price: addonPrices.wetsuit,
                })}
                count={pool.wetsuitCount}
                onIncrement={() => onAdjustWetsuit(1)}

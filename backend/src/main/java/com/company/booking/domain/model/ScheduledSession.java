@@ -62,6 +62,16 @@ public class ScheduledSession {
     @Transient
     private String description;
 
+    /**
+     * Not real columns — populated by the service from the joined SessionType so
+     * booking pages can display the real per-session price instead of a guess.
+     */
+    @Transient
+    private String priceAdult;
+
+    @Transient
+    private String priceChild;
+
     @ManyToMany
     @JoinTable(name = "scheduled_session_staff", joinColumns = @JoinColumn(name = "scheduled_session_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
     private Set<User> assignedEmployees = new HashSet<>();
@@ -120,6 +130,22 @@ public class ScheduledSession {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getPriceAdult() {
+        return priceAdult;
+    }
+
+    public void setPriceAdult(String priceAdult) {
+        this.priceAdult = priceAdult;
+    }
+
+    public String getPriceChild() {
+        return priceChild;
+    }
+
+    public void setPriceChild(String priceChild) {
+        this.priceChild = priceChild;
     }
 
     public LocalDateTime getStartTime() {

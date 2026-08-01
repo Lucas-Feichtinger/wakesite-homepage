@@ -8,6 +8,7 @@ import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 
 import com.company.pricing.domain.service.PriceService;
+import com.company.pricing.interfaces.rest.dto.AddonPriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceUpdateRequest;
 
@@ -31,6 +32,12 @@ public class PriceController {
     @Get
     public List<PriceResponse> findAll() {
         return service.findAll();
+    }
+
+    @Secured(SecurityRule.IS_ANONYMOUS)
+    @Get("/addons")
+    public List<AddonPriceResponse> addons() {
+        return service.findAddonPrices();
     }
 
     @Secured("ADMIN")
