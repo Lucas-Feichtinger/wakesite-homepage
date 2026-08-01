@@ -1,5 +1,6 @@
 package com.company.authentication.domain.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,4 +19,7 @@ public interface AuthenticationRepository
    Optional<User> findByEmail(String email);
 
    Iterable<User> findAllById(Iterable<UUID> ids);
+
+   @Query("SELECT * FROM users WHERE deleted_at IS NULL ORDER BY email")
+   List<User> findAllOrderByEmail();
 }
