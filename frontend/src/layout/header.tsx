@@ -1,5 +1,13 @@
-import { useEffect, useState } from "react";
-import { Menu, X, ChevronDown, User, LogOut, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+   Menu,
+   X,
+   ChevronDown,
+   User,
+   LogOut,
+   ArrowRight,
+   LayoutDashboard,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../pages/authentication/auth-context";
 import { useTranslation } from "react-i18next";
@@ -24,7 +32,11 @@ type LanguageSwitcherProps = {
    className?: string;
 };
 
-function LanguageSwitcher({ current, onChange, className }: LanguageSwitcherProps) {
+function LanguageSwitcher({
+   current,
+   onChange,
+   className,
+}: LanguageSwitcherProps) {
    return (
       <div
          className={cn(
@@ -77,6 +89,24 @@ export default function Header() {
    const isLogin = pathname === "/login";
    const isAccount = pathname === "/account";
    const isSubPage = isBooking || isLogin || isAccount;
+   const menuRef = useRef<HTMLDivElement>(null);
+
+   useEffect(() => {
+      function handleClickOutside(event: MouseEvent) {
+         if (
+            menuRef.current &&
+            !menuRef.current.contains(event.target as Node)
+         ) {
+            setUserMenuOpen(false);
+         }
+      }
+
+      document.addEventListener("mousedown", handleClickOutside);
+
+      return () => {
+         document.removeEventListener("mousedown", handleClickOutside);
+      };
+   }, []);
 
    useEffect(() => {
       if (!user) return;
@@ -115,8 +145,8 @@ export default function Header() {
    }
 
    return (
-      <div>
-         <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-border">
+      <div className="sticky top-0 z-50">
+         <nav className="  bg-white/90 backdrop-blur-md border-b border-border">
             <Container className="h-16 flex items-center justify-between gap-4">
                {/* Logo */}
                <Link to="/" className="group shrink-0">
@@ -148,10 +178,10 @@ export default function Header() {
 
                   {/* User menu or sign-in */}
                   {user ? (
-                     <div className="relative">
+                     <div ref={menuRef} className="relative">
                         <button
                            onClick={() => setUserMenuOpen(!userMenuOpen)}
-                           className="flex items-center gap-2 bg-secondary border border-border rounded-full pl-3 pr-2 py-1.5 text-sm font-semibold text-foreground hover:border-primary/40 transition-colors"
+                           className="flex items-center gap-2 bg-secondary border border-border rounded-full px-5 py-2.5 text-sm font-semibold text-foreground hover:border-primary/40 transition-colors"
                         >
                            <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                               <span className="text-white text-[10px] font-black">
@@ -171,14 +201,24 @@ export default function Header() {
                               <Link
                                  to="/account"
                                  onClick={() => setUserMenuOpen(false)}
-                                 className="flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
+                                 className="flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
                               >
                                  <User className="w-4 h-4 text-muted-foreground" />{" "}
                                  {t("header.account")}
                               </Link>
+                              {user.roles.includes("ADMIN") && (
+                                 <Link
+                                    to="/admin"
+                                    onClick={() => setUserMenuOpen(false)}
+                                    className="flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
+                                 >
+                                    <LayoutDashboard className="w-4 h-4 text-muted-foreground" />{" "}
+                                    Admin Panel
+                                 </Link>
+                              )}
                               <button
                                  onClick={handleLogout}
-                                 className="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                                 className="w-full flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
                               >
                                  <LogOut className="w-4 h-4" />{" "}
                                  {t("header.logout")}
@@ -251,6 +291,16 @@ export default function Header() {
                         >
                            <User className="w-4 h-4" /> {userLabel}
                         </Link>
+                        {user.roles.includes("ADMIN") && (
+                           <Link
+                              to="/admin"
+                              className="flex items-center gap-2 text-base font-semibold text-foreground/80 hover:text-primary"
+                              onClick={() => setMenuOpen(false)}
+                           >
+                              <LayoutDashboard className="w-4 h-4" /> Admin
+                              Panel
+                           </Link>
+                        )}
                         <button
                            onClick={() => {
                               handleLogout();
@@ -289,14 +339,6 @@ export default function Header() {
                </div>
             )}
          </nav>
-
-         {/* Click-outside to close user menu */}
-         {userMenuOpen && (
-            <div
-               className="fixed inset-0 z-40"
-               onClick={() => setUserMenuOpen(false)}
-            />
-         )}
       </div>
    );
 }

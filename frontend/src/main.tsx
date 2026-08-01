@@ -4,8 +4,15 @@ import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import "./index.css";
 import "./utils/i18n.tsx";
 
+import { CalendarDays } from "lucide-react";
 import HomePage from "./pages/homepage/homepage";
-import AdminPage from "./pages/admin-dashboard/admin";
+import AdminLayout from "./pages/admin-dashboard/admin-layout";
+import AdminOverviewPage from "./pages/admin-dashboard/admin-overview-page";
+import AdminComingSoon from "./pages/admin-dashboard/admin-coming-soon";
+import MediaLibraryPage from "./pages/admin-dashboard/media-library/media-library-page";
+import PricesAdminPage from "./pages/admin-dashboard/prices/prices-admin-page";
+import EventsAdminPage from "./pages/admin-dashboard/events/events-admin-page";
+import UsersAdminPage from "./pages/admin-dashboard/users/users-admin-page";
 import Header from "./layout/header";
 import Footer from "./layout/footer";
 import { AuthProvider } from "./pages/authentication/auth-context.tsx";
@@ -21,7 +28,7 @@ import CouponBookingPage from "./pages/booking/direct/coupon-booking-page";
 import PriorityBookingPage from "./pages/booking/direct/priority-booking-page";
 import { RequireAccess } from "./router/route-auth-provider";
 
-function Layout() {
+export function Layout() {
    return (
       <>
          <Header />
@@ -56,13 +63,34 @@ const router = createBrowserRouter([
             element: <LiftRentalDetailsPage />,
          },
          {
-            path: "admin",
-            element: <RequireAccess roles={["ADMIN"]} />,
-            children: [{ index: true, element: <AdminPage /> }],
-         },
-         {
             path: "unauthorized",
             element: <div className="p-8">Access denied</div>,
+         },
+      ],
+   },
+   {
+      path: "admin",
+      element: <RequireAccess roles={["ADMIN"]} />,
+      children: [
+         {
+            element: <AdminLayout />,
+            children: [
+               { index: true, element: <AdminOverviewPage /> },
+               { path: "media", element: <MediaLibraryPage /> },
+               {
+                  path: "calendar",
+                  element: (
+                     <AdminComingSoon
+                        title="Calendar"
+                        description="Manage bookable timeslots."
+                        icon={CalendarDays}
+                     />
+                  ),
+               },
+               { path: "prices", element: <PricesAdminPage /> },
+               { path: "events", element: <EventsAdminPage /> },
+               { path: "users", element: <UsersAdminPage /> },
+            ],
          },
       ],
    },
