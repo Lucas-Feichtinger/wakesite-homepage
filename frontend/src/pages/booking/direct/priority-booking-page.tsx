@@ -5,17 +5,17 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../../authentication/auth-context";
 import { priceOrderApi } from "./price-order-api";
 import { Container } from "../../../components/ui";
-import { AuthRequiredCard } from "../booking-details/auth-required-card";
-import { BookingConfirmation } from "../booking-details/booking-confirmation";
-import { BookingPricePreview } from "../booking-details/booking-price-preview";
-import { CheckoutHero } from "../booking-details/checkout-hero";
-import { TicketCountStepper } from "../booking-details/ticket-count-stepper";
+import { AuthRequiredCard } from "../components/auth-required-card";
+import { BookingConfirmation } from "../components/booking-confirmation";
+import { BookingPricePreview } from "../components/booking-price-preview";
+import { CheckoutHero } from "../components/checkout-hero";
 import type { LiftPref } from "../booking-details/booking-shared";
-import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
+import { parseEuroAmount } from "../../../utils/currency";
+import { buildAdultChildPricingRows } from "../booking-details/adult-child-pricing";
 import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
 import { usePriceLookup } from "./use-price-lookup";
-import { PriceLoadGuard } from "./price-load-guard";
+import { PriceLoadGuard } from "./components/price-load-guard";
 
 const MAX_TICKETS = 12;
 
@@ -38,6 +38,8 @@ export default function PriorityBookingPage() {
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
+      adjustCoaching,
+      adjustFoil,
    } = useEquipmentPool(MAX_TICKETS);
    const [liftPreference, setLiftPreference] = useState<LiftPref>("regular");
    const [submitting, setSubmitting] = useState(false);
@@ -78,30 +80,13 @@ export default function PriorityBookingPage() {
             const adultPrice = parseEuroAmount(price.priceAdult);
             const childPrice = parseEuroAmount(price.priceChild);
             const childCount = pool.childCount;
-
-            const rows = [
-               ...(adultCount > 0
-                  ? [
-                       {
-                          label: t("booking.direct.adultCount", {
-                             count: adultCount,
-                          }),
-                          value: formatEuroAmount(adultPrice * adultCount),
-                       },
-                    ]
-                  : []),
-               ...(childCount > 0
-                  ? [
-                       {
-                          label: t("booking.direct.childCount", {
-                             count: childCount,
-                          }),
-                          value: formatEuroAmount(childPrice * childCount),
-                       },
-                    ]
-                  : []),
-            ];
-            const total = adultPrice * adultCount + childPrice * childCount;
+            const { rows, total } = buildAdultChildPricingRows(
+               adultPrice,
+               childPrice,
+               adultCount,
+               childCount,
+               t,
+            );
 
             const showCheckout = user && !confirmed;
 
@@ -116,15 +101,6 @@ export default function PriorityBookingPage() {
                            {t("booking.direct.noFixedDate")} ·{" "}
                            {price.priceAdult}
                         </>
-                     }
-                     actions={
-                        showCheckout ? (
-                           <TicketCountStepper
-                              count={pool.ticketCount}
-                              max={MAX_TICKETS}
-                              onChange={setTicketCount}
-                           />
-                        ) : undefined
                      }
                   />
 
@@ -161,10 +137,14 @@ export default function PriorityBookingPage() {
                               pool,
                               ownBoardCount,
                               adultCount,
+                              maxTicketCount: MAX_TICKETS,
+                              setTicketCount,
                               adjustChildCount,
                               adjustBoard,
                               adjustOwnBoard,
                               adjustWetsuit,
+                              adjustCoaching,
+                              adjustFoil,
                            }}
                            liftPreference={liftPreference}
                            onLiftPreferenceChange={setLiftPreference}

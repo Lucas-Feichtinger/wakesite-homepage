@@ -51,4 +51,18 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
             )
       """)
   Long sumSharedRidersOverlapping(LocalDateTime start, LocalDateTime end);
+
+  @Query("""
+          SELECT *
+          FROM scheduled_sessions s
+          WHERE s.start_time < :end
+            AND s.end_time > :start
+            AND s.status <> 'CANCELLED'
+            AND s.deleted_at IS NULL
+            AND EXISTS (
+                SELECT 1 FROM bookings b
+                WHERE b.scheduled_session_id = s.id AND b.exclusive = true
+            )
+      """)
+  List<ScheduledSession> findExclusiveOverlapping(LocalDateTime start, LocalDateTime end);
 }

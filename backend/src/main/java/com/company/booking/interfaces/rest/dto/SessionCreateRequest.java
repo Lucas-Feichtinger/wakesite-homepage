@@ -14,7 +14,7 @@ public record SessionCreateRequest(
                 @NotBlank String sessionType,
                 @Size(max = 2000) String description,
                 @NotNull LocalDateTime startTime,
-                @NotNull LocalDateTime endTime,
-                @NotNull @Min(1) Integer capacity,
+                LocalDateTime endTime,
+                @Min(1) Integer capacity,
                 Boolean isPublic) {
 }

@@ -1,34 +1,24 @@
 import type { PriceResponse } from "../homepage/prices/prices-dto";
 
-const CALENDAR_SESSION_TYPE_BY_NAME: Record<string, string> = {
-   Anfängerkurs: "BEGINNER",
-   "Pro Coaching": "ADVANCED",
-   Abendkarte: "EVENING",
-   "Sommer Camp": "CAMP",
-};
-
 export function resolveBookingPath(
-   price: Pick<PriceResponse, "id" | "name" | "bookingType">,
+   price: Pick<PriceResponse, "id" | "code" | "bookingType">,
 ): string {
-   if (price.bookingType === "RENTAL") {
+   if (price.code === "RENTAL") {
       return "/booking-calendar?mode=rental";
    }
 
    if (price.bookingType === "DIRECT") {
-      if (price.name === "VIP-Ticket") {
-         return `/book/vip/${price.id}`;
+      if (price.code === "VIP_TICKET") {
+         return "/book/voucher?ticket=vip";
       }
-      if (price.name === "Gutschein") {
-         return `/book/coupon/${price.id}`;
+      if (price.code === "GIFT_VOUCHER") {
+         return "/book/voucher";
       }
-      if (price.name === "15 min Priority") {
+      if (price.code === "PRIORITY") {
          return `/book/prio/${price.id}`;
       }
       return `/book/direct/${price.id}`;
    }
 
-   const sessionType = CALENDAR_SESSION_TYPE_BY_NAME[price.name];
-   return sessionType
-      ? `/booking-calendar?type=${sessionType}`
-      : "/booking-calendar";
+   return `/booking-calendar?type=${price.code}`;
 }

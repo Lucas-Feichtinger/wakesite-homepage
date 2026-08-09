@@ -6,5 +6,7 @@ import io.micronaut.serde.annotation.Serdeable;
 public record TicketGearRequest(
                 String boardChoice,
                 Boolean wetsuit,
+                Boolean coaching,
+                Boolean foil,
                 String ticketType) {
 }

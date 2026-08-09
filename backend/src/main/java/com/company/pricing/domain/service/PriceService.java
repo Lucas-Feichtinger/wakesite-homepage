@@ -9,6 +9,7 @@ import com.company.booking.domain.model.SessionType;
 import com.company.booking.domain.repository.SessionTypeRepository;
 import com.company.pricing.domain.model.Product;
 import com.company.pricing.domain.repository.ProductRepository;
+import com.company.pricing.interfaces.rest.dto.PriceCreateRequest;
 import com.company.pricing.interfaces.rest.dto.AddonPriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceUpdateRequest;
@@ -30,7 +31,7 @@ public class PriceService {
     // Internal addon-config Products (is_active = FALSE) — not part of the public catalog,
     // looked up individually by code for gear/rental-hour surcharge pricing.
     private static final List<String> ADDON_CODES = List.of(
-            "GEAR_BOARD_BEGINNER", "GEAR_BOARD_PRO", "GEAR_WETSUIT", "RENTAL_EXTRA_HOUR");
+            "GEAR_BOARD_BEGINNER", "GEAR_BOARD_PRO", "GEAR_WETSUIT", "GEAR_FOIL", "COACHING", "RENTAL_EXTRA_HOUR");
 
     private final SessionTypeRepository sessionTypeRepository;
     private final ProductRepository productRepository;
@@ -49,6 +50,53 @@ public class PriceService {
                 .stream()
                 .map(this::toResponse);
         return Stream.concat(sessionTypes, products).toList();
+    }
+
+    @Transactional
+    public PriceResponse create(PriceCreateRequest request) {
+        if ("DIRECT".equals(request.bookingType())) {
+            Product product = new Product();
+            product.setCode(request.code());
+            product.setName(request.name());
+            product.setPriceChild(request.priceChild());
+            product.setPriceAdult(request.priceAdult());
+            product.setSortOrder(request.sortOrder());
+            product.setDescription(request.description());
+            product.setIsActive(true);
+            product.setCreatedAt(LocalDateTime.now());
+            product.setUpdatedAt(LocalDateTime.now());
+            return toResponse(productRepository.save(product));
+        }
+
+        SessionType type = new SessionType();
+        type.setCode(request.code());
+        type.setName(request.name());
+        type.setPriceChild(request.priceChild());
+        type.setPriceAdult(request.priceAdult());
+        type.setHours(request.hours());
+        type.setSortOrder(request.sortOrder());
+        type.setDescription(request.description());
+        type.setBookingType(request.bookingType());
+        type.setIsActive(true);
+        type.setCreatedAt(LocalDateTime.now());
+        type.setUpdatedAt(LocalDateTime.now());
+        return toResponse(sessionTypeRepository.save(type));
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        var sessionType = sessionTypeRepository.findById(id);
+        if (sessionType.isPresent()) {
+            SessionType type = sessionType.get();
+            type.setDeletedAt(LocalDateTime.now());
+            sessionTypeRepository.update(type);
+            return;
+        }
+
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Price not found."));
+        product.setDeletedAt(LocalDateTime.now());
+        productRepository.update(product);
     }
 
     @Transactional
@@ -125,7 +173,7 @@ public class PriceService {
     }
 
     @Transactional(readOnly = true)
-    public BigDecimal getGearAddonAmount(String boardChoice, boolean wetsuit) {
+    public BigDecimal getGearAddonAmount(String boardChoice, boolean wetsuit, boolean coaching, boolean foil) {
         BigDecimal amount = BigDecimal.ZERO;
         if ("beginner".equals(boardChoice)) {
             amount = amount.add(getAddonPrice("GEAR_BOARD_BEGINNER"));
@@ -134,6 +182,12 @@ public class PriceService {
         }
         if (wetsuit) {
             amount = amount.add(getAddonPrice("GEAR_WETSUIT"));
+        }
+        if (coaching) {
+            amount = amount.add(getAddonPrice("COACHING"));
+        }
+        if (foil) {
+            amount = amount.add(getAddonPrice("GEAR_FOIL"));
         }
         return amount;
     }

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +27,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.company.authentication.domain.model.User;
 import com.company.authentication.domain.repository.AuthenticationRepository;
+import com.company.booking.domain.model.Booking;
+import com.company.booking.domain.model.BookingTicket;
 import com.company.booking.domain.model.ScheduledSession;
 import com.company.booking.domain.model.SessionType;
 import com.company.booking.domain.repository.BookingRepository;
@@ -33,6 +36,7 @@ import com.company.booking.domain.repository.BookingTicketRepository;
 import com.company.booking.domain.repository.ScheduledSessionRepository;
 import com.company.booking.domain.repository.SessionTypeRepository;
 import com.company.booking.interfaces.rest.dto.LiftRentalRequest;
+import com.company.booking.interfaces.rest.dto.SessionBookingDetail;
 import com.company.booking.interfaces.rest.dto.SessionBookingRequest;
 import com.company.booking.interfaces.rest.dto.TicketGearRequest;
 import com.company.pricing.domain.repository.ProductOrderRepository;
@@ -142,6 +146,21 @@ class BookingSessionServiceTest {
     }
 
     @Test
+    void book_throwsConflictWhenSessionNotPublic() {
+        ScheduledSession session = activeSession(SHARED_TYPE_ID, 10, 0);
+        session.setIsPublic(false);
+        SessionType type = sharedSessionType();
+        when(sessionRepository.findById(session.getId())).thenReturn(Optional.of(session));
+        when(sessionTypeRepository.findById(SHARED_TYPE_ID)).thenReturn(Optional.of(type));
+
+        SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 1, false, List.of(), null);
+
+        HttpStatusException ex = assertThrows(HttpStatusException.class,
+                () -> service.book(session.getId(), "customer@example.com", request));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    @Test
     void book_exclusiveOnNonRentalType_throwsBadRequest() {
         ScheduledSession session = activeSession(SHARED_TYPE_ID, 10, 0);
         SessionType type = sharedSessionType();
@@ -181,7 +200,7 @@ class BookingSessionServiceTest {
         when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
         when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
 
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("supreme", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("supreme", false, false, false, "ADULT"));
         SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 1, false, tickets, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
@@ -199,7 +218,7 @@ class BookingSessionServiceTest {
         when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
         when(bookingRepository.existsByScheduledSessionIdAndExclusive(session.getId(), true)).thenReturn(true);
 
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
         SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 1, false, tickets, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
@@ -217,12 +236,79 @@ class BookingSessionServiceTest {
         when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
         when(bookingRepository.existsByScheduledSessionIdAndExclusive(session.getId(), true)).thenReturn(false);
 
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
         SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 1, false, tickets, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
                 () -> service.book(session.getId(), "customer@example.com", request));
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    @Test
+    void book_sharedBooking_conflictWhenRentalOverlapBlocksCapacity() {
+        ScheduledSession session = activeSession(SHARED_TYPE_ID, 4, 0);
+        SessionType type = sharedSessionType();
+        when(sessionRepository.findById(session.getId())).thenReturn(Optional.of(session));
+        when(sessionTypeRepository.findById(SHARED_TYPE_ID)).thenReturn(Optional.of(type));
+        when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
+        when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
+        when(bookingRepository.existsByScheduledSessionIdAndExclusive(session.getId(), true)).thenReturn(false);
+
+        ScheduledSession exclusiveRental = activeSession(RENTAL_TYPE_ID, 4, 4);
+        exclusiveRental.setStartTime(session.getStartTime());
+        exclusiveRental.setEndTime(session.getEndTime());
+        when(sessionRepository.findExclusiveOverlapping(session.getStartTime(), session.getEndTime()))
+                .thenReturn(List.of(exclusiveRental));
+
+        List<TicketGearRequest> tickets = List.of(
+                new TicketGearRequest("none", false, false, false, "ADULT"),
+                new TicketGearRequest("none", false, false, false, "ADULT"),
+                new TicketGearRequest("none", false, false, false, "ADULT"));
+        SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 3, false, tickets, null);
+
+        HttpStatusException ex = assertThrows(HttpStatusException.class,
+                () -> service.book(session.getId(), "customer@example.com", request));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    @Test
+    void findBetween_appliesDynamicRentalBlockToOverlappingSharedSession() {
+        LocalDate day = LocalDate.now().plusDays(1);
+        ScheduledSession sharedSession = activeSession(SHARED_TYPE_ID, 12, 3);
+        SessionType type = sharedSessionType();
+
+        ScheduledSession exclusiveRental = activeSession(RENTAL_TYPE_ID, 4, 4);
+        exclusiveRental.setStartTime(sharedSession.getStartTime());
+        exclusiveRental.setEndTime(sharedSession.getEndTime());
+
+        when(sessionRepository.findBetween(any(), any())).thenReturn(List.of(sharedSession));
+        when(sessionRepository.findExclusiveOverlapping(any(), any())).thenReturn(List.of(exclusiveRental));
+        when(sessionTypeRepository.findAll()).thenReturn(List.of(type));
+
+        List<ScheduledSession> result = service.findBetween(day, day);
+
+        assertEquals(1, result.size());
+        assertEquals(5, result.get(0).getBookedCount());
+    }
+
+    @Test
+    void findBetween_excludesRentalSessionsFromResults() {
+        LocalDate day = LocalDate.now().plusDays(1);
+        ScheduledSession sharedSession = activeSession(SHARED_TYPE_ID, 12, 3);
+        SessionType sharedType = sharedSessionType();
+
+        ScheduledSession exclusiveRental = activeSession(RENTAL_TYPE_ID, 4, 4);
+        SessionType rentalType = rentalSessionType();
+
+        when(sessionRepository.findBetween(any(), any()))
+                .thenReturn(List.of(sharedSession, exclusiveRental));
+        when(sessionRepository.findExclusiveOverlapping(any(), any())).thenReturn(List.of(exclusiveRental));
+        when(sessionTypeRepository.findAll()).thenReturn(List.of(sharedType, rentalType));
+
+        List<ScheduledSession> result = service.findBetween(day, day);
+
+        assertEquals(1, result.size());
+        assertEquals(sharedSession.getId(), result.get(0).getId());
     }
 
     @Test
@@ -234,12 +320,12 @@ class BookingSessionServiceTest {
         when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
         when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
         when(bookingRepository.existsByScheduledSessionIdAndExclusive(session.getId(), true)).thenReturn(false);
-        when(priceService.getGearAddonAmount(anyString(), anyBoolean())).thenReturn(BigDecimal.ZERO);
+        when(priceService.getGearAddonAmount(anyString(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(BigDecimal.ZERO);
         stubExistingSessionSaves();
 
         List<TicketGearRequest> tickets = List.of(
-                new TicketGearRequest("none", false, "ADULT"),
-                new TicketGearRequest("none", false, "CHILD"));
+                new TicketGearRequest("none", false, false, false, "ADULT"),
+                new TicketGearRequest("none", false, false, false, "CHILD"));
         SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", 2, false, tickets, "SAVE10");
 
         service.book(session.getId(), "customer@example.com", request);
@@ -263,10 +349,10 @@ class BookingSessionServiceTest {
         when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
         when(sessionTypeRepository.findByCode("RENTAL")).thenReturn(Optional.of(type));
         when(priceService.getRentalExtraHourPrice()).thenReturn(new BigDecimal("95.00"));
-        when(priceService.getGearAddonAmount(anyString(), anyBoolean())).thenReturn(BigDecimal.ZERO);
+        when(priceService.getGearAddonAmount(anyString(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(BigDecimal.ZERO);
         stubExistingSessionSaves();
 
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
         SessionBookingRequest request = new SessionBookingRequest("Jane", "12345", null, true, tickets, "GUT-1");
 
         service.book(session.getId(), "customer@example.com", request);
@@ -341,7 +427,7 @@ class BookingSessionServiceTest {
     void bookLiftRental_noCapacity_throwsConflict() {
         LocalDateTime start = LocalDateTime.now().plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0);
         LocalDateTime end = start.plusHours(1);
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
         LiftRentalRequest request = new LiftRentalRequest(start, end, "Jane", "12345", null, tickets, null);
 
         when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
@@ -354,10 +440,45 @@ class BookingSessionServiceTest {
     }
 
     @Test
+    void getSessionBookings_returnsBookingsWithTickets() {
+        UUID sessionId = UUID.randomUUID();
+
+        Booking booking = new Booking();
+        booking.setId(UUID.randomUUID());
+        booking.setScheduledSessionId(sessionId);
+        booking.setContactName("Jane");
+        booking.setContactPhone("12345");
+        booking.setPartySize(1);
+        booking.setExclusive(false);
+        booking.setStatus("CONFIRMED");
+        booking.setCreatedAt(LocalDateTime.now());
+
+        BookingTicket ticket = new BookingTicket();
+        ticket.setTicketNumber(1);
+        ticket.setBoardChoice("beginner");
+        ticket.setWetsuit(true);
+        ticket.setCoaching(false);
+        ticket.setFoil(false);
+        ticket.setTicketType("ADULT");
+
+        when(bookingRepository.findByScheduledSessionId(sessionId)).thenReturn(List.of(booking));
+        when(bookingTicketRepository.findByBookingId(booking.getId())).thenReturn(List.of(ticket));
+
+        List<SessionBookingDetail> result = service.getSessionBookings(sessionId);
+
+        assertEquals(1, result.size());
+        SessionBookingDetail detail = result.get(0);
+        assertEquals(booking.getId(), detail.bookingId());
+        assertEquals("Jane", detail.contactName());
+        assertEquals(1, detail.tickets().size());
+        assertEquals("beginner", detail.tickets().get(0).boardChoice());
+    }
+
+    @Test
     void bookLiftRental_success_computesExtraHourSurcharge() {
         LocalDateTime start = LocalDateTime.now().plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0);
         LocalDateTime end = start.plusHours(4);
-        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, "ADULT"));
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
         LiftRentalRequest request = new LiftRentalRequest(start, end, "Jane", "12345", "left", tickets, "GUT-2");
 
         when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
@@ -367,7 +488,7 @@ class BookingSessionServiceTest {
         when(sessionTypeRepository.findByCode("RENTAL")).thenReturn(Optional.of(rentalType));
         when(sessionTypeRepository.findById(RENTAL_TYPE_ID)).thenReturn(Optional.of(rentalType));
         when(priceService.getRentalExtraHourPrice()).thenReturn(new BigDecimal("95.00"));
-        when(priceService.getGearAddonAmount(anyString(), anyBoolean())).thenReturn(BigDecimal.ZERO);
+        when(priceService.getGearAddonAmount(anyString(), anyBoolean(), anyBoolean(), anyBoolean())).thenReturn(BigDecimal.ZERO);
         stubNewSessionSaves();
 
         service.bookLiftRental("customer@example.com", request);
@@ -376,5 +497,26 @@ class BookingSessionServiceTest {
         verify(couponService).redeem(eq("GUT-2"), amountCaptor.capture(), amountCaptor.capture(), any());
         // 100.00 base + 3 extra hours * 95.00 = 385.00
         assertEquals(0, new BigDecimal("385.00").compareTo(amountCaptor.getAllValues().get(0)));
+    }
+
+    @Test
+    void bookLiftRental_success_doesNotMutateSharedSessionCapacity() {
+        LocalDateTime start = LocalDateTime.now().plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime end = start.plusHours(1);
+        List<TicketGearRequest> tickets = List.of(new TicketGearRequest("none", false, false, false, "ADULT"));
+        LiftRentalRequest request = new LiftRentalRequest(start, end, "Jane", "12345", null, tickets, null);
+
+        when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
+        when(sessionRepository.countExclusiveOverlaps(start, end)).thenReturn(0L);
+        when(sessionRepository.sumSharedRidersOverlapping(start, end)).thenReturn(0L);
+        SessionType rentalType = rentalSessionType();
+        when(sessionTypeRepository.findByCode("RENTAL")).thenReturn(Optional.of(rentalType));
+        when(sessionTypeRepository.findById(RENTAL_TYPE_ID)).thenReturn(Optional.of(rentalType));
+        stubNewSessionSaves();
+
+        service.bookLiftRental("customer@example.com", request);
+
+        // capacity blocking is now computed dynamically at read time, not mutated on write
+        verify(sessionRepository, times(1)).update(any());
     }
 }

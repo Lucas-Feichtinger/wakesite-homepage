@@ -10,6 +10,8 @@ export type PriceOrderRequest = {
    ticketType?: TicketType;
    recipientFirstName?: string;
    recipientLastName?: string;
+   recipientEmail?: string;
+   giftMessage?: string;
    couponValue?: number;
    tickets?: TicketGearRequest[];
 };
@@ -24,6 +26,8 @@ export type PriceOrderResponse = {
    ticketType?: TicketType;
    recipientFirstName?: string;
    recipientLastName?: string;
+   recipientEmail?: string;
+   giftMessage?: string;
    couponValue?: number;
    createdAt: string;
    couponCodes?: string[];

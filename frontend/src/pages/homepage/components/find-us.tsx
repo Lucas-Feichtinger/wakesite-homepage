@@ -47,7 +47,7 @@ export default function FindUs() {
                   />
 
                   {/* Address */}
-                  <div className="bg-secondary border border-border rounded-2xl p-5 mb-6">
+                  <div className="bg-secondary border border-border rounded-2xl p-5">
                      <p className="font-mono text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">
                         {t("homepage.findUsSection.addressLabel")}
                      </p>
@@ -60,7 +60,7 @@ export default function FindUs() {
                         7013 Klingenbach
                      </p>
                      <Link
-                        to="https://www.openstreetmap.org/?mlat=47.9257&mlon=16.8399&zoom=13"
+                        to="https://www.openstreetmap.org/?mlat=47.7619&mlon=16.5363&zoom=15"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-primary text-xs font-bold mt-3 hover:text-accent transition-colors"
@@ -86,7 +86,7 @@ export default function FindUs() {
             </div>
 
             {/* Travel times */}
-            <div className="flex flex-row gap-4 ">
+            <div className="flex flex-col sm:flex-row gap-4 mt-8">
                {directions.map(({ from, time, icon, detail }) => (
                   <div
                      key={from}

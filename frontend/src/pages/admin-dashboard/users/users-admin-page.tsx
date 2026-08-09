@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { Pencil, Search, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Pencil, Search } from "lucide-react";
 import { usersApi } from "./users-api";
 import type { UserAdminResponse, UserAdminUpdateRequest, UserRole } from "./users-dto";
+import { useCrudResource } from "../use-crud-resource";
+import { AdminModal, AdminModalActions } from "../components/admin-modal";
+import { AdminCheckboxField, AdminSelectField } from "../components/admin-form-fields";
 
-const ROLES: UserRole[] = ["CUSTOMER", "EMPLOYEE", "ADMIN"];
+const ROLES: { value: UserRole; label: string }[] = [
+   { value: "CUSTOMER", label: "CUSTOMER" },
+   { value: "EMPLOYEE", label: "EMPLOYEE" },
+   { value: "ADMIN", label: "ADMIN" },
+];
 
 type EditFormState = {
    role: UserRole;
@@ -11,28 +18,13 @@ type EditFormState = {
 };
 
 export default function UsersAdminPage() {
-   const [users, setUsers] = useState<UserAdminResponse[]>([]);
-   const [loading, setLoading] = useState(false);
-   const [error, setError] = useState<string | null>(null);
+   const { items: users, loading, error, setError, replaceItem } =
+      useCrudResource<UserAdminResponse>(usersApi.get);
    const [search, setSearch] = useState("");
 
    const [editingUser, setEditingUser] = useState<UserAdminResponse | null>(null);
    const [editForm, setEditForm] = useState<EditFormState | null>(null);
    const [saving, setSaving] = useState(false);
-
-   const loadUsers = () => {
-      setLoading(true);
-      setError(null);
-      usersApi
-         .get()
-         .then(setUsers)
-         .catch((err) => setError(err.message))
-         .finally(() => setLoading(false));
-   };
-
-   useEffect(() => {
-      loadUsers();
-   }, []);
 
    const filteredUsers = useMemo(() => {
       const query = search.trim().toLowerCase();
@@ -64,9 +56,7 @@ export default function UsersAdminPage() {
       try {
          const request: UserAdminUpdateRequest = { ...editForm };
          const updated = await usersApi.update(editingUser.id, request);
-         setUsers((prev) =>
-            prev.map((user) => (user.id === updated.id ? updated : user)),
-         );
+         replaceItem(updated);
          closeEdit();
       } catch (err) {
          setError(err instanceof Error ? err.message : "Update failed.");
@@ -161,72 +151,26 @@ export default function UsersAdminPage() {
          </div>
 
          {editingUser && editForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-               <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-                  <div className="mb-4 flex items-center justify-between">
-                     <h2 className="text-sm font-semibold text-slate-900">
-                        Edit user
-                     </h2>
-                     <button
-                        onClick={closeEdit}
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                        aria-label="Close"
-                     >
-                        <X className="h-4 w-4" />
-                     </button>
-                  </div>
+            <AdminModal title="Edit user" onClose={closeEdit}>
+               <p className="mb-4 text-sm text-slate-500">{editingUser.email}</p>
 
-                  <p className="mb-4 text-sm text-slate-500">{editingUser.email}</p>
+               <form onSubmit={handleSaveEdit}>
+                  <AdminSelectField
+                     label="Role"
+                     value={editForm.role}
+                     onChange={(value) => setEditForm({ ...editForm, role: value })}
+                     options={ROLES}
+                  />
 
-                  <form onSubmit={handleSaveEdit}>
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Role
-                        <select
-                           value={editForm.role}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, role: e.target.value as UserRole })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        >
-                           {ROLES.map((role) => (
-                              <option key={role} value={role}>
-                                 {role}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
+                  <AdminCheckboxField
+                     label="Account enabled"
+                     checked={editForm.enabled}
+                     onChange={(e) => setEditForm({ ...editForm, enabled: e.target.checked })}
+                  />
 
-                     <label className="mb-4 flex items-center gap-2 text-xs font-medium text-slate-600">
-                        <input
-                           type="checkbox"
-                           checked={editForm.enabled}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, enabled: e.target.checked })
-                           }
-                           className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
-                        />
-                        Account enabled
-                     </label>
-
-                     <div className="flex gap-2">
-                        <button
-                           type="button"
-                           onClick={closeEdit}
-                           className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                           Cancel
-                        </button>
-                        <button
-                           type="submit"
-                           disabled={saving}
-                           className="flex-1 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-                        >
-                           {saving ? "Saving..." : "Save"}
-                        </button>
-                     </div>
-                  </form>
-               </div>
-            </div>
+                  <AdminModalActions onCancel={closeEdit} saving={saving} />
+               </form>
+            </AdminModal>
          )}
       </div>
    );

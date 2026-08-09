@@ -3,29 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { Waves } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Container } from "../../../components/ui";
-import { CalendarGrid } from "./calendar-grid";
-import { CalendarHeader } from "./calendar-header";
-import { CalendarToolbar } from "./calendar-toolbar";
-import { LiftRentalPicker } from "./lift-rental-picker";
-import { DirectTicketsPanel } from "./direct-tickets-panel";
+import { CalendarGrid } from "./components/calendar-grid";
+import { CalendarHeader } from "./components/calendar-header";
+import { CalendarToolbar } from "./components/calendar-toolbar";
+import { LiftRentalPicker } from "./components/lift-rental-picker";
+import { DirectTicketsPanel } from "./components/direct-tickets-panel";
 import { sessionTypeToFilter, useBookingCalendar } from "./use-calendar-data";
 import type { BookingMode } from "../models/calendar-types";
-import { toIsoDate } from "../../../utils/util-functions";
-
-function startOfWeek(date: Date) {
-   const d = new Date(date);
-   d.setHours(0, 0, 0, 0);
-   const day = d.getDay();
-   const diff = day === 0 ? -6 : 1 - day;
-   d.setDate(d.getDate() + diff);
-   return d;
-}
-
-function addDays(date: Date, days: number) {
-   const d = new Date(date);
-   d.setDate(d.getDate() + days);
-   return d;
-}
+import { addDays, startOfWeek, toIsoDate } from "../../../utils/util-functions";
 
 function todayIndexInRange(rangeStart: Date) {
    const todayIso = toIsoDate(new Date());
@@ -117,8 +102,8 @@ export default function BookingCalendarPage() {
             </Container>
          </div>
 
-         <div className="lg:flex-1 lg:min-h-0 max-w-[1604px] w-full mx-auto px-5 py-4 lg:flex lg:gap-6 lg:items-stretch">
-            <section className="lg:flex-1 lg:min-h-0 lg:flex lg:flex-col rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
+         <div className="flex flex-col lg:flex-1 lg:min-h-0 max-w-[1604px] w-full mx-auto px-5 py-4 lg:flex-row lg:gap-6 lg:items-stretch">
+            <section className="order-2 lg:order-none lg:flex-1 lg:min-h-0 lg:flex lg:flex-col rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
                <CalendarToolbar
                   bookingMode={bookingMode}
                   onBookingModeChange={setBookingMode}
@@ -158,7 +143,7 @@ export default function BookingCalendarPage() {
                )}
             </section>
 
-            <div className="mt-6 lg:mt-0 lg:w-75 lg:shrink-0 lg:h-full lg:overflow-y-auto">
+            <div className="order-1 lg:order-none mb-6 lg:mb-0 lg:w-75 lg:shrink-0 lg:h-full lg:overflow-y-auto">
                <DirectTicketsPanel />
             </div>
          </div>

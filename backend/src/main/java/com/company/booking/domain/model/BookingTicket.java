@@ -27,6 +27,10 @@ public class BookingTicket {
 
     private Boolean wetsuit;
 
+    private Boolean coaching;
+
+    private Boolean foil;
+
     @MappedProperty("ticket_type")
     private String ticketType;
 
@@ -71,6 +75,22 @@ public class BookingTicket {
 
     public void setWetsuit(Boolean wetsuit) {
         this.wetsuit = wetsuit;
+    }
+
+    public Boolean getCoaching() {
+        return coaching;
+    }
+
+    public void setCoaching(Boolean coaching) {
+        this.coaching = coaching;
+    }
+
+    public Boolean getFoil() {
+        return foil;
+    }
+
+    public void setFoil(Boolean foil) {
+        this.foil = foil;
     }
 
     public String getTicketType() {

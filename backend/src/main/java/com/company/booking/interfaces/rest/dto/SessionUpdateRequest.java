@@ -15,8 +15,8 @@ public record SessionUpdateRequest(
             @NotBlank String sessionType,
             @Size(max = 2000) String description,
             @NotNull LocalDateTime startTime,
-            @NotNull LocalDateTime endTime,
-            @NotNull @Min(1) Integer capacity,
+            LocalDateTime endTime,
+            @Min(1) Integer capacity,
             @Min(0) Integer bookedCount,
             String status,
             Boolean isPublic) {

@@ -1,19 +1,14 @@
 export type SessionStatus = "DRAFT" | "PUBLISHED" | "CANCELLED" | "FULL";
 
-export type SessionType =
-   | "BEGINNER"
-   | "ADVANCED"
-   | "RENTAL"
-   | "CAMP"
-   | "EVENING";
+export type SessionType = "SESSION" | "RENTAL" | "CAMP";
 
 export type SessionCreateRequest = {
    title: string;
    sessionType: SessionType;
    description?: string;
    startTime: string;
-   endTime: string;
-   capacity: number;
+   endTime?: string;
+   capacity?: number;
    bookedCount?: number;
    status?: SessionStatus;
    isPublic: boolean;
@@ -38,6 +33,8 @@ export type AssignEmployeesRequest = {
 export type TicketGearRequest = {
    boardChoice: "none" | "beginner" | "pro";
    wetsuit: boolean;
+   coaching: boolean;
+   foil: boolean;
    ticketType?: "ADULT" | "CHILD";
 };
 
@@ -74,6 +71,27 @@ export type HourAvailability = {
 export type DayAvailability = {
    date: string;
    status: "FREE" | "LIMITED" | "FULL";
+};
+
+export type BookingTicketDetail = {
+   ticketNumber: number;
+   boardChoice: string;
+   wetsuit: boolean;
+   coaching: boolean;
+   foil: boolean;
+   ticketType: string;
+};
+
+export type SessionBookingDetail = {
+   bookingId: string;
+   contactName: string;
+   contactPhone: string;
+   partySize: number;
+   exclusive: boolean;
+   liftPreference: string | null;
+   status: string;
+   createdAt: string;
+   tickets: BookingTicketDetail[];
 };
 
 export type BookingHistoryEntry = {

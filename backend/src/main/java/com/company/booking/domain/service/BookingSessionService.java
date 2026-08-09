@@ -3,6 +3,7 @@ package com.company.booking.domain.service;
 import jakarta.inject.Singleton;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,6 +32,8 @@ import com.company.booking.interfaces.rest.dto.BookingHistoryEntry;
 import com.company.booking.interfaces.rest.dto.DayAvailability;
 import com.company.booking.interfaces.rest.dto.HourAvailability;
 import com.company.booking.interfaces.rest.dto.LiftRentalRequest;
+import com.company.booking.interfaces.rest.dto.BookingTicketDetail;
+import com.company.booking.interfaces.rest.dto.SessionBookingDetail;
 import com.company.booking.interfaces.rest.dto.SessionBookingRequest;
 import com.company.booking.interfaces.rest.dto.SessionCreateRequest;
 import com.company.booking.interfaces.rest.dto.SessionUpdateRequest;
@@ -50,9 +53,16 @@ import io.micronaut.transaction.annotation.Transactional;
 public class BookingSessionService {
 
     private static final int LIFT_COUNT = 2;
-    private static final int LIFT_CAPACITY = 6;
+    private static final int RENTAL_LIFT_CAPACITY = 6;
+    private static final int MAX_CONCURRENT_RENTALS = 1;
+    private static final int RENTAL_UNIT_COST = 2;
+    private static final int WINDOW_CAPACITY = LIFT_COUNT * RENTAL_LIFT_CAPACITY;
+    private static final int DEFAULT_CAPACITY = 12;
+    private static final int DEFAULT_SESSION_DURATION_HOURS = 2;
     private static final LocalTime OPEN_TIME = LocalTime.of(9, 0);
     private static final LocalTime CLOSE_TIME = LocalTime.of(20, 0);
+    private static final LocalTime CAMP_START_TIME = LocalTime.of(9, 0);
+    private static final LocalTime CAMP_END_TIME = LocalTime.of(13, 0);
     private static final int MAX_TICKETS_PER_BOOKING = 12;
     private static final Set<String> VALID_BOARD_CHOICES = Set.of("none", "beginner", "pro");
     private static final Set<String> VALID_TICKET_TYPES = Set.of("ADULT", "CHILD");
@@ -95,7 +105,8 @@ public class BookingSessionService {
         for (TicketGearRequest ticket : tickets) {
             BigDecimal unitPrice = "CHILD".equals(ticket.ticketType()) ? type.getPriceChild() : type.getPriceAdult();
             amount = amount.add(unitPrice);
-            amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit())));
+            amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit()),
+                    Boolean.TRUE.equals(ticket.coaching()), Boolean.TRUE.equals(ticket.foil())));
         }
         return amount.setScale(2, java.math.RoundingMode.HALF_UP);
     }
@@ -108,7 +119,8 @@ public class BookingSessionService {
 
         if (tickets != null && !tickets.isEmpty()) {
             for (TicketGearRequest ticket : tickets) {
-                amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit())));
+                amount = amount.add(priceService.getGearAddonAmount(ticket.boardChoice(), Boolean.TRUE.equals(ticket.wetsuit()),
+                        Boolean.TRUE.equals(ticket.coaching()), Boolean.TRUE.equals(ticket.foil())));
             }
         }
 
@@ -118,6 +130,36 @@ public class BookingSessionService {
     private SessionType requireSessionTypeByCode(String code) {
         return sessionTypeRepository.findByCode(code)
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.BAD_REQUEST, "Unknown session type: " + code));
+    }
+
+    /** Falls back to a default duration for non-camp sessions when the client omits an end time. */
+    private LocalDateTime resolveEndTime(SessionType type, LocalDateTime startTime, LocalDateTime endTime) {
+        if (endTime != null) {
+            return endTime;
+        }
+        if ("CAMP".equals(type.getCode())) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Camp end time is required.");
+        }
+        return startTime.plusHours(DEFAULT_SESSION_DURATION_HOURS);
+    }
+
+    /** Camps are admin-managed week-long blocks: Monday 10:00 through Friday 13:00 of the same week. */
+    private void validateCampWindow(LocalDateTime start, LocalDateTime end) {
+        if (start == null || end == null) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Start and end time are required.");
+        }
+        if (start.getDayOfWeek() != DayOfWeek.MONDAY || !start.toLocalTime().equals(CAMP_START_TIME)) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST,
+                    "Camps must start on a Monday at " + CAMP_START_TIME + ".");
+        }
+        if (end.getDayOfWeek() != DayOfWeek.FRIDAY || !end.toLocalTime().equals(CAMP_END_TIME)) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST,
+                    "Camps must end on a Friday at " + CAMP_END_TIME + ".");
+        }
+        if (!end.toLocalDate().equals(start.toLocalDate().plusDays(4))) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST,
+                    "Camps must span Monday through Friday of the same week.");
+        }
     }
 
     /**
@@ -135,9 +177,7 @@ public class BookingSessionService {
         return session;
     }
 
-    @Transactional(readOnly = true)
-    public ScheduledSession findById(UUID id) {
-
+    private ScheduledSession loadSession(UUID id) {
         ScheduledSession session = sessionRepository.findById(id)
                 .orElseThrow(() -> new HttpStatusException(
                         HttpStatus.NOT_FOUND,
@@ -145,14 +185,63 @@ public class BookingSessionService {
         return applyTypeShim(session);
     }
 
+    /**
+     * A confirmed lift rental reserves {@code RENTAL_UNIT_COST} slots per overlapping hour on any
+     * shared session it overlaps, without ever mutating the shared session's stored bookedCount —
+     * this is computed fresh on every read so a cancelled rental frees the capacity automatically.
+     */
+    private int computeRentalBlockedCapacity(ScheduledSession session, List<ScheduledSession> exclusiveOverlaps) {
+        int blocked = 0;
+        for (ScheduledSession exclusive : exclusiveOverlaps) {
+            LocalDateTime overlapStart = session.getStartTime().isAfter(exclusive.getStartTime())
+                    ? session.getStartTime() : exclusive.getStartTime();
+            LocalDateTime overlapEnd = session.getEndTime().isBefore(exclusive.getEndTime())
+                    ? session.getEndTime() : exclusive.getEndTime();
+            long overlapHours = Duration.between(overlapStart, overlapEnd).toHours();
+            if (overlapHours > 0) {
+                blocked += (int) (RENTAL_UNIT_COST * overlapHours);
+            }
+        }
+        return Math.min(blocked, Math.max(0, session.getCapacity() - session.getBookedCount()));
+    }
+
+    private void applyRentalCapacityDisplay(ScheduledSession session, List<ScheduledSession> exclusiveOverlaps) {
+        if ("RENTAL".equals(session.getSessionType())) {
+            return;
+        }
+        int blocked = computeRentalBlockedCapacity(session, exclusiveOverlaps);
+        if (blocked > 0) {
+            session.setBookedCount(session.getBookedCount() + blocked);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public ScheduledSession findById(UUID id) {
+        ScheduledSession session = loadSession(id);
+        List<ScheduledSession> exclusiveOverlaps = sessionRepository.findExclusiveOverlapping(
+                session.getStartTime(), session.getEndTime());
+        applyRentalCapacityDisplay(session, exclusiveOverlaps);
+        return session;
+    }
+
     @Transactional(readOnly = true)
     public List<ScheduledSession> findBetween(LocalDate from, LocalDate to) {
+        return findBetween(from, to, false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ScheduledSession> findBetweenForAdmin(LocalDate from, LocalDate to) {
+        return findBetween(from, to, true);
+    }
+
+    private List<ScheduledSession> findBetween(LocalDate from, LocalDate to, boolean includeRentals) {
 
         LocalDateTime start = from.atStartOfDay();
 
         LocalDateTime end = to.plusDays(1).atStartOfDay();
 
         List<ScheduledSession> sessions = sessionRepository.findBetween(start, end);
+        List<ScheduledSession> exclusiveOverlaps = sessionRepository.findExclusiveOverlapping(start, end);
 
         Map<UUID, SessionType> typesById = StreamSupport
                 .stream(sessionTypeRepository.findAll().spliterator(), false)
@@ -166,9 +255,16 @@ public class BookingSessionService {
                 session.setPriceAdult(priceService.formatPrice(type.getPriceAdult()));
                 session.setPriceChild(priceService.formatPrice(type.getPriceChild()));
             }
+            applyRentalCapacityDisplay(session, exclusiveOverlaps);
         }
 
-        return sessions;
+        if (includeRentals) {
+            return sessions;
+        }
+
+        return sessions.stream()
+                .filter(session -> !"RENTAL".equals(session.getSessionType()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -227,9 +323,44 @@ public class BookingSessionService {
         return history;
     }
 
+    @Transactional(readOnly = true)
+    public List<SessionBookingDetail> getSessionBookings(UUID sessionId) {
+        List<Booking> bookings = bookingRepository.findByScheduledSessionId(sessionId);
+
+        List<SessionBookingDetail> details = new ArrayList<>();
+        for (Booking booking : bookings) {
+            List<BookingTicketDetail> tickets = bookingTicketRepository.findByBookingId(booking.getId()).stream()
+                    .map(ticket -> new BookingTicketDetail(
+                            ticket.getTicketNumber(),
+                            ticket.getBoardChoice(),
+                            ticket.getWetsuit(),
+                            ticket.getCoaching(),
+                            ticket.getFoil(),
+                            ticket.getTicketType()))
+                    .toList();
+
+            details.add(new SessionBookingDetail(
+                    booking.getId(),
+                    booking.getContactName(),
+                    booking.getContactPhone(),
+                    booking.getPartySize(),
+                    booking.getExclusive(),
+                    booking.getLiftPreference(),
+                    booking.getStatus(),
+                    booking.getCreatedAt(),
+                    tickets));
+        }
+
+        return details;
+    }
+
     @Transactional
     public ScheduledSession create(SessionCreateRequest request) {
         SessionType type = requireSessionTypeByCode(request.sessionType());
+        LocalDateTime endTime = resolveEndTime(type, request.startTime(), request.endTime());
+        if ("CAMP".equals(type.getCode())) {
+            validateCampWindow(request.startTime(), endTime);
+        }
 
         ScheduledSession session = new ScheduledSession();
         session.setSessionTypeId(type.getId());
@@ -237,8 +368,8 @@ public class BookingSessionService {
         session.setLocation("");
         // request.description() has no home anymore — descriptions live on SessionType now.
         session.setStartTime(request.startTime());
-        session.setEndTime(request.endTime());
-        session.setCapacity(request.capacity());
+        session.setEndTime(endTime);
+        session.setCapacity(request.capacity() != null ? request.capacity() : DEFAULT_CAPACITY);
         session.setBookedCount(0);
         session.setStatus("ACTIVE");
         session.setIsPublic(request.isPublic() != null ? request.isPublic() : true);
@@ -254,11 +385,15 @@ public class BookingSessionService {
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Session not found."));
 
         SessionType type = requireSessionTypeByCode(request.sessionType());
+        LocalDateTime endTime = resolveEndTime(type, request.startTime(), request.endTime());
+        if ("CAMP".equals(type.getCode())) {
+            validateCampWindow(request.startTime(), endTime);
+        }
         session.setSessionTypeId(type.getId());
         session.setTitle(request.title());
         session.setStartTime(request.startTime());
-        session.setEndTime(request.endTime());
-        session.setCapacity(request.capacity());
+        session.setEndTime(endTime);
+        session.setCapacity(request.capacity() != null ? request.capacity() : session.getCapacity());
         session.setBookedCount(request.bookedCount() != null ? request.bookedCount() : session.getBookedCount());
         session.setStatus(request.status() != null ? request.status() : session.getStatus());
         session.setIsPublic(request.isPublic() != null ? request.isPublic() : session.getIsPublic());
@@ -300,11 +435,15 @@ public class BookingSessionService {
 
     @Transactional
     public ScheduledSession book(UUID sessionId, String customerEmail, SessionBookingRequest request) {
-        ScheduledSession session = findById(sessionId);
+        ScheduledSession session = loadSession(sessionId);
 
         if (!"ACTIVE".equalsIgnoreCase(session.getStatus())) {
             throw new HttpStatusException(HttpStatus.CONFLICT,
                     "This session is no longer bookable.");
+        }
+        if (Boolean.FALSE.equals(session.getIsPublic())) {
+            throw new HttpStatusException(HttpStatus.CONFLICT,
+                    "This session is not open for booking.");
         }
 
         User customer = authenticationRepository.findByEmail(customerEmail)
@@ -331,7 +470,10 @@ public class BookingSessionService {
         }
 
         int requestedTicketCount = tickets.size();
-        if (session.getBookedCount() + requestedTicketCount > session.getCapacity()) {
+        List<ScheduledSession> exclusiveOverlaps = sessionRepository.findExclusiveOverlapping(
+                session.getStartTime(), session.getEndTime());
+        int rentalBlockedCapacity = computeRentalBlockedCapacity(session, exclusiveOverlaps);
+        if (session.getBookedCount() + rentalBlockedCapacity + requestedTicketCount > session.getCapacity()) {
             throw new HttpStatusException(HttpStatus.CONFLICT, "Not enough spots left in this slot.");
         }
 
@@ -436,6 +578,8 @@ public class BookingSessionService {
             entity.setTicketNumber(i + 1);
             entity.setBoardChoice(gear.boardChoice() != null ? gear.boardChoice() : "none");
             entity.setWetsuit(Boolean.TRUE.equals(gear.wetsuit()));
+            entity.setCoaching(Boolean.TRUE.equals(gear.coaching()));
+            entity.setFoil(Boolean.TRUE.equals(gear.foil()));
             entity.setTicketType(gear.ticketType() != null ? gear.ticketType() : "ADULT");
             entity.setCreatedAt(LocalDateTime.now());
             ticketEntities.add(entity);
@@ -470,7 +614,7 @@ public class BookingSessionService {
         if (!start.isAfter(LocalDateTime.now())) {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Rentals must start in the future.");
         }
-        validateTickets(request.tickets(), LIFT_CAPACITY);
+        validateTickets(request.tickets(), RENTAL_LIFT_CAPACITY);
 
         User customer = authenticationRepository.findByEmail(customerEmail)
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Account not found."));
@@ -488,7 +632,7 @@ public class BookingSessionService {
         session.setLocation("");
         session.setStartTime(start);
         session.setEndTime(end);
-        session.setCapacity(LIFT_CAPACITY);
+        session.setCapacity(RENTAL_LIFT_CAPACITY);
         session.setBookedCount(0);
         session.setStatus("ACTIVE");
         session.setIsPublic(true);
@@ -498,8 +642,8 @@ public class BookingSessionService {
         session.setSessionType(rentalType.getCode());
         session.setDescription("Exclusive lift rental");
 
-        return createExclusiveBooking(session, customer, request.contactName(), request.contactPhone(),
-                null, request.liftPreference(), request.tickets(), request.couponCode());
+        return createExclusiveBooking(session, customer, request.contactName(),
+                request.contactPhone(), null, request.liftPreference(), request.tickets(), request.couponCode());
     }
 
     @Transactional(readOnly = true)
@@ -552,9 +696,9 @@ public class BookingSessionService {
     }
 
     private boolean isBookable(long exclusiveOverlapCount, long sharedRidersOverlapping) {
-        return exclusiveOverlapCount < LIFT_COUNT
-                && exclusiveOverlapCount * LIFT_CAPACITY + sharedRidersOverlapping
-                        + LIFT_CAPACITY <= (long) LIFT_COUNT * LIFT_CAPACITY;
+        return exclusiveOverlapCount < MAX_CONCURRENT_RENTALS
+                && exclusiveOverlapCount * RENTAL_UNIT_COST + sharedRidersOverlapping
+                        + RENTAL_UNIT_COST <= WINDOW_CAPACITY;
     }
 
 }

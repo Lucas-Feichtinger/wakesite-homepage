@@ -172,7 +172,7 @@ class PriceOrderServiceTest {
     void create_tooManyTickets_throwsBadRequest() {
         stubProductAndCustomer(product("STANDARD", "Standard"));
         List<TicketGearRequest> tickets = java.util.stream.IntStream.range(0, 13)
-                .mapToObj(i -> new TicketGearRequest(null, null, null))
+                .mapToObj(i -> new TicketGearRequest(null, null, null, null, null))
                 .toList();
         var request = baseRequest(null, tickets);
 
@@ -185,7 +185,7 @@ class PriceOrderServiceTest {
     @Test
     void create_invalidBoardChoiceInTicket_throwsBadRequest() {
         stubProductAndCustomer(product("STANDARD", "Standard"));
-        var request = baseRequest(null, List.of(new TicketGearRequest("expert", null, null)));
+        var request = baseRequest(null, List.of(new TicketGearRequest("expert", null, null, null, null)));
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
                 () -> priceOrderService.create("customer@example.com", request));
@@ -199,8 +199,8 @@ class PriceOrderServiceTest {
         when(productOrderRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(couponService.generateForProductOrder(any(), any())).thenReturn(List.of());
         List<TicketGearRequest> tickets = List.of(
-                new TicketGearRequest("beginner", true, "ADULT"),
-                new TicketGearRequest(null, false, "CHILD"));
+                new TicketGearRequest("beginner", true, null, false, "ADULT"),
+                new TicketGearRequest(null, false, null, false, "CHILD"));
         var request = baseRequest(null, tickets);
 
         PriceOrderResponse response = priceOrderService.create("customer@example.com", request);

@@ -7,17 +7,17 @@ import { Waves } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Card, Container } from "../../../components/ui";
-import { AuthRequiredCard } from "./auth-required-card";
-import { BookingConfirmation } from "./booking-confirmation";
-import { BookingInfoCard } from "./booking-info-card";
-import { BookingPricePreview } from "./booking-price-preview";
-import { CheckoutHero } from "./checkout-hero";
-import { TicketCountStepper } from "./ticket-count-stepper";
+import { AuthRequiredCard } from "../components/auth-required-card";
+import { BookingConfirmation } from "../components/booking-confirmation";
+import { BookingInfoCard } from "./components/booking-info-card";
+import { BookingPricePreview } from "../components/booking-price-preview";
+import { CheckoutHero } from "../components/checkout-hero";
 import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
-import type { AppliedCoupon } from "./coupon-code-field";
+import type { AppliedCoupon } from "../components/coupon-code-field";
 import { sessionTypeToFilter } from "../calendar/use-calendar-data";
-import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
+import { parseEuroAmount } from "../../../utils/currency";
+import { buildAdultChildPricingRows } from "./adult-child-pricing";
 
 const MAX_TICKETS = 12;
 
@@ -55,6 +55,8 @@ export default function BookingDetailsPage() {
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
+      adjustCoaching,
+      adjustFoil,
    } = useEquipmentPool(maxTickets);
    const [submitting, setSubmitting] = useState(false);
    const [error, setError] = useState("");
@@ -104,14 +106,18 @@ export default function BookingDetailsPage() {
             exclusive: false,
             tickets: buildTicketRequests(pool, ownBoardCount),
             couponCode: appliedCoupon?.code,
-            ticketAmount: appliedCoupon ? couponAmounts.ticketAmount : undefined,
+            ticketAmount: appliedCoupon
+               ? couponAmounts.ticketAmount
+               : undefined,
             orderTotal: appliedCoupon ? couponAmounts.orderTotal : undefined,
          });
          setSession(updated);
          setConfirmed(true);
       } catch (err) {
          setError(
-            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+            err instanceof Error
+               ? err.message
+               : t("booking.detailsPage.bookingFailed"),
          );
       } finally {
          setSubmitting(false);
@@ -135,35 +141,26 @@ export default function BookingDetailsPage() {
    }
 
    const isBookable =
-      session.status === "ACTIVE" && session.bookedCount < session.capacity;
+      session.isPublic &&
+      session.status === "ACTIVE" &&
+      session.bookedCount < session.capacity;
    const showCheckout = isBookable && user && !confirmed;
 
    const adultPrice = parseEuroAmount(session.priceAdult);
    const childPrice = parseEuroAmount(session.priceChild);
    const childCount = pool.childCount;
-   const pricingRows = [
-      ...(adultCount > 0
-         ? [
-              {
-                 label: t("booking.direct.adultCount", { count: adultCount }),
-                 value: formatEuroAmount(adultPrice * adultCount),
-              },
-           ]
-         : []),
-      ...(childCount > 0
-         ? [
-              {
-                 label: t("booking.direct.childCount", { count: childCount }),
-                 value: formatEuroAmount(childPrice * childCount),
-              },
-           ]
-         : []),
-   ];
-   const pricingTotal = adultPrice * adultCount + childPrice * childCount;
+   const { rows: pricingRows, total: pricingTotal } =
+      buildAdultChildPricingRows(
+         adultPrice,
+         childPrice,
+         adultCount,
+         childCount,
+         t,
+      );
 
    return (
       <main
-         className={`min-h-screen pt-16 bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
+         className={`min-h-screen bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
       >
          <CheckoutHero
             step={t("booking.detailsPage.step")}
@@ -176,15 +173,6 @@ export default function BookingDetailsPage() {
                      timeStyle: "short",
                   })}
                </>
-            }
-            actions={
-               isBookable && user && !confirmed ? (
-                  <TicketCountStepper
-                     count={pool.ticketCount}
-                     max={maxTickets}
-                     onChange={setTicketCount}
-                  />
-               ) : undefined
             }
          />
 
@@ -242,10 +230,14 @@ export default function BookingDetailsPage() {
                      pool,
                      ownBoardCount,
                      adultCount,
+                     maxTicketCount: maxTickets,
+                     setTicketCount,
                      adjustChildCount,
                      adjustBoard,
                      adjustOwnBoard,
                      adjustWetsuit,
+                     adjustCoaching,
+                     adjustFoil,
                   }}
                   description={session.description}
                   sessionInfo={{

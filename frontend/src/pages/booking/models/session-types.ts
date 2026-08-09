@@ -1,6 +1,1 @@
-export type SessionType =
-   | "BEGINNER"
-   | "ADVANCED"
-   | "RENTAL"
-   | "CAMP"
-   | "EVENING";
+export type SessionType = "SESSION" | "RENTAL" | "CAMP";

@@ -7,6 +7,7 @@ import type {
    DayAvailability,
    HourAvailability,
    LiftRentalRequest,
+   SessionBookingDetail,
    SessionBookingRequest,
    SessionCreateRequest,
    SessionUpdateRequest,
@@ -29,6 +30,19 @@ export const bookingSessionApi = {
       try {
          const response = await api.get<SessionCalendarEntry[]>(
             `sessions/range?from=${from}&to=${to}`,
+         );
+         return response.data;
+      } catch (error) {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
+            cause: error,
+         });
+      }
+   },
+
+   async getRangeAdmin(from: string, to: string): Promise<SessionCalendarEntry[]> {
+      try {
+         const response = await api.get<SessionCalendarEntry[]>(
+            `sessions/range/admin?from=${from}&to=${to}`,
          );
          return response.data;
       } catch (error) {
@@ -149,6 +163,19 @@ export const bookingSessionApi = {
       try {
          const response = await api.get<DayAvailability[]>(
             `sessions/rentals/availability/range?from=${from}&to=${to}`,
+         );
+         return response.data;
+      } catch (error) {
+         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
+            cause: error,
+         });
+      }
+   },
+
+   async getSessionBookings(id: string): Promise<SessionBookingDetail[]> {
+      try {
+         const response = await api.get<SessionBookingDetail[]>(
+            `sessions/${id}/bookings`,
          );
          return response.data;
       } catch (error) {

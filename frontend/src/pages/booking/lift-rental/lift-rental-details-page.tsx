@@ -8,20 +8,19 @@ import { pricesApi } from "../../homepage/prices/prices-api";
 import type { PriceResponse } from "../../homepage/prices/prices-dto";
 import { useAuth } from "../../authentication/auth-context";
 import { Container } from "../../../components/ui";
-import { AuthRequiredCard } from "../booking-details/auth-required-card";
-import { BookingConfirmation } from "../booking-details/booking-confirmation";
-import { BookingPricePreview } from "../booking-details/booking-price-preview";
-import type { LiftPref } from "../booking-details/booking-price-preview";
-import { CheckoutHero } from "../booking-details/checkout-hero";
-import { TicketCountStepper } from "../booking-details/ticket-count-stepper";
+import { AuthRequiredCard } from "../components/auth-required-card";
+import { BookingConfirmation } from "../components/booking-confirmation";
+import { BookingPricePreview } from "../components/booking-price-preview";
+import type { LiftPref } from "../components/booking-price-preview";
+import { CheckoutHero } from "../components/checkout-hero";
 import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
-import { RentalTimePicker } from "./rental-time-picker";
-import type { AppliedCoupon } from "../booking-details/coupon-code-field";
+import { RentalTimePicker } from "./components/rental-time-picker";
+import type { AppliedCoupon } from "../components/coupon-code-field";
 import { useAddonPrices } from "../booking-details/use-addon-prices";
 import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
 
-const LIFT_CAPACITY = 6;
+const MAX_RENTAL_TICKETS = 6;
 
 type RentalSelection = {
    date: string;
@@ -58,7 +57,9 @@ export default function LiftRentalDetailsPage() {
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
-   } = useEquipmentPool(LIFT_CAPACITY);
+      adjustCoaching,
+      adjustFoil,
+   } = useEquipmentPool(MAX_RENTAL_TICKETS);
    const [submitting, setSubmitting] = useState(false);
    const [error, setError] = useState("");
    const [confirmed, setConfirmed] = useState(false);
@@ -101,9 +102,7 @@ export default function LiftRentalDetailsPage() {
          .get()
          .then((items) => {
             if (!active) return;
-            setRentalPrice(
-               items.find((p) => p.bookingType === "RENTAL") ?? null,
-            );
+            setRentalPrice(items.find((p) => p.code === "RENTAL") ?? null);
          })
          .catch(() => {
             /* description is a nice-to-have, fail silently */
@@ -161,7 +160,9 @@ export default function LiftRentalDetailsPage() {
          setConfirmed(true);
       } catch (err) {
          setError(
-            err instanceof Error ? err.message : t("booking.detailsPage.bookingFailed"),
+            err instanceof Error
+               ? err.message
+               : t("booking.detailsPage.bookingFailed"),
          );
       } finally {
          setSubmitting(false);
@@ -172,12 +173,15 @@ export default function LiftRentalDetailsPage() {
       return <Navigate to="/booking-calendar?mode=rental" replace />;
    }
 
-   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale, {
-      weekday: "long",
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-   });
+   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString(
+      dateLocale,
+      {
+         weekday: "long",
+         day: "2-digit",
+         month: "long",
+         year: "numeric",
+      },
+   );
    const endHour = startHour !== null ? startHour + duration : null;
    const timeLabel =
       startHour !== null
@@ -212,7 +216,7 @@ export default function LiftRentalDetailsPage() {
    );
 
    return (
-      <main className="min-h-screen pt-16 pb-16 bg-background">
+      <main className="min-h-screen pb-16 bg-background">
          <CheckoutHero
             step={t("booking.detailsPage.step")}
             title={
@@ -227,15 +231,6 @@ export default function LiftRentalDetailsPage() {
                <>
                   <Zap className="w-4 h-4 shrink-0" /> {dateLabel} · {timeLabel}
                </>
-            }
-            actions={
-               user && !confirmed ? (
-                  <TicketCountStepper
-                     count={pool.ticketCount}
-                     max={LIFT_CAPACITY}
-                     onChange={setTicketCount}
-                  />
-               ) : undefined
             }
          />
 
@@ -271,29 +266,35 @@ export default function LiftRentalDetailsPage() {
                   ]}
                />
             ) : !user ? (
-               <AuthRequiredCard message={t("booking.liftRental.authRequiredMessage")} />
+               <AuthRequiredCard
+                  message={t("booking.liftRental.authRequiredMessage")}
+               />
             ) : (
                <>
-                  <RentalTimePicker
-                     loading={loadingAvailability}
-                     availability={availability}
-                     startHour={startHour}
-                     duration={duration}
-                     maxDuration={maxDurationFromStart}
-                     timeLabel={timeLabel}
-                     onSelectHour={handleSelectHour}
-                     onDurationChange={setDuration}
-                  />
-
                   <BookingPricePreview
+                     beforeTickets={
+                        <RentalTimePicker
+                           loading={loadingAvailability}
+                           availability={availability}
+                           startHour={startHour}
+                           duration={duration}
+                           maxDuration={maxDurationFromStart}
+                           onSelectHour={handleSelectHour}
+                           onDurationChange={setDuration}
+                        />
+                     }
                      equipment={{
                         pool,
                         ownBoardCount,
                         adultCount,
+                        maxTicketCount: MAX_RENTAL_TICKETS,
+                        setTicketCount,
                         adjustChildCount,
                         adjustBoard,
                         adjustOwnBoard,
                         adjustWetsuit,
+                        adjustCoaching,
+                        adjustFoil,
                      }}
                      liftPreference={liftPreference}
                      onLiftPreferenceChange={setLiftPreference}

@@ -1,5 +1,6 @@
 package com.company.pricing.interfaces.rest;
 
+import io.micronaut.http.HttpStatus;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
 import io.micronaut.security.annotation.Secured;
@@ -9,6 +10,7 @@ import io.micronaut.validation.Validated;
 
 import com.company.pricing.domain.service.PriceService;
 import com.company.pricing.interfaces.rest.dto.AddonPriceResponse;
+import com.company.pricing.interfaces.rest.dto.PriceCreateRequest;
 import com.company.pricing.interfaces.rest.dto.PriceResponse;
 import com.company.pricing.interfaces.rest.dto.PriceUpdateRequest;
 
@@ -41,8 +43,21 @@ public class PriceController {
     }
 
     @Secured("ADMIN")
+    @Post
+    public PriceResponse create(@Valid @Body PriceCreateRequest request) {
+        return service.create(request);
+    }
+
+    @Secured("ADMIN")
     @Put("/{id}")
     public PriceResponse update(UUID id, @Valid @Body PriceUpdateRequest request) {
         return service.update(id, request);
+    }
+
+    @Secured("ADMIN")
+    @Delete("/{id}")
+    @Status(HttpStatus.NO_CONTENT)
+    public void delete(UUID id) {
+        service.delete(id);
     }
 }

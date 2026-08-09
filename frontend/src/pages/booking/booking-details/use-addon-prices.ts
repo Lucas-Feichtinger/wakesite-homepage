@@ -6,6 +6,8 @@ export type AddonPrices = {
    boardBeginner: number;
    boardPro: number;
    wetsuit: number;
+   coaching: number;
+   foil: number;
    rentalExtraHour: number;
 };
 
@@ -13,6 +15,8 @@ const ZERO_PRICES: AddonPrices = {
    boardBeginner: 0,
    boardPro: 0,
    wetsuit: 0,
+   coaching: 0,
+   foil: 0,
    rentalExtraHour: 0,
 };
 
@@ -34,6 +38,8 @@ export function useAddonPrices(): AddonPrices {
                boardBeginner: byCode.GEAR_BOARD_BEGINNER ?? 0,
                boardPro: byCode.GEAR_BOARD_PRO ?? 0,
                wetsuit: byCode.GEAR_WETSUIT ?? 0,
+               coaching: byCode.COACHING ?? 0,
+               foil: byCode.GEAR_FOIL ?? 0,
                rentalExtraHour: byCode.RENTAL_EXTRA_HOUR ?? 0,
             });
          })

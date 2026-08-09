@@ -73,6 +73,14 @@ public class PriceOrderService {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST,
                     "VIP tickets can be booked for at most " + MAX_VIP_TICKET_QUANTITY + " people.");
         }
+        boolean hasRecipientName = request.recipientFirstName() != null || request.recipientLastName() != null;
+        if (hasRecipientName
+                && (request.recipientFirstName() == null || request.recipientFirstName().isBlank()
+                        || request.recipientLastName() == null || request.recipientLastName().isBlank()
+                        || request.recipientEmail() == null || request.recipientEmail().isBlank())) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST,
+                    "Recipient first name, last name, and email are required when gifting.");
+        }
 
         boolean hasTickets = request.tickets() != null && !request.tickets().isEmpty();
         if (hasTickets) {
@@ -89,6 +97,8 @@ public class PriceOrderService {
         order.setTicketType(request.ticketType());
         order.setRecipientFirstName(request.recipientFirstName());
         order.setRecipientLastName(request.recipientLastName());
+        order.setRecipientEmail(request.recipientEmail());
+        order.setGiftMessage(request.giftMessage());
         order.setCouponValue(request.couponValue());
         order.setStatus("CONFIRMED");
         order.setCreatedAt(LocalDateTime.now());
@@ -112,6 +122,8 @@ public class PriceOrderService {
                 order.getTicketType(),
                 order.getRecipientFirstName(),
                 order.getRecipientLastName(),
+                order.getRecipientEmail(),
+                order.getGiftMessage(),
                 order.getCouponValue(),
                 order.getCreatedAt(),
                 couponCodes);

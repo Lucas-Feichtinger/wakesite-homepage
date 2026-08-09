@@ -9,9 +9,12 @@ export const couponApi = {
          const response = await api.get<CouponResponse[]>("/coupons/mine");
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
+         throw new Error(
+            getErrorMessage(error, i18n.t("errors.requestFailed")),
+            {
+               cause: error,
+            },
+         );
       }
    },
 
@@ -27,9 +30,12 @@ export const couponApi = {
          );
          return response.data;
       } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.invalidCoupon")), {
-            cause: error,
-         });
+         throw new Error(
+            getErrorMessage(error, i18n.t("errors.invalidCoupon")),
+            {
+               cause: error,
+            },
+         );
       }
    },
 };

@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
-import { Pencil, Trash2, UploadCloud, X } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Trash2, UploadCloud } from "lucide-react";
 import { assetUrl, galleryApi } from "../../../media/gallery-api";
 import type {
    GalleryCategory,
    GalleryImageResponse,
    GalleryImageUpdateRequest,
 } from "../../../media/gallery-dto";
+import { useCrudResource } from "../use-crud-resource";
+import { AdminModal, AdminModalActions } from "../components/admin-modal";
+import { AdminSelectField, AdminTextField } from "../components/admin-form-fields";
 
 const CATEGORIES: { value: GalleryCategory; label: string }[] = [
    { value: "HERO", label: "Hero background" },
@@ -15,6 +18,10 @@ const CATEGORIES: { value: GalleryCategory; label: string }[] = [
 ];
 
 const OBSTACLE_SLOTS = ["0", "1", "2", "3"];
+const OBSTACLE_SLOT_OPTIONS = OBSTACLE_SLOTS.map((slot, i) => ({
+   value: slot,
+   label: `Obstacle ${i + 1}`,
+}));
 
 type EditFormState = {
    slotKey: string;
@@ -24,9 +31,15 @@ type EditFormState = {
 };
 
 export default function MediaLibraryPage() {
-   const [images, setImages] = useState<GalleryImageResponse[]>([]);
-   const [loading, setLoading] = useState(false);
-   const [error, setError] = useState<string | null>(null);
+   const {
+      items: images,
+      loading,
+      error,
+      setError,
+      addItem,
+      replaceItem,
+      removeItem,
+   } = useCrudResource<GalleryImageResponse>(galleryApi.get);
 
    const [uploadCategory, setUploadCategory] = useState<GalleryCategory>("HERO");
    const [file, setFile] = useState<File | null>(null);
@@ -40,20 +53,6 @@ export default function MediaLibraryPage() {
    const [editForm, setEditForm] = useState<EditFormState | null>(null);
    const [saving, setSaving] = useState(false);
 
-   const loadImages = () => {
-      setLoading(true);
-      setError(null);
-      galleryApi
-         .get()
-         .then(setImages)
-         .catch((err) => setError(err.message))
-         .finally(() => setLoading(false));
-   };
-
-   useEffect(() => {
-      loadImages();
-   }, []);
-
    const handleUpload = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!file) return;
@@ -61,7 +60,7 @@ export default function MediaLibraryPage() {
       setUploading(true);
       setError(null);
       try {
-         await galleryApi.upload({
+         const created = await galleryApi.upload({
             file,
             category: uploadCategory,
             slotKey: uploadCategory === "OBSTACLE" ? slotKey : undefined,
@@ -69,11 +68,11 @@ export default function MediaLibraryPage() {
             altText: altText || undefined,
             sortOrder,
          });
+         addItem(created);
          setFile(null);
          setTitle("");
          setAltText("");
          setSortOrder(0);
-         loadImages();
       } catch (err) {
          setError(err instanceof Error ? err.message : "Upload failed.");
       } finally {
@@ -84,7 +83,7 @@ export default function MediaLibraryPage() {
    const handleDelete = async (id: string) => {
       try {
          await galleryApi.remove(id);
-         setImages((prev) => prev.filter((image) => image.id !== id));
+         removeItem(id);
       } catch (err) {
          setError(err instanceof Error ? err.message : "Delete failed.");
       }
@@ -119,9 +118,7 @@ export default function MediaLibraryPage() {
             sortOrder: editForm.sortOrder,
          };
          const updated = await galleryApi.update(editingImage.id, request);
-         setImages((prev) =>
-            prev.map((image) => (image.id === updated.id ? updated : image)),
-         );
+         replaceItem(updated);
          closeEdit();
       } catch (err) {
          setError(err instanceof Error ? err.message : "Update failed.");
@@ -158,22 +155,12 @@ export default function MediaLibraryPage() {
                      Upload new image
                   </h2>
 
-                  <label className="mb-3 block text-xs font-medium text-slate-600">
-                     Category
-                     <select
-                        value={uploadCategory}
-                        onChange={(e) =>
-                           setUploadCategory(e.target.value as GalleryCategory)
-                        }
-                        className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                     >
-                        {CATEGORIES.map((c) => (
-                           <option key={c.value} value={c.value}>
-                              {c.label}
-                           </option>
-                        ))}
-                     </select>
-                  </label>
+                  <AdminSelectField
+                     label="Category"
+                     value={uploadCategory}
+                     onChange={setUploadCategory}
+                     options={CATEGORIES}
+                  />
 
                   <label className="mb-3 block text-xs font-medium text-slate-600">
                      Image file
@@ -187,51 +174,35 @@ export default function MediaLibraryPage() {
                   </label>
 
                   {uploadCategory === "OBSTACLE" && (
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Obstacle slot
-                        <select
-                           value={slotKey}
-                           onChange={(e) => setSlotKey(e.target.value)}
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        >
-                           {OBSTACLE_SLOTS.map((slot, i) => (
-                              <option key={slot} value={slot}>
-                                 Obstacle {i + 1}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
+                     <AdminSelectField
+                        label="Obstacle slot"
+                        value={slotKey}
+                        onChange={setSlotKey}
+                        options={OBSTACLE_SLOT_OPTIONS}
+                     />
                   )}
 
-                  <label className="mb-3 block text-xs font-medium text-slate-600">
-                     Title (optional)
-                     <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                     />
-                  </label>
+                  <AdminTextField
+                     label="Title (optional)"
+                     type="text"
+                     value={title}
+                     onChange={(e) => setTitle(e.target.value)}
+                  />
 
-                  <label className="mb-3 block text-xs font-medium text-slate-600">
-                     Alt text (optional)
-                     <input
-                        type="text"
-                        value={altText}
-                        onChange={(e) => setAltText(e.target.value)}
-                        className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                     />
-                  </label>
+                  <AdminTextField
+                     label="Alt text (optional)"
+                     type="text"
+                     value={altText}
+                     onChange={(e) => setAltText(e.target.value)}
+                  />
 
-                  <label className="mb-4 block text-xs font-medium text-slate-600">
-                     Sort order
-                     <input
-                        type="number"
-                        value={sortOrder}
-                        onChange={(e) => setSortOrder(Number(e.target.value))}
-                        className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                     />
-                  </label>
+                  <AdminTextField
+                     label="Sort order"
+                     type="number"
+                     value={sortOrder}
+                     onChange={(e) => setSortOrder(Number(e.target.value))}
+                     containerClassName="mb-4 block text-xs font-medium text-slate-600"
+                  />
 
                   <button
                      type="submit"
@@ -317,107 +288,51 @@ export default function MediaLibraryPage() {
             </div>
          </div>
 
-         {/* Edit modal */}
          {editingImage && editForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-               <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-                  <div className="mb-4 flex items-center justify-between">
-                     <h2 className="text-sm font-semibold text-slate-900">
-                        Edit image
-                     </h2>
-                     <button
-                        onClick={closeEdit}
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                        aria-label="Close"
-                     >
-                        <X className="h-4 w-4" />
-                     </button>
-                  </div>
+            <AdminModal title="Edit image" onClose={closeEdit}>
+               <img
+                  src={assetUrl(editingImage.filePath)}
+                  alt={editingImage.altText ?? ""}
+                  className="mb-4 h-32 w-full rounded-md object-cover"
+               />
 
-                  <img
-                     src={assetUrl(editingImage.filePath)}
-                     alt={editingImage.altText ?? ""}
-                     className="mb-4 h-32 w-full rounded-md object-cover"
+               <form onSubmit={handleSaveEdit}>
+                  {editingImage.category === "OBSTACLE" && (
+                     <AdminSelectField
+                        label="Obstacle slot"
+                        value={editForm.slotKey}
+                        onChange={(value) => setEditForm({ ...editForm, slotKey: value })}
+                        options={OBSTACLE_SLOT_OPTIONS}
+                     />
+                  )}
+
+                  <AdminTextField
+                     label="Title"
+                     type="text"
+                     value={editForm.title}
+                     onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
                   />
 
-                  <form onSubmit={handleSaveEdit}>
-                     {editingImage.category === "OBSTACLE" && (
-                        <label className="mb-3 block text-xs font-medium text-slate-600">
-                           Obstacle slot
-                           <select
-                              value={editForm.slotKey}
-                              onChange={(e) =>
-                                 setEditForm({ ...editForm, slotKey: e.target.value })
-                              }
-                              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                           >
-                              {OBSTACLE_SLOTS.map((slot, i) => (
-                                 <option key={slot} value={slot}>
-                                    Obstacle {i + 1}
-                                 </option>
-                              ))}
-                           </select>
-                        </label>
-                     )}
+                  <AdminTextField
+                     label="Alt text"
+                     type="text"
+                     value={editForm.altText}
+                     onChange={(e) => setEditForm({ ...editForm, altText: e.target.value })}
+                  />
 
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Title
-                        <input
-                           type="text"
-                           value={editForm.title}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, title: e.target.value })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
+                  <AdminTextField
+                     label="Sort order"
+                     type="number"
+                     value={editForm.sortOrder}
+                     onChange={(e) =>
+                        setEditForm({ ...editForm, sortOrder: Number(e.target.value) })
+                     }
+                     containerClassName="mb-4 block text-xs font-medium text-slate-600"
+                  />
 
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Alt text
-                        <input
-                           type="text"
-                           value={editForm.altText}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, altText: e.target.value })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
-
-                     <label className="mb-4 block text-xs font-medium text-slate-600">
-                        Sort order
-                        <input
-                           type="number"
-                           value={editForm.sortOrder}
-                           onChange={(e) =>
-                              setEditForm({
-                                 ...editForm,
-                                 sortOrder: Number(e.target.value),
-                              })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
-
-                     <div className="flex gap-2">
-                        <button
-                           type="button"
-                           onClick={closeEdit}
-                           className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                           Cancel
-                        </button>
-                        <button
-                           type="submit"
-                           disabled={saving}
-                           className="flex-1 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-                        >
-                           {saving ? "Saving..." : "Save"}
-                        </button>
-                     </div>
-                  </form>
-               </div>
-            </div>
+                  <AdminModalActions onCancel={closeEdit} saving={saving} />
+               </form>
+            </AdminModal>
          )}
       </div>
    );

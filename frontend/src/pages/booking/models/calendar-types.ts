@@ -15,6 +15,6 @@ export type CalendarSessionPosition = SessionCalendarEntry & {
    dayIndex: number;
    startRow: number;
    rowSpan: number;
-   topOffset: number;
-   height: number;
+   laneIndex: number;
+   laneCount: number;
 };

@@ -28,7 +28,9 @@
          "submit": "Log In",
          "noAccount": "No account yet?",
          "register": "Register",
-         "demoCredentials": "Demo credentials"
+         "demoCredentials": "Demo credentials",
+         "forgotPassword": "Forgot password?",
+         "resetSuccess": "Password reset! Log in with your new password."
       },
       "register": {
          "title": "Register",
@@ -43,6 +45,25 @@
          "submit": "Register",
          "hasAccount": "Already have an account?",
          "login": "Log In"
+      },
+      "forgotPassword": {
+         "title": "Forgot Password?",
+         "subtitle": "Enter your email and we'll send you a reset link.",
+         "email": "Email",
+         "submit": "Send Reset Link",
+         "sent": "If an account exists for that email, a reset link is on its way.",
+         "backToLogin": "Back to Log In",
+         "failed": "Could not send reset link."
+      },
+      "resetPassword": {
+         "title": "Reset Password",
+         "subtitle": "Choose a new password for your account.",
+         "newPassword": "New Password",
+         "confirmPassword": "Confirm Password",
+         "mismatch": "Passwords don't match",
+         "submit": "Reset Password",
+         "invalidLink": "This reset link is invalid or has expired.",
+         "failed": "Could not reset password."
       }
    },
    "account": {
@@ -83,7 +104,8 @@
       "coupons": {
          "title": "My Coupons",
          "empty": "You don't have any coupons yet. VIP tickets and gift coupons will show up here with their redemption code.",
-         "exhausted": "Used Up"
+         "exhausted": "Used Up",
+         "bookVip": "Book VIP Ticket"
       },
       "logout": "Log Out"
    },
@@ -424,18 +446,21 @@
          "backToCalendar": "Back to calendar"
       },
       "ticketStepper": {
-         "label": "Ticket Count",
          "max": "max. {{count}}"
       },
       "equipment": {
          "title": "Gear",
          "ownBoard": "Own Board",
-         "ownBoardSub": "Bring your own · included",
+         "ownBoardSub": "Bring your own",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
          "surchargeSub": "+€{{price}} surcharge",
          "wetsuit": "Wetsuit",
-         "wetsuitSub": "+€{{price}} · All sizes available"
+         "wetsuitSub": "+€{{price}} - All sizes available",
+         "coaching": "Coaching",
+         "coachingSub": "+€{{price}} - Personal instructor",
+         "foil": "Foil",
+         "foilSub": "+€{{price}} surcharge"
       },
       "ticketType": {
          "title": "Ticket Type",
@@ -496,6 +521,10 @@
          "beginnerBoard_other": "Beginner Board ({{count}}x)",
          "wetsuit_one": "Wetsuit",
          "wetsuit_other": "Wetsuit ({{count}}x)",
+         "coaching_one": "Coaching",
+         "coaching_other": "Coaching ({{count}}x)",
+         "foil_one": "Foil",
+         "foil_other": "Foil ({{count}}x)",
          "extraHour_one": "Extra Hour",
          "extraHour_other": "Extra Hours ({{count}}x)",
          "coupon": "Coupon ({{code}})"
@@ -536,7 +565,9 @@
          "proBoard": "Pro Board",
          "surcharge": "+€{{price}} surcharge",
          "wetsuit": "Wetsuit",
-         "wetsuitSub": "+€{{price}} · All sizes available"
+         "wetsuitSub": "+€{{price}} · All sizes available",
+         "coaching": "Coaching",
+         "coachingSub": "+€{{price}} · Personal instructor"
       },
       "ticketGearCard": {
          "ticketLabel": "Ticket {{index}}",
@@ -566,11 +597,9 @@
       },
       "calendar": {
          "sessionTypes": {
-            "beginner": "Beginner Session",
-            "advanced": "Advanced Session",
+            "session": "Session",
             "rental": "Lift Rentals",
-            "camp": "Summer Camp",
-            "evening": "Evening Session"
+            "camp": "Summer Camp"
          },
          "allSessions": "All Sessions",
          "sessionsLoading": "Loading sessions...",
@@ -587,41 +616,63 @@
          "statusAvailable": "Open",
          "statusPartial": "Almost Full",
          "statusFull": "Full",
+         "statusPrivate": "Unavailable",
+         "statusPast": "Past",
          "statusLimited": "Limited",
          "statusSoldOut": "Sold Out",
          "weekdaysShort": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
       },
       "direct": {
          "loadErrorTicket": "Couldn't load this ticket.",
-         "loadErrorCoupon": "Couldn't load this coupon.",
+         "loadErrorVoucher": "Couldn't load this voucher.",
          "directBooking": "Direct Booking",
          "noFixedDate": "No Fixed Date",
          "confirmedMessage": "Your booking for “{{name}}” has been received. We'll call you if needed.",
          "priorityConfirmedMessage": "Your Priority ticket is ready. Just stop by while the lift is running and check in at the dock.",
          "authRequiredTicket": "You need an account to book this ticket. Your selection will be kept.",
-         "authRequiredCoupon": "You need an account to buy this coupon. Your selection will be kept.",
+         "authRequiredVoucher": "You need an account to buy this voucher. Your selection will be kept.",
          "ticket": "Ticket",
          "quantity": "Quantity",
          "priceAdult": "Price (Adults)",
          "children": "Children",
          "adults": "Adults",
-         "coupon": "Coupon",
-         "couponCode": "Coupon Code",
+         "voucher": "Voucher",
+         "voucherCode": "Voucher Code",
          "ticketType": "Ticket Type",
          "recipient": "Recipient",
          "discountCodes": "Discount Code(s)",
-         "ticketCountMax": "Ticket Count (max. {{max}})",
          "value": "Value",
          "giftForSomeoneElse": "Buying for someone else?",
          "giftRecipientNote": "We'll put the recipient's name on file.",
          "firstName": "First Name",
          "lastName": "Last Name",
+         "email": "Email",
+         "giftMessage": "Message (optional)",
          "adultCount_one": "Adult",
          "adultCount_other": "Adult ({{count}}x)",
          "childCount_one": "Child",
          "childCount_other": "Child ({{count}}x)",
          "couponLabelVip": "{{percent}}% off 1 ticket · reusable",
-         "couponLabelBalance": "{{remaining}} of {{original}} left"
+         "couponLabelBalance": "{{remaining}} of {{original}} left",
+         "vipUpsellEyebrow": "Want More?",
+         "vipUpsellTitle": "Upgrade Your Riding",
+         "vipUpsellDescription": "Skip the line all day and ride whenever you like with our VIP Ticket.",
+         "vipUpsellCta": "Get the VIP Ticket",
+         "backToVoucher": "Back to Voucher",
+         "disclaimersTitle": "Good to Know",
+         "voucherDisclaimers": [
+            "Valid for 3 years from the date of purchase.",
+            "Can be redeemed for any session, rental, or product in our offering.",
+            "Non-refundable and cannot be exchanged for cash.",
+            "The code is emailed to you right after purchase — keep it safe, lost codes cannot be reissued."
+         ],
+         "vipDisclaimers": [
+            "The VIP Ticket is valid only for the person it was purchased for, unless bought as a gift for a named recipient.",
+            "Grants priority boarding at the lift all day, every visit.",
+            "Valid for one season from the date of purchase.",
+            "Cannot be combined with other discounts, vouchers, or promotions.",
+            "Non-transferable and non-refundable once activated."
+         ]
       },
       "liftRental": {
          "title": "PRIVATE",
@@ -638,5 +689,19 @@
          "availabilityLoading": "Loading availability...",
          "rentalDuration": "Rental Duration"
       }
+   },
+   "notFound": {
+      "eyebrow": "Lost your way?",
+      "title": "PAGE NOT FOUND",
+      "description": "The page you're looking for doesn't exist or may have been moved.",
+      "backHome": "Back to Home",
+      "bookSession": "Book a Session"
+   },
+   "errorPage": {
+      "eyebrow": "Something broke",
+      "title": "SOMETHING WENT WRONG",
+      "description": "An unexpected error occurred. Try reloading the page, or head back to the homepage.",
+      "retry": "Reload Page",
+      "backHome": "Back to Home"
    }
 }

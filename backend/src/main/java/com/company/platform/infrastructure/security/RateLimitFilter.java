@@ -22,7 +22,7 @@ import io.micronaut.http.filter.ServerFilterChain;
 import io.micronaut.scheduling.annotation.Scheduled;
 
 // Throttles login/register attempts per client IP to blunt credential-stuffing and registration-spam bots.
-@Filter({"/login", "/register"})
+@Filter({"/login", "/register", "/password-reset/**"})
 public class RateLimitFilter implements HttpServerFilter {
 
     private static final int MAX_ATTEMPTS = 10;

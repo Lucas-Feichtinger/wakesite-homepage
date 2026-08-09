@@ -1,31 +1,18 @@
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { getObstacles, getTricks } from "./park-setup.data";
 import { useTranslation } from "react-i18next";
 import type { TrickLevel } from "./park-setup.data";
 import { Badge, Card, Container, SectionHeader } from "../../../components/ui";
 import { cn } from "../../../utils/cn";
-import { assetUrl, galleryApi } from "../../../media/gallery-api";
+import { useObstacleImages } from "./use-obstacle-images";
 
 export default function ParkSetup() {
    const [activeLevel, setActiveLevel] = useState<TrickLevel>("beginner");
-   const [obstacleImages, setObstacleImages] = useState<Record<string, string>>({});
+   const obstacleImages = useObstacleImages();
 
    const { t } = useTranslation();
-
-   useEffect(() => {
-      galleryApi
-         .get("OBSTACLE")
-         .then((images) => {
-            const map: Record<string, string> = {};
-            images.forEach((image) => {
-               if (image.slotKey) map[image.slotKey] = assetUrl(image.filePath);
-            });
-            setObstacleImages(map);
-         })
-         .catch(() => {});
-   }, []);
 
    const tricks = getTricks(t);
    const obstacles = getObstacles(t).map((obstacle, index) => ({
@@ -121,7 +108,7 @@ export default function ParkSetup() {
                      className="bg-white p-6 flex flex-col gap-3 hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
                   >
                      <div className="flex items-start justify-between gap-2">
-                        <span className="font-display text-2xl font-black text-primary/10">
+                        <span className="font-display text-2xl font-black text-primary/50">
                            {String(i + 1).padStart(2, "0")}
                         </span>
 

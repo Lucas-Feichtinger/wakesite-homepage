@@ -28,6 +28,8 @@
          "submit": "Anmelden",
          "noAccount": "Noch kein Konto?",
          "register": "Registrieren",
+         "forgotPassword": "Passwort vergessen?",
+         "resetSuccess": "Passwort zurückgesetzt! Melde dich mit deinem neuen Passwort an.",
          "demoCredentials": "Demo credentials"
       },
       "register": {
@@ -43,6 +45,25 @@
          "submit": "Registrieren",
          "hasAccount": "Bereits ein Konto?",
          "login": "Anmelden"
+      },
+      "forgotPassword": {
+         "title": "Passwort vergessen?",
+         "subtitle": "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen.",
+         "email": "E-Mail",
+         "submit": "Link senden",
+         "sent": "Falls ein Konto mit dieser E-Mail existiert, ist ein Link zum Zurücksetzen unterwegs.",
+         "backToLogin": "Zurück zur Anmeldung",
+         "failed": "Der Link konnte nicht gesendet werden."
+      },
+      "resetPassword": {
+         "title": "Passwort zurücksetzen",
+         "subtitle": "Wähle ein neues Passwort für dein Konto.",
+         "newPassword": "Neues Passwort",
+         "confirmPassword": "Passwort bestätigen",
+         "mismatch": "Die Passwörter stimmen nicht überein",
+         "submit": "Passwort zurücksetzen",
+         "invalidLink": "Dieser Link ist ungültig oder abgelaufen.",
+         "failed": "Passwort konnte nicht zurückgesetzt werden."
       }
    },
    "account": {
@@ -83,7 +104,8 @@
       "coupons": {
          "title": "Meine Coupons",
          "empty": "Du hast noch keine Coupons. VIP-Tickets und Gutscheine erscheinen hier mit ihrem Einlösecode.",
-         "exhausted": "Aufgebraucht"
+         "exhausted": "Aufgebraucht",
+         "bookVip": "VIP-Ticket buchen"
       },
       "logout": "Abmelden"
    },
@@ -424,18 +446,21 @@
          "backToCalendar": "Zurück zum Kalender"
       },
       "ticketStepper": {
-         "label": "Anzahl Tickets",
          "max": "max. {{count}}"
       },
       "equipment": {
          "title": "Ausrüstung",
          "ownBoard": "Eigenes Board",
-         "ownBoardSub": "Selbst mitbringen · inklusive",
+         "ownBoardSub": "Selbst mitbringen",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
          "surchargeSub": "+€{{price}} Aufpreis",
          "wetsuit": "Neoprenanzug",
-         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar"
+         "wetsuitSub": "+€{{price}} - Alle Größen verfügbar",
+         "coaching": "Coaching",
+         "coachingSub": "+€{{price}} - Persönlicher Trainer",
+         "foil": "Foil",
+         "foilSub": "+€{{price}} Aufpreis"
       },
       "ticketType": {
          "title": "Ticket-Typ",
@@ -496,6 +521,10 @@
          "beginnerBoard_other": "Beginner Board ({{count}}x)",
          "wetsuit_one": "Neoprenanzug",
          "wetsuit_other": "Neoprenanzug ({{count}}x)",
+         "coaching_one": "Coaching",
+         "coaching_other": "Coaching ({{count}}x)",
+         "foil_one": "Foil",
+         "foil_other": "Foil ({{count}}x)",
          "extraHour_one": "Zusätzliche Stunde",
          "extraHour_other": "Zusätzliche Stunden ({{count}}x)",
          "coupon": "Gutschein ({{code}})"
@@ -536,7 +565,9 @@
          "proBoard": "Pro Board",
          "surcharge": "+€{{price}} Aufpreis",
          "wetsuit": "Neoprenanzug",
-         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar"
+         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar",
+         "coaching": "Coaching",
+         "coachingSub": "+€{{price}} · Persönlicher Trainer"
       },
       "ticketGearCard": {
          "ticketLabel": "Ticket {{index}}",
@@ -566,11 +597,9 @@
       },
       "calendar": {
          "sessionTypes": {
-            "beginner": "Beginner Session",
-            "advanced": "Advanced Session",
-            "rental": "Lift Rentals",
-            "camp": "Summer Camp",
-            "evening": "Evening Session"
+            "session": "Session",
+            "rental": "Liftmiete",
+            "camp": "Sommer Camp"
          },
          "allSessions": "Alle Sessions",
          "sessionsLoading": "Sessions werden geladen...",
@@ -587,41 +616,63 @@
          "statusAvailable": "Frei",
          "statusPartial": "Fast voll",
          "statusFull": "Voll",
+         "statusPrivate": "Nicht verfügbar",
+         "statusPast": "Vergangen",
          "statusLimited": "Begrenzt",
          "statusSoldOut": "Ausgebucht",
          "weekdaysShort": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
       },
       "direct": {
          "loadErrorTicket": "Ticket konnte nicht geladen werden.",
-         "loadErrorCoupon": "Gutschein konnte nicht geladen werden.",
+         "loadErrorVoucher": "Gutschein konnte nicht geladen werden.",
          "directBooking": "Direktbuchung",
          "noFixedDate": "Ohne festen Termin",
          "confirmedMessage": "Deine Buchung für „{{name}}“ ist eingegangen. Wir melden uns bei Bedarf telefonisch.",
          "priorityConfirmedMessage": "Dein Priority-Ticket ist bereit. Komm einfach vorbei, solange der Lift in Betrieb ist, und melde dich am Steg.",
          "authRequiredTicket": "Du brauchst ein Konto, um dieses Ticket zu buchen. Deine Auswahl bleibt erhalten.",
-         "authRequiredCoupon": "Du brauchst ein Konto, um diesen Gutschein zu kaufen. Deine Auswahl bleibt erhalten.",
+         "authRequiredVoucher": "Du brauchst ein Konto, um diesen Gutschein zu kaufen. Deine Auswahl bleibt erhalten.",
          "ticket": "Ticket",
          "quantity": "Menge",
          "priceAdult": "Preis (Erwachsene)",
          "children": "Kinder",
          "adults": "Erwachsene",
-         "coupon": "Gutschein",
-         "couponCode": "Gutscheincode",
+         "voucher": "Gutschein",
+         "voucherCode": "Gutscheincode",
          "ticketType": "Ticket-Typ",
          "recipient": "Empfänger",
          "discountCodes": "Rabattcode(s)",
-         "ticketCountMax": "Anzahl Tickets (max. {{max}})",
          "value": "Wert",
          "giftForSomeoneElse": "Für jemand anderen kaufen?",
          "giftRecipientNote": "Wir hinterlegen den Namen der beschenkten Person.",
          "firstName": "Vorname",
          "lastName": "Nachname",
+         "email": "E-Mail",
+         "giftMessage": "Nachricht (optional)",
          "adultCount_one": "Erwachsener",
          "adultCount_other": "Erwachsener ({{count}}x)",
          "childCount_one": "Kind",
          "childCount_other": "Kind ({{count}}x)",
          "couponLabelVip": "{{percent}}% Rabatt auf 1 Ticket · mehrfach einlösbar",
-         "couponLabelBalance": "{{remaining}} von {{original}} übrig"
+         "couponLabelBalance": "{{remaining}} von {{original}} übrig",
+         "vipUpsellEyebrow": "Noch mehr?",
+         "vipUpsellTitle": "Dein Upgrade wartet",
+         "vipUpsellDescription": "Steig jederzeit ohne Warten ein — mit unserem VIP-Ticket.",
+         "vipUpsellCta": "VIP-Ticket holen",
+         "backToVoucher": "Zurück zum Gutschein",
+         "disclaimersTitle": "Gut zu wissen",
+         "voucherDisclaimers": [
+            "3 Jahre ab Kaufdatum gültig.",
+            "Einlösbar für jede Session, Lift-Miete oder jedes Produkt aus unserem Angebot.",
+            "Nicht erstattungsfähig und nicht gegen Bargeld eintauschbar.",
+            "Der Code wird dir direkt nach dem Kauf per E-Mail zugeschickt — bewahre ihn gut auf, verlorene Codes können nicht erneut ausgestellt werden."
+         ],
+         "vipDisclaimers": [
+            "Das VIP-Ticket gilt nur für die Person, für die es gekauft wurde, außer es wurde als Geschenk für eine namentlich genannte Person gekauft.",
+            "Gewährt an jedem Besuch den ganzen Tag über bevorzugtes Einsteigen am Lift.",
+            "Gültig für eine Saison ab Kaufdatum.",
+            "Nicht mit anderen Rabatten, Gutscheinen oder Aktionen kombinierbar.",
+            "Nach Aktivierung nicht übertragbar und nicht erstattungsfähig."
+         ]
       },
       "liftRental": {
          "title": "PRIVATE",
@@ -638,5 +689,19 @@
          "availabilityLoading": "Verfügbarkeit wird geladen...",
          "rentalDuration": "Mietdauer"
       }
+   },
+   "notFound": {
+      "eyebrow": "Verirrt?",
+      "title": "SEITE NICHT GEFUNDEN",
+      "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+      "backHome": "Zurück zur Startseite",
+      "bookSession": "Session buchen"
+   },
+   "errorPage": {
+      "eyebrow": "Etwas ist schiefgelaufen",
+      "title": "EIN FEHLER IST AUFGETRETEN",
+      "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu oder gehe zurück zur Startseite.",
+      "retry": "Seite neu laden",
+      "backHome": "Zurück zur Startseite"
    }
 }

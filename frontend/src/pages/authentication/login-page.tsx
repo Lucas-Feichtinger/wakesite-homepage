@@ -4,13 +4,15 @@ import type { Location } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "./auth-context";
 import { ArrowRight, Eye, EyeOff, Waves } from "lucide-react";
-import { Button } from "../../components/ui";
+import { Button, FormField } from "../../components/ui";
 
 export default function LoginPage() {
    const { t } = useTranslation();
    const navigate = useNavigate();
    const location = useLocation();
    const from = (location.state as { from?: Location } | null)?.from;
+   const resetSuccess = (location.state as { resetSuccess?: boolean } | null)
+      ?.resetSuccess;
 
    const { login } = useAuth();
 
@@ -40,7 +42,7 @@ export default function LoginPage() {
    }
 
    return (
-      <div className="min-h-screen pt-16 flex items-center justify-center px-5 bg-background">
+      <div className="min-h-[72vh] flex items-center justify-center bg-background">
          <div className="w-full max-w-sm">
             {/* Logo */}
             <div className="flex flex-col items-center mb-10">
@@ -55,35 +57,37 @@ export default function LoginPage() {
                </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-               {/* Email */}
-               <div>
-                  <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
-                     {t("auth.login.email")}
-                  </label>
-                  <input
-                     value={email}
-                     onChange={(e) => setEmail(e.target.value)}
-                     required
-                     placeholder="max@wakeride.at"
-                     className="w-full px-4 py-3 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors"
-                  />
+            {resetSuccess && (
+               <div className="bg-green-50 border border-green-200 text-green-700 text-xs font-semibold px-4 py-3 rounded-xl mb-4 text-center">
+                  {t("auth.login.resetSuccess")}
                </div>
+            )}
 
-               {/* Password */}
-               <div>
-                  <label className="font-mono text-xs font-bold text-foreground uppercase tracking-widest block mb-1.5">
-                     {t("auth.login.password")}
-                  </label>
-                  <div className="relative">
-                     <input
-                        type={showPw ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        placeholder="••••••••"
-                        className="w-full px-4 py-3 pr-11 border border-border rounded-xl text-sm bg-white focus:outline-none focus:border-primary transition-colors"
-                     />
+            <form onSubmit={handleSubmit} className="space-y-4">
+               <FormField
+                  label={t("auth.login.email")}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder="max@wakeride.at"
+               />
+
+               <FormField
+                  label={t("auth.login.password")}
+                  labelRight={
+                     <Link
+                        to="/forgot-password"
+                        className="text-xs text-primary font-bold hover:underline"
+                     >
+                        {t("auth.login.forgotPassword")}
+                     </Link>
+                  }
+                  type={showPw ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="••••••••"
+                  rightElement={
                      <button
                         type="button"
                         onClick={() => setShowPw(!showPw)}
@@ -95,8 +99,8 @@ export default function LoginPage() {
                            <Eye className="w-4 h-4" />
                         )}
                      </button>
-                  </div>
-               </div>
+                  }
+               />
 
                {error && (
                   <div className="bg-red-50 border border-red-200 text-red-600 text-xs font-semibold px-4 py-3 rounded-xl">

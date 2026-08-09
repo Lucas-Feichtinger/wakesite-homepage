@@ -17,6 +17,8 @@ public record PriceOrderResponse(
         String ticketType,
         String recipientFirstName,
         String recipientLastName,
+        String recipientEmail,
+        String giftMessage,
         Integer couponValue,
         LocalDateTime createdAt,
         List<String> couponCodes) {

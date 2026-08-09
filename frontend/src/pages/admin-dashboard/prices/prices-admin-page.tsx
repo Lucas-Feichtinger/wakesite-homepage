@@ -1,20 +1,28 @@
-import { useEffect, useState } from "react";
-import { Pencil, X } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { pricesApi } from "../../homepage/prices/prices-api";
 import type {
    BookingType,
+   PriceCreateRequest,
    PriceResponse,
-   PriceUpdateRequest,
 } from "../../homepage/prices/prices-dto";
+import { parseEuroAmount } from "../../../utils/currency";
+import { useCrudResource } from "../use-crud-resource";
+import { AdminModal, AdminModalActions } from "../components/admin-modal";
+import {
+   AdminSelectField,
+   AdminTextAreaField,
+   AdminTextField,
+} from "../components/admin-form-fields";
 
-const BOOKING_TYPES: BookingType[] = ["CALENDAR", "RENTAL", "DIRECT"];
-
-function parsePriceValue(formatted: string): number {
-   const numeric = formatted.replace(/[^\d,.-]/g, "").replace(",", ".");
-   return Number(numeric) || 0;
-}
+const BOOKING_TYPES: { value: BookingType; label: string }[] = [
+   { value: "CALENDAR", label: "CALENDAR" },
+   { value: "RENTAL", label: "RENTAL" },
+   { value: "DIRECT", label: "DIRECT" },
+];
 
 type EditFormState = {
+   code: string;
    name: string;
    priceChild: number;
    priceAdult: number;
@@ -24,75 +32,108 @@ type EditFormState = {
    bookingType: BookingType;
 };
 
+const EMPTY_FORM: EditFormState = {
+   code: "",
+   name: "",
+   priceChild: 0,
+   priceAdult: 0,
+   hours: "",
+   sortOrder: 0,
+   description: "",
+   bookingType: "CALENDAR",
+};
+
 export default function PricesAdminPage() {
-   const [prices, setPrices] = useState<PriceResponse[]>([]);
-   const [loading, setLoading] = useState(false);
-   const [error, setError] = useState<string | null>(null);
+   const {
+      items: prices,
+      loading,
+      error,
+      setError,
+      addItem,
+      replaceItem,
+      removeItem,
+   } = useCrudResource<PriceResponse>(pricesApi.get);
 
    const [editingPrice, setEditingPrice] = useState<PriceResponse | null>(null);
-   const [editForm, setEditForm] = useState<EditFormState | null>(null);
+   const [formOpen, setFormOpen] = useState(false);
+   const [form, setForm] = useState<EditFormState>(EMPTY_FORM);
    const [saving, setSaving] = useState(false);
 
-   const loadPrices = () => {
-      setLoading(true);
-      setError(null);
-      pricesApi
-         .get()
-         .then(setPrices)
-         .catch((err) => setError(err.message))
-         .finally(() => setLoading(false));
+   const openCreate = () => {
+      setEditingPrice(null);
+      setForm({ ...EMPTY_FORM, sortOrder: prices.length });
+      setFormOpen(true);
    };
-
-   useEffect(() => {
-      loadPrices();
-   }, []);
 
    const openEdit = (price: PriceResponse) => {
       setEditingPrice(price);
-      setEditForm({
+      setForm({
+         code: price.code,
          name: price.name,
-         priceChild: parsePriceValue(price.priceChild),
-         priceAdult: parsePriceValue(price.priceAdult),
+         priceChild: parseEuroAmount(price.priceChild),
+         priceAdult: parseEuroAmount(price.priceAdult),
          hours: price.hours,
          sortOrder: price.sortOrder,
          description: price.description,
          bookingType: price.bookingType,
       });
+      setFormOpen(true);
    };
 
-   const closeEdit = () => {
+   const closeForm = () => {
+      setFormOpen(false);
       setEditingPrice(null);
-      setEditForm(null);
+      setForm(EMPTY_FORM);
    };
 
-   const handleSaveEdit = async (e: React.FormEvent) => {
+   const handleSave = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (!editingPrice || !editForm) return;
 
       setSaving(true);
       setError(null);
       try {
-         const request: PriceUpdateRequest = { ...editForm };
-         const updated = await pricesApi.update(editingPrice.id, request);
-         setPrices((prev) =>
-            prev.map((price) => (price.id === updated.id ? updated : price)),
-         );
-         closeEdit();
+         if (editingPrice) {
+            const updated = await pricesApi.update(editingPrice.id, form);
+            replaceItem(updated);
+         } else {
+            const request: PriceCreateRequest = { ...form };
+            const created = await pricesApi.create(request);
+            addItem(created);
+         }
+         closeForm();
       } catch (err) {
-         setError(err instanceof Error ? err.message : "Update failed.");
+         setError(err instanceof Error ? err.message : "Save failed.");
       } finally {
          setSaving(false);
+      }
+   };
+
+   const handleDelete = async (id: string) => {
+      try {
+         await pricesApi.remove(id);
+         removeItem(id);
+      } catch (err) {
+         setError(err instanceof Error ? err.message : "Delete failed.");
       }
    };
 
    return (
       <div className="min-h-screen bg-slate-50 text-slate-900">
          <div className="border-b border-slate-200 bg-white">
-            <div className="px-8 py-6">
-               <h1 className="text-xl font-semibold tracking-tight">Prices</h1>
-               <p className="text-sm text-slate-500">
-                  Manage session pricing and packages.
-               </p>
+            <div className="flex items-center justify-between px-8 py-6">
+               <div>
+                  <h1 className="text-xl font-semibold tracking-tight">Prices</h1>
+                  <p className="text-sm text-slate-500">
+                     Manage session pricing and packages.
+                  </p>
+               </div>
+               <button
+                  onClick={openCreate}
+                  className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+               >
+                  <Plus className="h-4 w-4" />
+                  New price
+               </button>
             </div>
          </div>
 
@@ -150,13 +191,22 @@ export default function PricesAdminPage() {
                                  {price.sortOrder}
                               </td>
                               <td className="px-4 py-3 text-right">
-                                 <button
-                                    onClick={() => openEdit(price)}
-                                    className="rounded-md p-1.5 text-slate-400 hover:bg-primary/10 hover:text-primary"
-                                    aria-label="Edit price"
-                                 >
-                                    <Pencil className="h-4 w-4" />
-                                 </button>
+                                 <div className="flex justify-end gap-1">
+                                    <button
+                                       onClick={() => openEdit(price)}
+                                       className="rounded-md p-1.5 text-slate-400 hover:bg-primary/10 hover:text-primary"
+                                       aria-label="Edit price"
+                                    >
+                                       <Pencil className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                       onClick={() => handleDelete(price.id)}
+                                       className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                       aria-label="Delete price"
+                                    >
+                                       <Trash2 className="h-4 w-4" />
+                                    </button>
+                                 </div>
                               </td>
                            </tr>
                         ))}
@@ -166,154 +216,82 @@ export default function PricesAdminPage() {
             )}
          </div>
 
-         {editingPrice && editForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-               <div className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-                  <div className="mb-4 flex items-center justify-between">
-                     <h2 className="text-sm font-semibold text-slate-900">
-                        Edit price
-                     </h2>
-                     <button
-                        onClick={closeEdit}
-                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                        aria-label="Close"
-                     >
-                        <X className="h-4 w-4" />
-                     </button>
+         {formOpen && (
+            <AdminModal title={editingPrice ? "Edit price" : "New price"} onClose={closeForm}>
+               <form onSubmit={handleSave}>
+                  {!editingPrice && (
+                     <AdminTextField
+                        label="Code"
+                        type="text"
+                        value={form.code}
+                        onChange={(e) => setForm({ ...form, code: e.target.value })}
+                        required
+                     />
+                  )}
+
+                  <AdminTextField
+                     label="Name"
+                     type="text"
+                     value={form.name}
+                     onChange={(e) => setForm({ ...form, name: e.target.value })}
+                     required
+                  />
+
+                  <div className="mb-3 grid grid-cols-2 gap-3">
+                     <AdminTextField
+                        label="Price (child)"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={form.priceChild}
+                        onChange={(e) => setForm({ ...form, priceChild: Number(e.target.value) })}
+                        required
+                        containerClassName="block text-xs font-medium text-slate-600"
+                     />
+                     <AdminTextField
+                        label="Price (adult)"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={form.priceAdult}
+                        onChange={(e) => setForm({ ...form, priceAdult: Number(e.target.value) })}
+                        required
+                        containerClassName="block text-xs font-medium text-slate-600"
+                     />
                   </div>
 
-                  <form onSubmit={handleSaveEdit}>
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Name
-                        <input
-                           type="text"
-                           value={editForm.name}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, name: e.target.value })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                           required
-                        />
-                     </label>
+                  <AdminTextField
+                     label="Hours"
+                     type="text"
+                     value={form.hours}
+                     onChange={(e) => setForm({ ...form, hours: e.target.value })}
+                  />
 
-                     <div className="mb-3 grid grid-cols-2 gap-3">
-                        <label className="block text-xs font-medium text-slate-600">
-                           Price (child)
-                           <input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={editForm.priceChild}
-                              onChange={(e) =>
-                                 setEditForm({
-                                    ...editForm,
-                                    priceChild: Number(e.target.value),
-                                 })
-                              }
-                              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                              required
-                           />
-                        </label>
-                        <label className="block text-xs font-medium text-slate-600">
-                           Price (adult)
-                           <input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={editForm.priceAdult}
-                              onChange={(e) =>
-                                 setEditForm({
-                                    ...editForm,
-                                    priceAdult: Number(e.target.value),
-                                 })
-                              }
-                              className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                              required
-                           />
-                        </label>
-                     </div>
+                  <AdminSelectField
+                     label="Booking type"
+                     value={form.bookingType}
+                     onChange={(value) => setForm({ ...form, bookingType: value })}
+                     options={BOOKING_TYPES}
+                  />
 
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Hours
-                        <input
-                           type="text"
-                           value={editForm.hours}
-                           onChange={(e) =>
-                              setEditForm({ ...editForm, hours: e.target.value })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
+                  <AdminTextAreaField
+                     label="Description"
+                     value={form.description}
+                     onChange={(e) => setForm({ ...form, description: e.target.value })}
+                     rows={3}
+                  />
 
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Booking type
-                        <select
-                           value={editForm.bookingType}
-                           onChange={(e) =>
-                              setEditForm({
-                                 ...editForm,
-                                 bookingType: e.target.value as BookingType,
-                              })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        >
-                           {BOOKING_TYPES.map((type) => (
-                              <option key={type} value={type}>
-                                 {type}
-                              </option>
-                           ))}
-                        </select>
-                     </label>
+                  <AdminTextField
+                     label="Sort order"
+                     type="number"
+                     value={form.sortOrder}
+                     onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) })}
+                     containerClassName="mb-4 block text-xs font-medium text-slate-600"
+                  />
 
-                     <label className="mb-3 block text-xs font-medium text-slate-600">
-                        Description
-                        <textarea
-                           value={editForm.description}
-                           onChange={(e) =>
-                              setEditForm({
-                                 ...editForm,
-                                 description: e.target.value,
-                              })
-                           }
-                           rows={3}
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
-
-                     <label className="mb-4 block text-xs font-medium text-slate-600">
-                        Sort order
-                        <input
-                           type="number"
-                           value={editForm.sortOrder}
-                           onChange={(e) =>
-                              setEditForm({
-                                 ...editForm,
-                                 sortOrder: Number(e.target.value),
-                              })
-                           }
-                           className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-primary focus:outline-none"
-                        />
-                     </label>
-
-                     <div className="flex gap-2">
-                        <button
-                           type="button"
-                           onClick={closeEdit}
-                           className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                           Cancel
-                        </button>
-                        <button
-                           type="submit"
-                           disabled={saving}
-                           className="flex-1 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-                        >
-                           {saving ? "Saving..." : "Save"}
-                        </button>
-                     </div>
-                  </form>
-               </div>
-            </div>
+                  <AdminModalActions onCancel={closeForm} saving={saving} />
+               </form>
+            </AdminModal>
          )}
       </div>
    );

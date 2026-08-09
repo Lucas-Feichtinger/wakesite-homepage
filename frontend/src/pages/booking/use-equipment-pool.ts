@@ -7,6 +7,8 @@ export type EquipmentPool = {
    beginnerBoardCount: number;
    proBoardCount: number;
    wetsuitCount: number;
+   coachingCount: number;
+   foilCount: number;
 };
 
 const MIN_COUNT = 1;
@@ -27,6 +29,8 @@ export function useEquipmentPool(maxCount: number) {
       beginnerBoardCount: 0,
       proBoardCount: 0,
       wetsuitCount: 0,
+      coachingCount: 0,
+      foilCount: 0,
    });
 
    function setTicketCount(value: number) {
@@ -43,6 +47,8 @@ export function useEquipmentPool(maxCount: number) {
             beginnerBoardCount,
             proBoardCount,
             wetsuitCount: Math.min(prev.wetsuitCount, clamped),
+            coachingCount: Math.min(prev.coachingCount, clamped),
+            foilCount: Math.min(prev.foilCount, clamped),
             childCount: Math.min(prev.childCount, clamped),
          };
       });
@@ -93,6 +99,22 @@ export function useEquipmentPool(maxCount: number) {
       });
    }
 
+   function adjustCoaching(delta: 1 | -1) {
+      setPool((prev) => {
+         const next = prev.coachingCount + delta;
+         if (next < 0 || next > prev.ticketCount) return prev;
+         return { ...prev, coachingCount: next };
+      });
+   }
+
+   function adjustFoil(delta: 1 | -1) {
+      setPool((prev) => {
+         const next = prev.foilCount + delta;
+         if (next < 0 || next > prev.ticketCount) return prev;
+         return { ...prev, foilCount: next };
+      });
+   }
+
    const ownBoardCount =
       pool.ticketCount - pool.beginnerBoardCount - pool.proBoardCount;
    const adultCount = pool.ticketCount - pool.childCount;
@@ -106,6 +128,8 @@ export function useEquipmentPool(maxCount: number) {
       adjustBoard,
       adjustOwnBoard,
       adjustWetsuit,
+      adjustCoaching,
+      adjustFoil,
    };
 }
 
@@ -123,6 +147,8 @@ export function buildTicketRequests(
    return boards.map((boardChoice, i) => ({
       boardChoice,
       wetsuit: i < pool.wetsuitCount,
+      coaching: i < pool.coachingCount,
+      foil: i < pool.foilCount,
       ticketType: i < pool.childCount ? "CHILD" : "ADULT",
    }));
 }

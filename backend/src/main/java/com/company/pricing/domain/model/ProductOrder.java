@@ -40,6 +40,12 @@ public class ProductOrder {
     @Column(name = "recipient_last_name")
     private String recipientLastName;
 
+    @Column(name = "recipient_email")
+    private String recipientEmail;
+
+    @Column(name = "gift_message")
+    private String giftMessage;
+
     @Column(name = "coupon_value")
     private Integer couponValue;
 
@@ -127,6 +133,22 @@ public class ProductOrder {
 
     public void setRecipientLastName(String recipientLastName) {
         this.recipientLastName = recipientLastName;
+    }
+
+    public String getRecipientEmail() {
+        return recipientEmail;
+    }
+
+    public void setRecipientEmail(String recipientEmail) {
+        this.recipientEmail = recipientEmail;
+    }
+
+    public String getGiftMessage() {
+        return giftMessage;
+    }
+
+    public void setGiftMessage(String giftMessage) {
+        this.giftMessage = giftMessage;
     }
 
     public Integer getCouponValue() {

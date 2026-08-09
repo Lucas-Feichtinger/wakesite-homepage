@@ -13,6 +13,7 @@ import com.company.booking.interfaces.rest.dto.BookingHistoryEntry;
 import com.company.booking.interfaces.rest.dto.DayAvailability;
 import com.company.booking.interfaces.rest.dto.HourAvailability;
 import com.company.booking.interfaces.rest.dto.LiftRentalRequest;
+import com.company.booking.interfaces.rest.dto.SessionBookingDetail;
 import com.company.booking.interfaces.rest.dto.SessionBookingRequest;
 import com.company.booking.interfaces.rest.dto.SessionCreateRequest;
 import com.company.booking.interfaces.rest.dto.SessionUpdateRequest;
@@ -52,6 +53,14 @@ public class BookingSessionController {
     }
 
     @Secured("ADMIN")
+    @Get("/range/admin")
+    public List<ScheduledSession> findBetweenForAdmin(
+            @QueryValue LocalDate from,
+            @QueryValue LocalDate to) {
+        return service.findBetweenForAdmin(from, to);
+    }
+
+    @Secured("ADMIN")
     @Post
     public ScheduledSession create(@Valid @Body SessionCreateRequest request) {
         return service.create(request);
@@ -73,6 +82,12 @@ public class BookingSessionController {
     @Post("/{id}/employees")
     public ScheduledSession assignEmployees(UUID id, @Valid @Body AssignEmployeesRequest request) {
         return service.assignEmployees(id, request);
+    }
+
+    @Secured("ADMIN")
+    @Get("/{id}/bookings")
+    public List<SessionBookingDetail> getSessionBookings(UUID id) {
+        return service.getSessionBookings(id);
     }
 
     @Post("/{id}/book")

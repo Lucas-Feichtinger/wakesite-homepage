@@ -191,4 +191,16 @@
    .surface-card {
       @apply border border-border rounded-2xl;
    }
+
+   .form-input {
+      @apply w-full rounded-xl border border-border px-4 py-3 text-sm text-foreground bg-white focus:outline-none focus:border-primary transition-colors;
+   }
+
+   .form-label {
+      @apply font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-1.5;
+   }
+
+   .card-shadow {
+      @apply shadow-[0_4px_20px_-8px_rgba(11,79,138,0.15)];
+   }
 }

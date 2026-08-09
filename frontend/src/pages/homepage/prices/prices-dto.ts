@@ -21,3 +21,7 @@ export type PriceUpdateRequest = {
    description: string;
    bookingType: BookingType;
 };
+
+export type PriceCreateRequest = PriceUpdateRequest & {
+   code: string;
+};
