@@ -1,8 +1,13 @@
+/**
+ * Modal confirm dialog. `confirmLabel` defaults to "Delete"; set `cancelLabel` (default "Cancel") to something
+ * like "Keep" when "Cancel" would be confusable with the action being confirmed (e.g. cancelling a booking).
+ */
 type Props = {
    title: string;
    message: string;
    detail?: string;
    confirmLabel?: string;
+   cancelLabel?: string;
    onConfirm: () => void;
    onCancel: () => void;
 };
@@ -12,6 +17,7 @@ export default function ConfirmDialog({
    message,
    detail,
    confirmLabel = "Delete",
+   cancelLabel = "Cancel",
    onConfirm,
    onCancel,
 }: Props) {
@@ -27,7 +33,7 @@ export default function ConfirmDialog({
                   onClick={onCancel}
                   className="rounded border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
                >
-                  Cancel
+                  {cancelLabel}
                </button>
                <button
                   type="button"

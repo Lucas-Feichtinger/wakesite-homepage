@@ -1,5 +1,6 @@
 package com.company.booking.interfaces.rest;
 
+import io.micronaut.http.HttpStatus;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
 import io.micronaut.security.annotation.Secured;
@@ -8,6 +9,7 @@ import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 
 import com.company.booking.domain.service.AvailabilityService;
+import com.company.booking.domain.service.BookingCancellationService;
 import com.company.booking.domain.service.BookingService;
 import com.company.booking.domain.service.SessionAdminService;
 import com.company.booking.interfaces.rest.dto.AssignEmployeesRequest;
@@ -37,12 +39,15 @@ public class BookingSessionController {
     private final AvailabilityService availabilityService;
     private final SessionAdminService sessionAdminService;
     private final BookingService bookingService;
+    private final BookingCancellationService bookingCancellationService;
 
     public BookingSessionController(AvailabilityService availabilityService,
-            SessionAdminService sessionAdminService, BookingService bookingService) {
+            SessionAdminService sessionAdminService, BookingService bookingService,
+            BookingCancellationService bookingCancellationService) {
         this.availabilityService = availabilityService;
         this.sessionAdminService = sessionAdminService;
         this.bookingService = bookingService;
+        this.bookingCancellationService = bookingCancellationService;
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
@@ -110,6 +115,37 @@ public class BookingSessionController {
     @Get("/bookings")
     public List<BookingHistoryEntry> getMyBookings(Authentication authentication) {
         return bookingService.getBookingHistory(authentication.getName());
+    }
+
+    /**
+     * Cancels the caller's own booking (whole booking, before the 24 h / 48 h deadline).
+     *
+     * @param bookingId the booking to cancel
+     * @return 204 No Content on success
+     * @throws io.micronaut.http.exceptions.HttpStatusException 404 "Booking not found." (unknown id or another
+     *         user's booking), 409 if already cancelled or the cancellation deadline has passed
+     */
+    @Secured(SecurityRule.IS_AUTHENTICATED)
+    @Post("/bookings/{bookingId}/cancel")
+    @Status(HttpStatus.NO_CONTENT)
+    public void cancelMyBooking(UUID bookingId, Authentication authentication) {
+        bookingCancellationService.cancelOwnBooking(bookingId, authentication.getName());
+    }
+
+    /**
+     * Cancels any booking of a session as the park; no deadline. Requires role ADMIN.
+     *
+     * @param sessionId the session the booking must belong to
+     * @param bookingId the booking to cancel
+     * @return 204 No Content on success
+     * @throws io.micronaut.http.exceptions.HttpStatusException 404 "Booking not found." (unknown id or not in this
+     *         session), 409 "This booking is already cancelled."
+     */
+    @Secured("ADMIN")
+    @Post("/{sessionId}/bookings/{bookingId}/cancel")
+    @Status(HttpStatus.NO_CONTENT)
+    public void cancelSessionBooking(UUID sessionId, UUID bookingId) {
+        bookingCancellationService.cancelByAdmin(sessionId, bookingId);
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)

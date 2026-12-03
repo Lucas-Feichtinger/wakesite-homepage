@@ -1,7 +1,7 @@
 # Phase 2b: booking calendar (Race kit + layout fixes)
 
 Date: 2026-11-18
-Status: almost done 2026-11-18: one phone bug + owner decisions open, see NEXT-SESSION.md
+Status: final round in progress 2026-12-03 (see the last section)
 Parent: `2026-11-10-redesign.md` §2.3, tokens/rules in `2026-11-18-phase1-foundation.md`, reskin rules in
 `2026-11-18-phase2a-homepage-reskin.md` ("Rules (all tasks)" apply here too).
 
@@ -82,3 +82,17 @@ grid fixed, keyboard-bookable sessions and a visible error state. Booking behavi
 - Orchestrator visual check with **mocked API data** (CDP request interception: sessions in all states, the quick-access
   prices) at 360 / 768 / 1024 / 1280 px, en + de: header/body alignment, all 7 days visible at `lg`+,
   and the empty, loading and error states.
+
+## Final round (2026-12-03): cancelled/completed sessions + phone icon overlap
+Frontend only, no API or DB change. The backend already rejects bookings for non-`ACTIVE` sessions (`BookingService`),
+and `findBetween` still returns cancelled sessions, so the calendar has to show them correctly.
+
+1. `calendar/components/calendar-session-block.tsx`: `getStatus` also takes `session.status`.
+   Order: `CANCELLED` -> new status `cancelled`; `!isPublic` -> `private`; `COMPLETED` or past -> `past`;
+   `FULL` (backend) or `bookedCount >= capacity` -> `full`; then partial/available as today.
+   `cancelled` is not bookable, label-only like private/past (icon `Ban`, label `booking.calendar.statusCancelled`
+   = "Cancelled"/"Abgesagt"), block style like `past`, title `line-through`.
+2. `calendar/components/lift-rental-picker.tsx`: below `sm` the LIMITED/FULL corner icons overlap the day number in ~34 px cells.
+   Option B: below `sm` show a small dot (`size-1.5 rounded-full`, `bg-status-few-dot` / `bg-status-full-dot`) centred under
+   the number, above the today bar; the corner icons only from `sm`. Legend matches: dot below `sm`, icon from `sm`.
+Tests: session block maps CANCELLED/COMPLETED/FULL correctly and is disabled for them; picker renders the dot/icon classes.

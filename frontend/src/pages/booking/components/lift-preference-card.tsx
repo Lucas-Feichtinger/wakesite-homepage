@@ -18,10 +18,10 @@ export function LiftPreferenceCard({ liftPref, onLiftPrefChange }: Props) {
    const { t } = useTranslation();
 
    return (
-      <Card className="p-6 sm:p-8 h-full card-shadow">
+      <Card className="p-6 sm:p-8 h-full">
          <div className="flex items-center gap-2 mb-1">
             <SectionTitle>{t("booking.liftPreference.title")}</SectionTitle>
-            <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full uppercase tracking-wide">
+            <span className="text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 uppercase tracking-wide">
                {t("booking.liftPreference.optional")}
             </span>
          </div>
@@ -41,24 +41,25 @@ export function LiftPreferenceCard({ liftPref, onLiftPrefChange }: Props) {
                      key={pref}
                      type="button"
                      onClick={() => onLiftPrefChange(pref)}
-                     className={`text-left rounded-2xl border-2 p-4 transition-all ${
+                     aria-pressed={active}
+                     className={`text-left border-2 p-4 transition-colors focus-ring ${
                         active
-                           ? "border-primary bg-secondary"
-                           : "border-border bg-white hover:border-primary/40"
+                           ? "border-line bg-secondary shadow-hard-sm"
+                           : "border-border bg-card hover:border-line"
                      }`}
                   >
                      <div className="flex items-center justify-between">
                         <span
-                           className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                           className={`w-9 h-9 rounded-full border-2 border-line flex items-center justify-center shrink-0 ${
                               active
-                                 ? "bg-primary text-white"
+                                 ? "bg-primary text-on-dark"
                                  : "bg-secondary text-primary"
                            }`}
                         >
                            <Icon className="w-4.5 h-4.5" />
                         </span>
                         {active && (
-                           <Check className="w-4 h-4 text-primary shrink-0" />
+                           <Check className="w-4 h-4 text-foreground shrink-0" />
                         )}
                      </div>
 
@@ -74,7 +75,7 @@ export function LiftPreferenceCard({ liftPref, onLiftPrefChange }: Props) {
                         {features.map((feature) => (
                            <span
                               key={feature}
-                              className="text-xs font-bold text-primary bg-white border border-primary/20 px-2 py-0.5 rounded-full"
+                              className="text-xs font-bold text-foreground bg-card border border-line px-2 py-0.5"
                            >
                               {feature}
                            </span>

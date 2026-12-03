@@ -200,19 +200,31 @@ export function LiftRentalPicker() {
                            !isPast &&
                            !loading &&
                            status === "LIMITED" ? (
-                              <TriangleAlert
-                                 aria-hidden="true"
-                                 className="absolute right-1 top-1 h-3 w-3"
-                              />
+                              <>
+                                 <TriangleAlert
+                                    aria-hidden="true"
+                                    className="absolute right-1 top-1 hidden h-3 w-3 sm:block"
+                                 />
+                                 <span
+                                    aria-hidden="true"
+                                    className="absolute inset-x-0 bottom-1.5 mx-auto size-1.5 rounded-full bg-status-few-dot sm:hidden"
+                                 />
+                              </>
                            ) : null}
                            {inMonth &&
                            !isPast &&
                            !loading &&
                            status === "FULL" ? (
-                              <X
-                                 aria-hidden="true"
-                                 className="absolute right-1 top-1 h-3 w-3"
-                              />
+                              <>
+                                 <X
+                                    aria-hidden="true"
+                                    className="absolute right-1 top-1 hidden h-3 w-3 sm:block"
+                                 />
+                                 <span
+                                    aria-hidden="true"
+                                    className="absolute inset-x-0 bottom-1.5 mx-auto size-1.5 rounded-full bg-status-full-dot sm:hidden"
+                                 />
+                              </>
                            ) : null}
                            {isToday ? (
                               <span
@@ -239,14 +251,25 @@ export function LiftRentalPicker() {
                {t("booking.calendar.statusAvailable")}
             </li>
             <li className="flex items-center gap-1.5">
+               <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-status-few-dot sm:hidden"
+               />
                <TriangleAlert
                   aria-hidden="true"
-                  className="h-3 w-3 text-status-few-fg"
+                  className="hidden h-3 w-3 text-status-few-fg sm:block"
                />{" "}
                {t("booking.calendar.statusLimited")}
             </li>
             <li className="flex items-center gap-1.5">
-               <X aria-hidden="true" className="h-3 w-3 text-status-full-fg" />{" "}
+               <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-status-full-dot sm:hidden"
+               />
+               <X
+                  aria-hidden="true"
+                  className="hidden h-3 w-3 text-status-full-fg sm:block"
+               />{" "}
                {t("booking.calendar.statusSoldOut")}
             </li>
          </ul>

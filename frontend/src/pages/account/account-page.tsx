@@ -10,7 +10,8 @@ import { PasswordSection } from "./password-section";
 import { LanguageSection } from "./language-section";
 import { BookingHistory } from "./booking-history";
 import { CouponsSection } from "./coupons-section";
-import { SectionError, SectionSpinner } from "./section-status";
+import { Button, Skeleton } from "../../components/ui";
+import { SectionError } from "./section-status";
 
 export default function AccountPage() {
    const { t } = useTranslation();
@@ -37,7 +38,10 @@ export default function AccountPage() {
    if (loading) {
       return (
          <div className="min-h-screen pt-16 flex items-center justify-center px-5 bg-background">
-            <SectionSpinner />
+            <div role="status" className="w-full max-w-md">
+               <span className="sr-only">{t("auth.loading")}</span>
+               <Skeleton aria-busy="true" className="h-40 w-full" />
+            </div>
          </div>
       );
    }
@@ -51,30 +55,36 @@ export default function AccountPage() {
    }
 
    return (
-      <div className="min-h-screen pt-16 px-5 bg-background">
-         <div className="max-w-5xl mx-auto py-12 space-y-6">
-            <div className="flex items-center justify-between gap-4 mb-2">
-               <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center shadow-lg shrink-0">
-                     <User className="w-7 h-7 text-white" strokeWidth={2.5} />
+      <div className="min-h-screen bg-background">
+         <div className="on-dark bg-primary px-5 pt-16 text-on-dark">
+            <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 py-8 sm:flex-row sm:items-center">
+               <div className="flex w-full min-w-0 items-center gap-4 sm:w-auto">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center border-(length:--frame) border-on-dark">
+                     <User className="h-7 w-7" strokeWidth={2.5} />
                   </div>
-                  <div>
-                     <h1 className="section-heading-md">{account.email}</h1>
-                     <p className="text-muted-foreground text-sm">
+                  <div className="min-w-0">
+                     <h1 className="font-display text-2xl leading-none break-words sm:text-3xl">
+                        {account.email}
+                     </h1>
+                     <p className="mt-1 text-sm text-on-dark-muted">
                         {account.role}
                      </p>
                   </div>
                </div>
 
-               <button
+               <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={handleLogout}
-                  className="inline-flex items-center justify-center gap-2 font-bold transition-all rounded-xl text-sm px-4 py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 shrink-0"
+                  className="shrink-0"
                >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="h-4 w-4" />
                   {t("account.logout")}
-               </button>
+               </Button>
             </div>
+         </div>
 
+         <div className="mx-auto max-w-5xl space-y-6 px-5 py-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                <div className="space-y-6">
                   <ProfileSection account={account} onSaved={setAccount} />

@@ -102,4 +102,6 @@ export type BookingHistoryEntry = {
    exclusive: boolean;
    status: string;
    createdAt: string;
+   /** Set by the backend only while the customer may still cancel online; the frontend never computes the 24/48 h deadline itself. */
+   cancellableUntil: string | null;
 };

@@ -17,6 +17,8 @@ type Props = {
    session: SessionCalendarEntry | null;
    onClose: () => void;
    onSaved: (session: SessionCalendarEntry) => void;
+   /** Session refreshed after a booking change; the panel stays open. */
+   onBookingsChanged: (session: SessionCalendarEntry) => void;
    onDeleted: (id: string) => void;
 };
 
@@ -51,7 +53,7 @@ function formatWeekLabel(weekStart: string): string {
 
 const WEEK_OPTION_COUNT = 16;
 
-export default function SessionDetailPanel({ session, onClose, onSaved, onDeleted }: Props) {
+export default function SessionDetailPanel({ session, onClose, onSaved, onBookingsChanged, onDeleted }: Props) {
    const isEdit = session !== null;
 
    const [title, setTitle] = useState(session?.title ?? "");
@@ -70,17 +72,26 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
    const [bookings, setBookings] = useState<SessionBookingDetail[]>([]);
    const [bookingsLoading, setBookingsLoading] = useState(false);
 
+   const [cancelTarget, setCancelTarget] = useState<SessionBookingDetail | null>(null);
+   const [confirmingSave, setConfirmingSave] = useState(false);
+   const [bookingsFailed, setBookingsFailed] = useState(false);
+   const confirmedCount = bookings.filter((b) => b.status === "CONFIRMED").length;
+
    useEffect(() => {
       if (!session) return;
       let active = true;
 
       async function load() {
          setBookingsLoading(true);
+         setBookingsFailed(false);
          try {
             const data = await bookingSessionApi.getSessionBookings(session!.id);
             if (active) setBookings(data);
          } catch {
-            if (active) setBookings([]);
+            if (active) {
+               setBookings([]);
+               setBookingsFailed(true);
+            }
          } finally {
             if (active) setBookingsLoading(false);
          }
@@ -92,6 +103,34 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
          active = false;
       };
    }, [session]);
+
+   async function handleCancelBooking() {
+      if (!session || !cancelTarget) return;
+      const target = cancelTarget;
+      setCancelTarget(null);
+      setError(null);
+      try {
+         await bookingSessionApi.cancelSessionBooking(session.id, target.bookingId);
+      } catch (err) {
+         setError(err instanceof Error ? err.message : "Failed to cancel booking.");
+         return;
+      }
+      // The cancel succeeded; a failing refresh must not look like a failed cancel. The session update reloads the bookings.
+      try {
+         onBookingsChanged(await bookingSessionApi.findById(session.id));
+      } catch {
+         /* leave as is */
+      }
+   }
+
+   // Unknown count (bookings fetch failed) falls back to a generic warning.
+   const unknownBookings = bookingsFailed && (session?.bookedCount ?? 0) > 0;
+   const cascadeWarning =
+      confirmedCount > 0
+         ? ` All ${confirmedCount} bookings will be cancelled and the customers notified.`
+         : unknownBookings
+           ? " All bookings of this session will be cancelled and the customers notified."
+           : "";
 
    const isCamp = sessionType === "CAMP";
 
@@ -123,8 +162,8 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
                startTime: resolvedStart,
                endTime: resolvedEnd,
                capacity,
-               bookedCount: session.bookedCount,
-               status: status as SessionUpdateRequest["status"],
+               // bookedCount omitted and status only when changed: the backend keeps current values, so a stale panel cannot overwrite them.
+               status: status !== session.status ? (status as SessionUpdateRequest["status"]) : undefined,
                isPublic,
             };
             const updated = await bookingSessionApi.update(session.id, request);
@@ -249,8 +288,14 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
 
             <div className="mt-4 flex gap-2">
                <button
-                  onClick={handleSave}
-                  disabled={saving}
+                  onClick={() => {
+                     if (isEdit && status === "CANCELLED" && session.status !== "CANCELLED" && cascadeWarning) {
+                        setConfirmingSave(true);
+                     } else {
+                        handleSave();
+                     }
+                  }}
+                  disabled={saving || (bookingsLoading && status === "CANCELLED")}
                   className="flex-1 rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                >
                   Save
@@ -258,7 +303,7 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
                {isEdit && (
                   <button
                      onClick={() => setConfirmingDelete(true)}
-                     disabled={saving}
+                     disabled={saving || bookingsLoading}
                      className="rounded bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
                   >
                      Delete
@@ -284,7 +329,13 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
                            >
                               <div className="flex items-center justify-between">
                                  <span className="font-medium">{booking.contactName}</span>
-                                 <span className="text-xs text-gray-400">{booking.status}</span>
+                                 {booking.status === "CANCELLED" ? (
+                                    <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                                       Cancelled
+                                    </span>
+                                 ) : (
+                                    <span className="text-xs text-gray-400">{booking.status}</span>
+                                 )}
                               </div>
                               <div className="text-xs text-gray-500">{booking.contactPhone}</div>
                               <div className="text-xs text-gray-500">
@@ -292,6 +343,15 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
                                  {booking.exclusive ? " · exclusive" : ""}
                                  {booking.liftPreference ? ` · ${booking.liftPreference}` : ""}
                               </div>
+                              {booking.status === "CONFIRMED" && (
+                                 <button
+                                    onClick={() => setCancelTarget(booking)}
+                                    aria-label={`Cancel booking of ${booking.contactName}`}
+                                    className="mt-1 rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                 >
+                                    Cancel
+                                 </button>
+                              )}
                               {booking.tickets.length > 0 && (
                                  <ul className="mt-1 flex flex-col gap-0.5 text-xs text-gray-500">
                                     {booking.tickets.map((ticket) => (
@@ -316,13 +376,38 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
       {confirmingDelete && session && (
          <ConfirmDialog
             title="Delete session"
-            message={`Delete "${session.title}"? This cannot be undone.`}
+            message={`Delete "${session.title}"? This cannot be undone.${cascadeWarning}`}
             detail={formatSessionDateRange(session.startTime, session.endTime, dateLocale(i18n.language))}
             onCancel={() => setConfirmingDelete(false)}
             onConfirm={() => {
                setConfirmingDelete(false);
                handleDelete();
             }}
+         />
+      )}
+
+      {confirmingSave && (
+         <ConfirmDialog
+            title="Cancel session"
+            confirmLabel="Cancel session"
+            cancelLabel="Keep"
+            message={`Save "${title}" with status Cancelled?${cascadeWarning}`}
+            onCancel={() => setConfirmingSave(false)}
+            onConfirm={() => {
+               setConfirmingSave(false);
+               handleSave();
+            }}
+         />
+      )}
+
+      {cancelTarget && (
+         <ConfirmDialog
+            title="Cancel booking"
+            confirmLabel="Cancel booking"
+            cancelLabel="Back"
+            message={`Cancel the booking of ${cancelTarget.contactName}? The customer is notified.`}
+            onCancel={() => setCancelTarget(null)}
+            onConfirm={handleCancelBooking}
          />
       )}
       </Fragment>

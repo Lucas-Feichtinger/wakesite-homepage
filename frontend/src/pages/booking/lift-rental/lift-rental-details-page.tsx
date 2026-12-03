@@ -184,7 +184,9 @@ export default function LiftRentalDetailsPage() {
    );
 
    return (
-      <div className="min-h-screen pb-16 bg-background">
+      <div
+         className={`min-h-screen bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
+      >
          <CheckoutHero
             step={t("booking.detailsPage.step")}
             title={
@@ -239,7 +241,7 @@ export default function LiftRentalDetailsPage() {
                />
             ) : priceLoadFailed ? (
                <Card className="p-5">
-                  <p role="alert" className="text-sm text-red-600">
+                  <p role="alert" className="text-sm text-destructive">
                      {t("booking.liftRental.priceLoadError")}
                   </p>
                </Card>

@@ -25,10 +25,11 @@ export function CouponValuePicker({ value, onChange }: Props) {
                      key={amount}
                      type="button"
                      onClick={() => onChange(amount)}
-                     className={`text-left rounded-xl border-2 p-3 transition-colors ${
+                     aria-pressed={active}
+                     className={`focus-ring min-h-11 text-left border-2 border-line p-3 transition-colors ${
                         active
-                           ? "border-primary bg-secondary"
-                           : "border-border bg-white hover:border-primary/40"
+                           ? "bg-secondary shadow-hard-sm"
+                           : "bg-card hover:bg-secondary/60"
                      }`}
                   >
                      <p className="font-display text-lg font-black text-primary">

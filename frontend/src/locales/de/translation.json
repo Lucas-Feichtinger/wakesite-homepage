@@ -96,6 +96,7 @@
       },
       "bookings": {
          "title": "Meine Buchungen",
+         "emptyTitle": "Noch keine Buchungen",
          "empty": "Du hast noch keine Buchungen. Sobald du eine Session buchst, erscheint sie hier.",
          "bookSession": "Session buchen",
          "noFixedDate": "Kein fester Termin",
@@ -103,11 +104,21 @@
          "upcoming": "Bevorstehend",
          "statusConfirmed": "Bestätigt",
          "statusCancelled": "Storniert",
+         "cancel": "Buchung stornieren",
+         "cancelConfirm": "Diese Buchung wirklich stornieren?",
+         "cancelConfirmYes": "Ja, stornieren",
+         "cancelKeep": "Behalten",
+         "cancelFreeUntil": "Kostenlos stornierbar bis {{date}}",
+         "cancelByPhone": "Stornierung nur telefonisch unter {{phone}}",
+         "cancelSuccess": "Buchung storniert.",
+         "cancelFailed": "Die Buchung konnte nicht storniert werden.",
          "priorityLabel": "Fast-Lane-Vorrang · kein fester Termin"
       },
       "coupons": {
          "title": "Meine Coupons",
          "empty": "Du hast noch keine Coupons. VIP-Tickets und Gutscheine erscheinen hier mit ihrem Einlösecode.",
+         "emptyTitle": "Noch keine Gutscheine",
+         "statusActive": "Aktiv",
          "exhausted": "Aufgebraucht",
          "bookVip": "VIP-Ticket buchen"
       },
@@ -172,6 +183,12 @@
                "label": "Familienfreundlich"
             }
          ]
+      },
+      "findUs": {
+         "mapHint": "Google Maps wird erst nach deinem Klick geladen. Dabei werden Daten (z. B. deine IP-Adresse) an Google übertragen.",
+         "mapLoad": "Karte laden",
+         "mapOpen": "In Google Maps öffnen",
+         "mapTitle": "Karte zur Anfahrt (Google Maps)"
       },
       "findUsSection": {
          "label": "So findest du uns",
@@ -514,6 +531,7 @@
       "coupon": {
          "title": "Gutscheincode",
          "addLink": "Gutscheincode hinzufügen",
+         "remove": "Gutschein entfernen",
          "placeholder": "z.B. VIP-A1B2C3",
          "redeem": "Einlösen",
          "invalid": "Ungültiger Gutscheincode.",
@@ -648,6 +666,7 @@
          "statusFull": "Voll",
          "statusPrivate": "Nicht verfügbar",
          "statusPast": "Vergangen",
+         "statusCancelled": "Abgesagt",
          "statusLimited": "Begrenzt",
          "statusSoldOut": "Ausgebucht",
          "weekdaysShort": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
@@ -718,7 +737,13 @@
          "timeRange": "{{start}} – {{end}} Uhr",
          "startTime": "Startzeit",
          "availabilityLoading": "Verfügbarkeit wird geladen...",
-         "rentalDuration": "Mietdauer"
+         "rentalDuration": "Mietdauer",
+         "durationDecrease": "Kürzer",
+         "durationIncrease": "Länger"
+      },
+      "gear": {
+         "decrease": "Weniger: {{item}}",
+         "increase": "Mehr: {{item}}"
       }
    },
    "notFound": {
@@ -735,5 +760,11 @@
       "retry": "Seite neu laden",
       "backHome": "Zurück zur Startseite"
    },
-   "accessDenied": "Zugriff verweigert"
+   "accessDeniedPage": {
+      "eyebrow": "Kein Zugriff",
+      "title": "ZUGRIFF VERWEIGERT",
+      "description": "Du hast keine Berechtigung für diese Seite. Melde dich mit einem anderen Konto an oder gehe zurück zur Startseite.",
+      "backHome": "Zurück zur Startseite",
+      "login": "Anmelden"
+   }
 }

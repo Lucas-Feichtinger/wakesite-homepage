@@ -10,13 +10,12 @@ import NewsEvents from "./news-events/news-events";
 import NewsletterCta from "./components/newsletter-cta";
 import { useTranslation } from "react-i18next";
 import { Button, Container, StatCard } from "../../components/ui";
+// Bundled images in assets/homepage are self-hosted placeholder stock photos (L-06); replace them with real park photos via the admin media library.
+import heroImageFallback from "../../assets/homepage/hero.webp";
 import { assetUrl, galleryApi } from "../../media/gallery-api";
 
-const FALLBACK_HERO_IMAGE =
-   "https://images.unsplash.com/photo-1683767106109-0cd8006f9b3f?w=1600&h=1000&fit=crop&auto=format";
-
 export default function Homepage() {
-   const [heroImage, setHeroImage] = useState(FALLBACK_HERO_IMAGE);
+   const [heroImage, setHeroImage] = useState(heroImageFallback);
    const { t } = useTranslation();
 
    useEffect(() => {

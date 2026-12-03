@@ -6,10 +6,12 @@ type Props = {
 
 export function PriceRow({ label, value, highlight }: Props) {
    return (
-      <div className="flex justify-between gap-4 font-mono text-sm">
-         <span className="text-muted-foreground">{label}</span>
+      <div className="flex justify-between gap-4 text-sm">
+         <span className="text-muted-foreground min-w-0 break-words">
+            {label}
+         </span>
          <span
-            className={`font-semibold ${highlight ? "text-green-600" : "text-foreground"}`}
+            className={`font-sans tabular-nums font-semibold shrink-0 ${highlight ? "text-status-free-fg" : "text-foreground"}`}
          >
             {value}
          </span>

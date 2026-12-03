@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Check, Wind } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import newsletterImg from "../../../assets/homepage/newsletter-cta.webp";
 import { Button } from "../../../components/ui";
 
 export default function NewsletterCta() {
@@ -17,7 +18,7 @@ export default function NewsletterCta() {
    return (
       <section className="on-dark relative py-28 px-5 overflow-hidden bg-primary">
          <img
-            src="https://images.unsplash.com/photo-1746860104840-e3813ae6dc7f?w=1600&h=600&fit=crop&auto=format"
+            src={newsletterImg}
             alt=""
             className="absolute inset-0 w-full h-full object-cover opacity-30"
          />

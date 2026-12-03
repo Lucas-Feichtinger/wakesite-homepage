@@ -204,7 +204,7 @@ export function BookingPricePreview({
          <button
             type="button"
             onClick={() => setCouponOpen(true)}
-            className="flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/70 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-bold text-foreground underline underline-offset-2 min-h-11 hover:text-primary transition-colors focus-ring"
          >
             <Tag className="w-3.5 h-3.5" /> {t("booking.coupon.addLink")}
          </button>
@@ -231,7 +231,7 @@ export function BookingPricePreview({
    );
 
    return (
-      <div className="pb-20 lg:pb-0">
+      <div>
          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 lg:gap-6 items-start">
             <div className="space-y-4 min-w-0">
                {equipment ? (

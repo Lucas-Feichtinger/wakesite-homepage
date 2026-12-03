@@ -43,7 +43,7 @@ export function TicketTypeCard({
    }
 
    return (
-      <Card className="p-6 sm:p-8 card-shadow">
+      <Card className="p-6 sm:p-8">
          <div className="flex items-center justify-between mb-2.5">
             <SectionTitle>{t("booking.ticketType.title")}</SectionTitle>
             <span className="text-[11px] font-semibold text-muted-foreground">

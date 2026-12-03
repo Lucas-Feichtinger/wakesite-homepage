@@ -133,7 +133,7 @@ export default function VoucherBookingPage() {
       return (
          <div className="min-h-screen pt-32 pb-16 bg-background">
             <Container className="max-w-2xl">
-               <p className="text-center text-red-600 text-sm">{loadError}</p>
+               <p className="text-center text-destructive text-sm">{loadError}</p>
             </Container>
          </div>
       );
@@ -165,7 +165,9 @@ export default function VoucherBookingPage() {
       : [];
 
    return (
-      <div className="min-h-screen pb-12 bg-background">
+      <div
+         className={`min-h-screen bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-12"}`}
+      >
          <CheckoutHero
             step={t("booking.detailsPage.step")}
             title={voucherPrice.name}

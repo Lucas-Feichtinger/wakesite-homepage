@@ -1,61 +1,81 @@
 # Next session: handoff
 
-Written: 2026-11-18, end of session. Read this first, then `process-backlog.md`.
+Written: 2026-12-03. Read this first, then `process-backlog.md` and `2026-11-10-launch-tickets.md`.
 
-## State of the working tree
+## State
 
-**Nothing is committed.** Everything since `ba34b60` is uncommitted on `master`: phase 1, the Vitest setup,
-the layout fixes, phase 2a and phase 2b. The owner has not asked for a commit yet. Ask before committing, and branch first
-(e.g. `redesign/phase1-2`). Do not commit `.claude/settings.local.json(.bak)` or any `.env*`.
+All work up to the 2026-12-02 refactors is committed and pushed (`b53a260` on `master`).
+Last known checks (2026-12-02, not re-run): frontend build, lint, 107 tests green; backend unit tests 125/131
+(the 6 `@MicronautTest` tests need `backend/.env.test`). Highest Flyway migration: V19.
 
-| Work | Design doc | Status |
-|---|---|---|
-| Phase 1 foundation (tokens, UI components, `/styleguide`) | `2026-11-18-phase1-foundation.md` | done, reviewed, visually checked |
-| Frontend tests (Vitest + RTL) | `2026-11-18-frontend-test-framework.md` | done; 86 tests green |
-| Backend test DB | `2026-11-18-backend-test-database.md` | code done; **blocked on the owner** (see below) |
-| Phase 2a homepage + footer reskin | `2026-11-18-phase2a-homepage-reskin.md` | done, reviewed, visually checked |
-| Phase 2b booking calendar | `2026-11-18-phase2b-booking-calendar.md` | **almost done**: one phone bug open, see step 1 |
+## 0. Owner actions (not coding)
 
-Last known checks (after fix round 3): `tsc -b`, lint 0 errors, `npm test` 86/86, build OK.
+1. **SECURITY: secrets were pushed.** `b53a260` contains `.claude/settings.local.json` and `.claude/settings.local.json.bak`
+   with values for `PGPASSWORD`, `JWT_SECRET` and another `PASSWORD` (inside saved Bash permission rules).
+   - Rotate all three (new JWT secret, new Postgres password(s), incl. the Pi if shared).
+   - Untracked + gitignored 2026-12-03 (staged, not committed yet). Still in history until purged.
+   - Optional: purge from history with `git filter-repo` + force-push (owner only).
+2. Create `backend/.env.test` with `TEST_DB_PASSWORD` (Postgres 17 is running). Unblocks the 6 context tests and the
+   first real-DB run of the booking lock and AFTER_COMMIT mail.
+3. **IMPORTANT, deferred 2026-12-03: local backend + DB setup.** The owner can't run the backend or edit the DB on the
+   current machine yet. Until then nobody can run the backend locally, the 6 DB tests stay red and admin pages can't be visually checked.
+   To do when the owner is ready: `backend/.env` from `.env.example` (new `JWT_SECRET`, `ALLOW_CORS`/`FRONTEND_URL` =
+   `http://localhost:5173`), create the DB in pgAdmin, `backend/.env.test`, then `cd backend; .\gradlew.bat run`.
+   Laptop state: Java 21, Postgres 17 (service running), pgAdmin 4 present; `JAVA_HOME` + PATH (Java, psql) set for the user on 2026-12-03.
 
-## Next steps, in order
+## 1. Coding next steps (launch tickets)
 
-1. **Finish the booking calendar (phase 2b).** The fix-loop limit (3) was reached, so these need the owner's go:
-   - **Phone bug:** in `components/lift-rental-picker.tsx`, the new LIMITED/FULL icons (TriangleAlert / X,
-     `absolute right-1 top-1`) overlap the day number in ~34 px cells at 360 px. Options: A) hide the icons below `sm`;
-     **B) (recommended)** a small dot/bar under the number on phones, like the today bar; C) taller phone cells.
-   - **Owner decision: cancelled sessions.** `calendar-session-block.tsx` `getStatus` ignores `session.status`,
-     so `CANCELLED` sessions show as available and bookable. Fix in this round? (The Badge already has a `cancelled` variant.)
-   - **Owner decision:** delete the stray, misspelled `frontend/.pretttierrc` (unused, contradicts the code style)?
-   - Then: visual check (rental and calendar modes, 360/768/1024/1280, en+de, mock data) → final test-runner →
-     documenter (comments on the session block's container-query logic, GRID_COLS, the hook's error/reload,
-     and `src/test/render.tsx` resources) → set the design doc status to done.
-2. **Backend tests:** the owner must create `backend/.env.test` with `TEST_DB_PASSWORD=<wakesite_test role password>`
-   (PostgreSQL 17 is installed and running). Then test-runner: `JAVA_HOME="/c/Program Files (x86)/Java/jdk-21.0.10"
-   ./gradlew.bat cleanTest test` twice. Expect 89/89; last run was 83 passed and 6 failed only because the password was missing.
-3. **Ask the owner** whether the dev DB (`wakesite_homepage` + `backend/.env`) is set up. That's needed to run the backend locally
-   for the admin visual check and for prices/news with real data.
-4. **Commit** (only on request): a branch, logical commits (phase 1 / tests / 2a / 2b), and the attribution trailer.
-5. **Next redesign phase (owner chooses):** auth pages (rounded logo tile, demo-credentials box = launch ticket L-03)
-   or checkout/booking details (`/book/:id` still shows 12h AM/PM times) and account pages: redesign §2.4.
-   Then phase 3: admin (`.back-office`) and staff.
-6. Later: launch tickets in `2026-11-10-launch-tickets.md` (open owner questions: payment, hosting, email,
-   cancellation rules, target date).
+Ticket status (checked in code 2026-12-03):
+
+| Ticket | Status |
+|---|---|
+| L-04 overbooking race | done in backend refactor (`pg_advisory_xact_lock`); real-DB concurrency test still missing |
+| L-08 rate limiter behind proxy | done (last `X-Forwarded-For` entry, trust flag); confirm the Pi proxy setting at go-live |
+| L-10 green baseline | done except the 6 DB tests (owner action 0.2) |
+| L-13 session handling | 401 handling fixed (F1); token refresh still open |
+| L-16 frontend tests | Vitest + RTL in place (107 tests); checkout flow coverage still thin |
+| L-24 repo hygiene | done 2026-12-03 (staged, uncommitted): untracked `graphify-out/`, `database/build/`, `.claude/settings.local.json*`; root `.gitignore` extended; `frontend/.pretttierrc` deleted |
+| L-14 upload hardening | done 2026-12-03 (uncommitted), `2026-12-03-launch-parallel-batch.md` |
+| L-09, L-06 | code parts done 2026-12-03 (uncommitted); content parts open (newsletter, testimonials, legal pages, og:image) |
+| L-05 cancellation | done 2026-12-03 (uncommitted), `2026-12-03-l05-booking-cancellation.md`; real-DB test of the SQL still open |
+| L-01, L-02, L-03, L-07, L-11, L-12, L-15, L-17-L-20 | open |
+
+Recommended order:
+
+1. **Phase 2b booking calendar final round: done 2026-12-03 (uncommitted)**, tests 123/123, review approved. Open: browser check of the phone dot in `lift-rental-picker.tsx` at 320-375 px (`mockshot.mjs`), documenter, then mark the design doc done.
+   (`calendar-session-block.tsx` `getStatus` ignores `session.status`); phone icon overlap in `lift-rental-picker.tsx`
+   (option B: dot under the number). Then visual check, documenter, mark the design doc done.
+2. **No owner input needed, can run in parallel:**
+   - L-09 (code part): `index.html` title "frontend", `lang="en"`, zoom disabled, no meta/OG tags; styled `/unauthorized`.
+   - L-14 upload hardening: content (magic bytes) check, write the file after the DB row or clean up on failure.
+   - L-15 CI: GitHub Actions for backend tests + frontend build/lint/test.
+   - L-06 (code part): self-host fonts/images (Unsplash still used in 5 homepage files), click-to-load map.
+3. **Need owner decisions first:**
+   - L-01 payment + L-11 admin orders view (Q1).
+   - B1 `/price-orders` decided 2026-12-03 by owner: **keep as is** (customers order online, cash payment on arrival is
+     an accepted option; orders stay CONFIRMED and coupons are minted immediately). Accepted risk: unpaid coupon codes are
+     valid; staff must check payment before honouring them. Revisit with L-01.
+   - L-03 demo accounts (Q3 / B5).
+   - L-02 real email (Q4). (L-05 done; its mails go live with L-02.)
+   - Refactor leftovers: B2b VIP coupons, B8 assigned employees API, B10 lowercase emails, prices as numbers, F9 lift preference.
+4. Redesign: phase 2c checkout + account done 2026-12-03 (uncommitted, `2026-12-03-phase2c-checkout-account.md`). Next: auth pages (option B, needs photo decision Q8), then phase 3 admin/staff.
 
 ## Tools and how-to
 
-- **Visual check scripts** (copied from the session scratchpad): `docs/visual-check/shot.mjs` and `mockshot.mjs`.
-  Run them from Git Bash with `MSYS_NO_PATHCONV=1` (otherwise `/login` gets rewritten to a Windows path), with the dev server on port 5180
-  (`cd frontend && npx vite --port 5180 --strictPort`; stop it afterwards).
-  - `node shot.mjs <outdir> <width> <en|de> name=/path ...`: real CDP viewport, prints `OVERFLOW` on horizontal scroll.
-  - `node mockshot.mjs <outdir> <width> <lang> <data|empty|error|slow> name=/path ...`: answers `localhost:8080`
-    calls with fake sessions/prices/rental availability. `FIXEDH=768` keeps a fixed viewport height (catches nested scrolling).
-  - Known limits: full-page captures above ~5000 px may miss the bottom (footer); check all view modes (calendar AND rental).
-- Java 21: `C:\Program Files (x86)\Java\jdk-21.0.10` (JAVA_HOME not set globally). psql/pg_isready: `C:\Program Files\PostgreSQL\17\bin`.
-- Browser extension tools (Claude in Chrome) were not available last session; the headless scripts replace them.
+- Secret guard: `.githooks/pre-commit` blocks commits that track `.env*` (not `.env.example`), `.claude/settings.local*` or `graphify-out/`.
+  Enable once per clone: `git config core.hooksPath .githooks`. CI (L-15) should run `sh .githooks/pre-commit` too.
 
-## Lessons from last session
+- Visual check scripts: `docs/visual-check/shot.mjs`, `mockshot.mjs`, `checkoutshot.mjs` (logged-in + checkout/account mocks; outdir as `C:/...`); run from Git Bash with `MSYS_NO_PATHCONV=1`,
+  dev server on 5180 (`cd frontend && npx vite --port 5180 --strictPort`; stop it afterwards).
+- Java 21: `export JAVA_HOME="/c/Program Files (x86)/Java/jdk-21.0.10"; export PATH="$JAVA_HOME/bin:$PATH"`, then
+  `cd backend && ./gradlew.bat test --console=plain`. psql: `C:\Program Files\PostgreSQL\17\bin`.
+- `gh` CLI is not installed (repo visibility unknown).
+- Docker Desktop 4.101 + WSL 3.0.5 installed 2026-12-03 (system-wide, via winget). CLI: `C:\Program Files\Docker\Docker\resources\bin\docker.exe`;
+  on PATH only in new shells. Needs a reboot + first start of Docker Desktop (licence/sign-in) before `docker run` works.
 
-- Don't tell agents to "run prettier" without a config: it reformatted files from 3- to 2-space. `frontend/.prettierrc` now exists.
-- A fix that changes breakpoints (lg → xl) must be checked in every view that uses them; this time the rental view regressed.
-- Parallel developers work fine when the file ownership is explicit; assign i18n key prefixes to avoid clashes.
+## Lessons
+
+- Don't tell agents to "run prettier" without a config.
+- Breakpoint changes must be checked in every view that uses them.
+- Parallel developers: explicit file ownership, own i18n key prefixes, never `git add`/`git rm`.
+- Secrets in saved permission rules end up in `settings.local.json`; keep them in `.env` files instead.

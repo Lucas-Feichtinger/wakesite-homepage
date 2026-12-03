@@ -29,16 +29,17 @@ export function PaymentMethodPicker({ value, onChange }: Props) {
                      key={methodValue}
                      type="button"
                      onClick={() => onChange(methodValue)}
-                     className={`flex flex-col items-center gap-1.5 rounded-xl border-2 py-3 px-2 transition-colors ${
+                     aria-pressed={active}
+                     className={`flex flex-col items-center justify-center gap-1.5 border-2 min-h-16 py-3 px-2 transition-colors focus-ring ${
                         active
-                           ? "border-primary bg-secondary"
-                           : "border-border bg-white hover:border-primary/40"
+                           ? "border-line bg-secondary shadow-hard-sm"
+                           : "border-border bg-card hover:border-line"
                      }`}
                   >
                      <Icon
-                        className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`}
+                        className={`w-5 h-5 ${active ? "text-foreground" : "text-muted-foreground"}`}
                      />
-                     <span className="text-[11px] font-bold text-foreground">
+                     <span className="text-xs font-bold text-foreground">
                         {t(labelKey)}
                      </span>
                   </button>

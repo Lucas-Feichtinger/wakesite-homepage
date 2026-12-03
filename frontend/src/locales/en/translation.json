@@ -96,6 +96,7 @@
       },
       "bookings": {
          "title": "My Bookings",
+         "emptyTitle": "No bookings yet",
          "empty": "You don't have any bookings yet. Once you book a session, it'll show up here.",
          "bookSession": "Book a Session",
          "noFixedDate": "No Fixed Date",
@@ -103,11 +104,21 @@
          "upcoming": "Upcoming",
          "statusConfirmed": "Confirmed",
          "statusCancelled": "Cancelled",
+         "cancel": "Cancel booking",
+         "cancelConfirm": "Really cancel this booking?",
+         "cancelConfirmYes": "Yes, cancel",
+         "cancelKeep": "Keep it",
+         "cancelFreeUntil": "Free cancellation until {{date}}",
+         "cancelByPhone": "Cancellation only by phone: {{phone}}",
+         "cancelSuccess": "Booking cancelled.",
+         "cancelFailed": "The booking could not be cancelled.",
          "priorityLabel": "Fast-lane priority · no fixed date"
       },
       "coupons": {
          "title": "My Coupons",
          "empty": "You don't have any coupons yet. VIP tickets and gift coupons will show up here with their redemption code.",
+         "emptyTitle": "No coupons yet",
+         "statusActive": "Active",
          "exhausted": "Used Up",
          "bookVip": "Book VIP Ticket"
       },
@@ -172,6 +183,12 @@
                "label": "Family Friendly"
             }
          ]
+      },
+      "findUs": {
+         "mapHint": "Google Maps only loads after you click. This transfers data (e.g. your IP address) to Google.",
+         "mapLoad": "Load map",
+         "mapOpen": "Open in Google Maps",
+         "mapTitle": "Map showing how to find us (Google Maps)"
       },
       "findUsSection": {
          "label": "How to Find Us",
@@ -514,6 +531,7 @@
       "coupon": {
          "title": "Coupon Code",
          "addLink": "Add a coupon code",
+         "remove": "Remove coupon",
          "placeholder": "e.g. VIP-A1B2C3",
          "redeem": "Redeem",
          "invalid": "Invalid coupon code.",
@@ -648,6 +666,7 @@
          "statusFull": "Full",
          "statusPrivate": "Unavailable",
          "statusPast": "Past",
+         "statusCancelled": "Cancelled",
          "statusLimited": "Limited",
          "statusSoldOut": "Sold Out",
          "weekdaysShort": ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -718,7 +737,13 @@
          "timeRange": "{{start}} – {{end}}",
          "startTime": "Start Time",
          "availabilityLoading": "Loading availability...",
-         "rentalDuration": "Rental Duration"
+         "rentalDuration": "Rental Duration",
+         "durationDecrease": "Shorter",
+         "durationIncrease": "Longer"
+      },
+      "gear": {
+         "decrease": "Fewer {{item}}",
+         "increase": "More {{item}}"
       }
    },
    "notFound": {
@@ -735,5 +760,11 @@
       "retry": "Reload Page",
       "backHome": "Back to Home"
    },
-   "accessDenied": "Access denied"
+   "accessDeniedPage": {
+      "eyebrow": "No access",
+      "title": "ACCESS DENIED",
+      "description": "You don't have permission to view this page. Sign in with a different account or head back to the homepage.",
+      "backHome": "Back to Home",
+      "login": "Log in"
+   }
 }

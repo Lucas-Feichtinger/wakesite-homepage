@@ -40,7 +40,7 @@ export function PasswordSection() {
    }
 
    return (
-      <Card className="bg-white p-6">
+      <Card className="p-6">
          <h2 className="section-heading-sm mb-4">
             {t("account.password.title")}
          </h2>
@@ -68,14 +68,15 @@ export function PasswordSection() {
             />
 
             {message && (
-               <p className="text-sm text-muted-foreground">{message}</p>
+               <p role="status" className="text-sm text-foreground">
+                  {message}
+               </p>
             )}
 
             <Button
                type="submit"
-               rounded="xl"
                disabled={saving}
-               className="text-sm px-6 py-3"
+               className="px-6"
             >
                {t("account.password.submit")}
             </Button>

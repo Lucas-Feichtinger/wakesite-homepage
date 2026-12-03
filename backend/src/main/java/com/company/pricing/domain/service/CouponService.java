@@ -128,6 +128,29 @@ public class CouponService {
         return discount;
     }
 
+    /**
+     * Undoes the coupon redemptions of a cancelled booking: balance coupons get the discount back (capped at the
+     * original value) and become ACTIVE again; percentage coupons have nothing to give back. Redemption rows are deleted.
+     */
+    @Transactional
+    public void restoreForBooking(UUID bookingId) {
+        List<CouponRedemption> redemptions = couponRedemptionRepository.findByBookingId(bookingId);
+        for (CouponRedemption redemption : redemptions) {
+            Coupon coupon = couponRepository.findById(redemption.getCouponId()).orElse(null);
+            if (coupon != null && TYPE_BALANCE.equals(coupon.getType())) {
+                BigDecimal restored = coupon.getRemainingValue().add(redemption.getDiscountAmount());
+                if (coupon.getOriginalValue() != null) {
+                    restored = restored.min(coupon.getOriginalValue());
+                }
+                coupon.setRemainingValue(restored);
+                coupon.setStatus(STATUS_ACTIVE);
+                coupon.setUpdatedAt(LocalDateTime.now());
+                couponRepository.update(coupon);
+            }
+        }
+        couponRedemptionRepository.deleteAll(redemptions);
+    }
+
     @Transactional(readOnly = true)
     public List<CouponResponse> findMine(String customerEmail) {
         User customer = accountService.getCurrentUser(customerEmail);

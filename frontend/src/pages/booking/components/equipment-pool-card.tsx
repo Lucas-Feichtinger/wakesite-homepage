@@ -32,7 +32,7 @@ export function EquipmentPoolCard({
    const { t } = useTranslation();
 
    return (
-      <Card className="p-6 sm:p-8 h-full card-shadow">
+      <Card className="p-6 sm:p-8 h-full">
          <SectionTitle>{t("booking.equipment.title")}</SectionTitle>
 
          <div className="divide-y divide-border">

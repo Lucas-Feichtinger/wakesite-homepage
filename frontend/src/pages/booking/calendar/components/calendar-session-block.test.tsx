@@ -174,6 +174,46 @@ describe("CalendarSessionBlock", () => {
       });
    });
 
+   describe("session status (CANCELLED / COMPLETED / FULL)", () => {
+      it("cancelled future public session is disabled, struck through and does not navigate", async () => {
+         renderBlock(makeSession({ status: "CANCELLED" }));
+         expect(getBlock()).toHaveAttribute("data-status", "cancelled");
+         expect(getBlock()).toBeDisabled();
+         expect(screen.getByTitle("Evening Ride")).toHaveClass("line-through");
+         await userEvent.click(getBlock());
+         expect(screen.queryByText("booking-page")).not.toBeInTheDocument();
+      });
+
+      it("cancelled wins over private", () => {
+         renderBlock(makeSession({ status: "CANCELLED", isPublic: false }));
+         expect(getBlock()).toHaveAttribute("data-status", "cancelled");
+      });
+
+      it("non-cancelled title has no line-through", () => {
+         renderBlock(makeSession());
+         expect(screen.getByTitle("Evening Ride")).not.toHaveClass("line-through");
+      });
+
+      it("completed session with a future end time is past and disabled", () => {
+         renderBlock(makeSession({ status: "COMPLETED" }));
+         expect(getBlock()).toHaveAttribute("data-status", "past");
+         expect(getBlock()).toBeDisabled();
+      });
+
+      it("status FULL with free capacity is full and disabled", () => {
+         renderBlock(makeSession({ status: "FULL", bookedCount: 2 }));
+         expect(getBlock()).toHaveAttribute("data-status", "full");
+         expect(getBlock()).toBeDisabled();
+      });
+
+      it("ACTIVE with low bookings stays available and clickable", async () => {
+         renderBlock(makeSession({ status: "ACTIVE", bookedCount: 1 }));
+         expect(getBlock()).toHaveAttribute("data-status", "available");
+         await userEvent.click(getBlock());
+         expect(screen.getByText("booking-page")).toBeInTheDocument();
+      });
+   });
+
    it("shows booked/capacity and the status word for bookable states", () => {
       renderBlock(makeSession({ bookedCount: 6 }));
       expect(screen.getByText("6/10")).toBeInTheDocument();

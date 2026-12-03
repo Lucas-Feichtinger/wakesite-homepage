@@ -80,7 +80,9 @@ export default function PriorityBookingPage() {
             const showCheckout = user && !confirmed;
 
             return (
-               <div className="min-h-screen pb-16 bg-background">
+               <div
+                  className={`min-h-screen bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
+               >
                   <CheckoutHero
                      step={t("booking.detailsPage.step")}
                      title={price.name}

@@ -24,6 +24,7 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
       """)
   List<ScheduledSession> findBetween(LocalDateTime from, LocalDateTime to);
 
+  // The exclusive-booking queries below ignore CANCELLED bookings, so a cancelled lift rental frees the lift again.
   @Query("""
           SELECT COUNT(*)
           FROM scheduled_sessions s
@@ -33,7 +34,7 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
             AND s.deleted_at IS NULL
             AND EXISTS (
                 SELECT 1 FROM bookings b
-                WHERE b.scheduled_session_id = s.id AND b.exclusive = true
+                WHERE b.scheduled_session_id = s.id AND b.exclusive = true AND b.status <> 'CANCELLED'
             )
       """)
   Long countExclusiveOverlaps(LocalDateTime start, LocalDateTime end);
@@ -47,7 +48,7 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
             AND s.deleted_at IS NULL
             AND NOT EXISTS (
                 SELECT 1 FROM bookings b
-                WHERE b.scheduled_session_id = s.id AND b.exclusive = true
+                WHERE b.scheduled_session_id = s.id AND b.exclusive = true AND b.status <> 'CANCELLED'
             )
       """)
   Long sumSharedRidersOverlapping(LocalDateTime start, LocalDateTime end);
@@ -61,7 +62,7 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
             AND s.deleted_at IS NULL
             AND EXISTS (
                 SELECT 1 FROM bookings b
-                WHERE b.scheduled_session_id = s.id AND b.exclusive = true
+                WHERE b.scheduled_session_id = s.id AND b.exclusive = true AND b.status <> 'CANCELLED'
             )
       """)
   List<ScheduledSession> findExclusiveOverlapping(LocalDateTime start, LocalDateTime end);

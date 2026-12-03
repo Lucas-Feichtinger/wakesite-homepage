@@ -1,5 +1,10 @@
 import type { TFunction } from "i18next";
 
+import park1 from "../../../assets/homepage/park-1.jpg";
+import park2 from "../../../assets/homepage/park-2.jpg";
+import park3 from "../../../assets/homepage/park-3.jpg";
+import park4 from "../../../assets/homepage/park-4.jpg";
+
 export type TrickLevel = "beginner" | "intermediate" | "pro";
 
 export type Trick = {
@@ -98,7 +103,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          desc: t("homepage.parkSetup.obstacles.items.0.description"),
          alt: t("homepage.parkSetup.obstacles.items.0.alt"),
          level: t("homepage.parkSetup.obstacles.items.0.level"),
-         img: "https://images.unsplash.com/photo-1752170053218-5f05ccfbee4e?w=600&h=400&fit=crop&auto=format",
+         img: park1,
          levelVariant: "neutral",
       },
       {
@@ -106,7 +111,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          desc: t("homepage.parkSetup.obstacles.items.1.description"),
          alt: t("homepage.parkSetup.obstacles.items.1.alt"),
          level: t("homepage.parkSetup.obstacles.items.1.level"),
-         img: "https://images.unsplash.com/photo-1659102753566-8ea01f134ad8?w=600&h=400&fit=crop&auto=format",
+         img: park2,
          levelVariant: "accent",
       },
       {
@@ -114,7 +119,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          desc: t("homepage.parkSetup.obstacles.items.2.description"),
          alt: t("homepage.parkSetup.obstacles.items.2.alt"),
          level: t("homepage.parkSetup.obstacles.items.2.level"),
-         img: "https://images.unsplash.com/photo-1659102754283-27948384ce7e?w=600&h=400&fit=crop&auto=format",
+         img: park3,
          levelVariant: "dark",
       },
       {
@@ -122,7 +127,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          desc: t("homepage.parkSetup.obstacles.items.3.description"),
          alt: t("homepage.parkSetup.obstacles.items.3.alt"),
          level: t("homepage.parkSetup.obstacles.items.3.level"),
-         img: "https://images.unsplash.com/photo-1659102754393-5874ccae3aba?w=600&h=400&fit=crop&auto=format",
+         img: park4,
          levelVariant: "dark",
       },
    ];

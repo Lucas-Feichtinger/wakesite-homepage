@@ -250,4 +250,83 @@ class CouponServiceTest {
         verify(couponRedemptionRepository, never()).save(any());
         verify(couponRepository, never()).update(any());
     }
+
+    // ---- restoreForBooking (L-05) ----
+
+    private com.company.pricing.domain.model.CouponRedemption redemption(Coupon coupon, UUID bookingId, String amount) {
+        com.company.pricing.domain.model.CouponRedemption r = new com.company.pricing.domain.model.CouponRedemption();
+        r.setCouponId(coupon.getId());
+        r.setBookingId(bookingId);
+        r.setDiscountAmount(new BigDecimal(amount));
+        return r;
+    }
+
+    @Test
+    void restoreForBooking_balanceCoupon_addsBackAndDeletesRedemption() {
+        UUID bookingId = UUID.randomUUID();
+        Coupon coupon = balanceCoupon(new BigDecimal("50.00"));
+        var redemption = redemption(coupon, bookingId, "30.00");
+        when(couponRedemptionRepository.findByBookingId(bookingId)).thenReturn(java.util.List.of(redemption));
+        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
+
+        couponService.restoreForBooking(bookingId);
+
+        assertEquals(0, new BigDecimal("80.00").compareTo(coupon.getRemainingValue()));
+        verify(couponRepository).update(coupon);
+        verify(couponRedemptionRepository).deleteAll(java.util.List.of(redemption));
+    }
+
+    @Test
+    void restoreForBooking_exhaustedCoupon_becomesActiveAgain() {
+        UUID bookingId = UUID.randomUUID();
+        Coupon coupon = balanceCoupon(BigDecimal.ZERO);
+        coupon.setStatus("EXHAUSTED");
+        when(couponRedemptionRepository.findByBookingId(bookingId))
+                .thenReturn(java.util.List.of(redemption(coupon, bookingId, "40.00")));
+        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
+
+        couponService.restoreForBooking(bookingId);
+
+        assertEquals("ACTIVE", coupon.getStatus());
+        assertEquals(0, new BigDecimal("40.00").compareTo(coupon.getRemainingValue()));
+    }
+
+    @Test
+    void restoreForBooking_cappedAtOriginalValue() {
+        UUID bookingId = UUID.randomUUID();
+        Coupon coupon = balanceCoupon(new BigDecimal("90.00")); // original 100
+        when(couponRedemptionRepository.findByBookingId(bookingId))
+                .thenReturn(java.util.List.of(redemption(coupon, bookingId, "30.00")));
+        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
+
+        couponService.restoreForBooking(bookingId);
+
+        assertEquals(0, new BigDecimal("100.00").compareTo(coupon.getRemainingValue()));
+    }
+
+    @Test
+    void restoreForBooking_vipCoupon_noValueChangeButRedemptionDeleted() {
+        UUID bookingId = UUID.randomUUID();
+        Coupon coupon = vipCoupon();
+        var redemption = redemption(coupon, bookingId, "10.00");
+        when(couponRedemptionRepository.findByBookingId(bookingId)).thenReturn(java.util.List.of(redemption));
+        when(couponRepository.findById(coupon.getId())).thenReturn(Optional.of(coupon));
+
+        couponService.restoreForBooking(bookingId);
+
+        verify(couponRepository, never()).update(any());
+        assertEquals(null, coupon.getRemainingValue());
+        verify(couponRedemptionRepository).deleteAll(java.util.List.of(redemption));
+    }
+
+    @Test
+    void restoreForBooking_noRedemptions_isNoOp() {
+        UUID bookingId = UUID.randomUUID();
+        when(couponRedemptionRepository.findByBookingId(bookingId)).thenReturn(java.util.List.of());
+
+        couponService.restoreForBooking(bookingId);
+
+        verify(couponRepository, never()).update(any());
+        verify(couponRepository, never()).findById(any());
+    }
 }

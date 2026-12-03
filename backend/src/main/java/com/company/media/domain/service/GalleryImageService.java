@@ -14,6 +14,7 @@ import com.company.media.interfaces.rest.dto.GalleryImageResponse;
 import com.company.media.interfaces.rest.dto.GalleryImageUpdateRequest;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -57,6 +58,17 @@ public class GalleryImageService {
                 .toList();
     }
 
+    /**
+     * Validates and stores an uploaded gallery image, then persists its metadata.
+     *
+     * <p>Validation order: category, filename extension, then magic bytes, which must match the
+     * extension family. The file is stored under a random UUID with the detected extension (never
+     * the client filename) and is deleted again if the DB save throws.
+     *
+     * @param uploaderEmail email of the uploading user; unknown emails leave {@code createdBy} null
+     * @return the saved image
+     * @throws HttpStatusException 400 for invalid category, extension or content; 500 if the file cannot be written
+     */
     @Transactional
     public GalleryImageResponse upload(
             CompletedFileUpload file,
@@ -73,13 +85,25 @@ public class GalleryImageService {
                 .map(user -> user.getId())
                 .orElse(null);
 
-        String storedFileName = UUID.randomUUID() + "." + extension;
+        byte[] content;
+        try {
+            content = file.getBytes();
+        } catch (IOException e) {
+            throw new HttpStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store uploaded file.");
+        }
+        String detectedExtension = detectImageExtension(content);
+        if (!detectedExtension.equals(extensionFamily(extension))) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unsupported image file type.");
+        }
 
+        String storedFileName = UUID.randomUUID() + "." + detectedExtension;
+
+        Path targetFile;
         try {
             Path targetDir = Path.of(uploadDir);
             Files.createDirectories(targetDir);
-            Path targetFile = targetDir.resolve(storedFileName);
-            Files.write(targetFile, file.getBytes());
+            targetFile = targetDir.resolve(storedFileName);
+            Files.write(targetFile, content);
         } catch (IOException e) {
             throw new HttpStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store uploaded file.");
         }
@@ -95,7 +119,17 @@ public class GalleryImageService {
         image.setCreatedAt(LocalDateTime.now());
         image.setUpdatedAt(LocalDateTime.now());
 
-        return toResponse(galleryImageRepository.save(image));
+        // shortcut: commit-time failures (after this method returns) leave an orphan file; add a rollback hook if it happens in practice.
+        try {
+            return toResponse(galleryImageRepository.save(image));
+        } catch (RuntimeException e) {
+            try {
+                Files.deleteIfExists(targetFile);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+            throw e;
+        }
     }
 
     @Transactional
@@ -137,6 +171,43 @@ public class GalleryImageService {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unsupported image file type.");
         }
         return extension;
+    }
+
+    // jpg and jpeg are the same family; the stored extension is always "jpg".
+    private String extensionFamily(String extension) {
+        return "jpeg".equals(extension) ? "jpg" : extension;
+    }
+
+    // Returns the canonical extension for the magic bytes, or 400 if none match (covers empty/too-short files).
+    // Only the header is checked, the image is not decoded, so polyglot files are not detected.
+    private String detectImageExtension(byte[] content) {
+        if (startsWith(content, 0, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF})) {
+            return "jpg";
+        }
+        if (startsWith(content, 0, new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A})) {
+            return "png";
+        }
+        if (startsWith(content, 0, "GIF87a".getBytes(StandardCharsets.US_ASCII))
+                || startsWith(content, 0, "GIF89a".getBytes(StandardCharsets.US_ASCII))) {
+            return "gif";
+        }
+        if (startsWith(content, 0, "RIFF".getBytes(StandardCharsets.US_ASCII))
+                && startsWith(content, 8, "WEBP".getBytes(StandardCharsets.US_ASCII))) {
+            return "webp";
+        }
+        throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unsupported image file type.");
+    }
+
+    private static boolean startsWith(byte[] content, int offset, byte[] signature) {
+        if (content == null || content.length < offset + signature.length) {
+            return false;
+        }
+        for (int i = 0; i < signature.length; i++) {
+            if (content[offset + i] != signature[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private String blankToNull(String value) {

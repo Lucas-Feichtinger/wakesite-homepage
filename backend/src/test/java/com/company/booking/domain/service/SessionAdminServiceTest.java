@@ -50,6 +50,8 @@ class SessionAdminServiceTest {
     private AuthenticationRepository authenticationRepository;
     @Mock
     private PriceService priceService;
+    @Mock
+    private BookingCancellationService bookingCancellationService;
 
     private AvailabilityService availabilityService;
     private SessionAdminService sessionAdminService;
@@ -58,7 +60,7 @@ class SessionAdminServiceTest {
     void setUp() {
         availabilityService = new AvailabilityService(sessionRepository, sessionTypeRepository, priceService);
         sessionAdminService = new SessionAdminService(sessionRepository, bookingRepository, bookingTicketRepository,
-                authenticationRepository, availabilityService);
+                authenticationRepository, availabilityService, bookingCancellationService);
     }
 
     private ScheduledSession deletedSession() {
@@ -149,6 +151,75 @@ class SessionAdminServiceTest {
         sessionAdminService.delete(session.getId());
 
         verify(sessionRepository).update(session);
+        assertEquals(true, session.getDeletedAt() != null);
+    }
+
+    // ---- L-05: cascade ----
+
+    private ScheduledSession sessionWithStatus(String status) {
+        ScheduledSession session = new ScheduledSession();
+        session.setId(UUID.randomUUID());
+        session.setSessionTypeId(UUID.randomUUID());
+        session.setStatus(status);
+        session.setBookedCount(5);
+        session.setCapacity(12);
+        when(sessionRepository.findById(session.getId())).thenReturn(Optional.of(session));
+        when(sessionRepository.update(session)).thenReturn(session);
+        return session;
+    }
+
+    private void stubType(ScheduledSession session) {
+        com.company.booking.domain.model.SessionType type = new com.company.booking.domain.model.SessionType();
+        type.setId(session.getSessionTypeId());
+        type.setCode("SESSION");
+        when(sessionTypeRepository.findByCode("SESSION")).thenReturn(Optional.of(type));
+    }
+
+    private SessionUpdateRequest updateTo(String status) {
+        // (title, sessionType, description, startTime, endTime, capacity, bookedCount, status, isPublic)
+        return new SessionUpdateRequest("T", "SESSION", null, LocalDateTime.now().plusDays(3), null, null, 5, status, null);
+    }
+
+    @Test
+    void update_toCancelled_cascadesAndZeroesBookedCount() {
+        ScheduledSession session = sessionWithStatus("ACTIVE");
+        stubType(session);
+
+        sessionAdminService.update(session.getId(), updateTo("CANCELLED"));
+
+        verify(bookingCancellationService).cancelAllForSession(session);
+        assertEquals(0, session.getBookedCount());
+        assertEquals("CANCELLED", session.getStatus());
+        verify(sessionRepository).update(session);
+    }
+
+    @Test
+    void update_cancelledToCancelled_doesNotCascadeAgain() {
+        ScheduledSession session = sessionWithStatus("CANCELLED");
+        stubType(session);
+
+        sessionAdminService.update(session.getId(), updateTo("CANCELLED"));
+
+        verify(bookingCancellationService, never()).cancelAllForSession(any());
+    }
+
+    @Test
+    void update_otherStatus_doesNotCascade() {
+        ScheduledSession session = sessionWithStatus("ACTIVE");
+        stubType(session);
+
+        sessionAdminService.update(session.getId(), updateTo("FULL"));
+
+        verify(bookingCancellationService, never()).cancelAllForSession(any());
+    }
+
+    @Test
+    void delete_cascadesBeforeSoftDelete() {
+        ScheduledSession session = sessionWithStatus("ACTIVE");
+
+        sessionAdminService.delete(session.getId());
+
+        verify(bookingCancellationService).cancelAllForSession(session);
         assertEquals(true, session.getDeletedAt() != null);
     }
 }

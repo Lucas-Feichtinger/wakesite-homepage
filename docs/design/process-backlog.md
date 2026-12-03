@@ -15,7 +15,7 @@ Ideas the orchestrator proposed for new agents, tooling or workflow changes.
 - [ ] Contrast check as a script: the styleguide's `contrastRatio` helpers could back a small check the test-runner executes on the final tokens
 - [ ] Launch checklist doc that the orchestrator keeps up to date from `2026-11-10-launch-tickets.md`
 - [ ] Clean-up task after each design choice on `/styleguide`: remove dead tokens, CSS hooks and unused `@fontsource` packages of dropped variants (after 1.1b: dm-sans, fraunces, libre-franklin, zilla-slab, tint/inputLine tokens, note/overrides params)
-- [ ] Backend test environment: JAVA_HOME is unset and Java not on PATH on the dev laptop; `@MicronautTest` classes need a datasource (`DB_URL`/`DB_USERNAME`/`DB_PASSWORD`). Decide: local Postgres + test env, Testcontainers (needs Docker), or a test profile; then document it in `docs/getting-started.md` and give the test-runner the exact command
+- [ ] **IMPORTANT (deferred by owner 2026-12-03, see NEXT-SESSION 0.3)** Backend test environment: JAVA_HOME/PATH set 2026-12-03, `.env`/`.env.test` and DB still missing; `@MicronautTest` classes need a datasource (`DB_URL`/`DB_USERNAME`/`DB_PASSWORD`). Decide: local Postgres + test env, Testcontainers (needs Docker), or a test profile; then document it in `docs/getting-started.md` and give the test-runner the exact command
 - [ ] Browser access for the orchestrator (Claude in Chrome or Playwright screenshots) so visual checks at 360/768/1280 px are actually done; phase 1 shipped without any rendered check
 - [ ] Phase 3 follow-up: Sheet and Toast portal to `document.body` and so escape `.back-office`; pass a scope class to the portal root before admin uses them
 - [ ] Bundle size: admin routes are lazy since 2026-12-02 (642 -> 579 kB); booking routes still eager, main chunk still over 500 kB
@@ -43,3 +43,16 @@ Ideas the orchestrator proposed for new agents, tooling or workflow changes.
 - [ ] Integration test on the local Postgres for the booking lock (`pg_advisory_xact_lock` query) and the AFTER_COMMIT booking mail, incl. a two-thread overbooking test; blocked on `backend/.env.test`
 - [ ] Security reviewer agent for auth/booking/coupon/order endpoints: the backend audit found free voucher minting, reusable VIP coupons and reset links in logs that no earlier review caught
 - [ ] Go-live checklist: disable seeded demo users (`admin123`/`test123` from V1), set `wakesite.rate-limit.trust-forwarded-for` correctly for the Pi's proxy setup, confirm the server time zone
+- [ ] **Secrets leak (2026-12-03):** `b53a260` pushed `.claude/settings.local.json(.bak)` with PGPASSWORD/JWT_SECRET/PASSWORD values. Rotate, untrack, gitignore; see `NEXT-SESSION.md` step 0.1
+- [ ] Pre-commit hook (or CI check) that rejects `.claude/settings.local.json*` and `.env*` (except `.env.example`)
+- [ ] Never put secrets inline in Bash commands that get saved as permission rules; source them from `backend/.env` / `.env.test`
+- [ ] Keep a status column in `2026-11-10-launch-tickets.md` up to date after each session (status was only tracked in refactor docs)
+- [ ] Documenter must run `npx tsc -b` (frontend) / `compileJava` (backend) after editing; a comment insertion broke an import on 2026-12-03 (only caught by the final test-runner)
+- [ ] `X-Content-Type-Options: nosniff` for `/uploads/**` (static gallery files; magic-byte check doesn't stop polyglots)
+- [ ] Ownership of repo-root files (`.github/`, root `.gitignore`): no agent owns them, which blocks L-15 and L-24
+- [ ] Docker is installed now (2026-12-03): reconsider Testcontainers for the 6 `@MicronautTest` tests and the booking-lock integration test instead of a hand-made `backend/.env.test`; also lets CI (L-15) use the same setup
+- [x] (done 2026-12-03: `.githooks/pre-commit`; still add to CI with L-15) Secret guard: CI step / pre-commit hook that fails if `.claude/settings.local*`, `.env*` (except `.env.example`) or `graphify-out/` get tracked again (they leaked in `b53a260`)
+- [ ] Repository integration tests (real Postgres, once `backend/.env.test` exists): native `@Query` SQL is only mocked today; first candidates are the exclusive-booking queries changed in L-05 and the L-04 booking lock
+- [ ] Mount `ToastProvider` in `main.tsx` (the `toast.tsx` component exists but is unused; L-05 fell back to inline status notices)
+- [ ] Make the visual check a fixed pipeline step for every frontend task (phase 2c: 5 layout bugs found only by screenshots, none by tests or review); `docs/visual-check/checkoutshot.mjs` covers checkout + account with a fake login
+- [ ] `components/ui`: add a `Switch` (gift toggle is local markup) and let `Button` pass router `state` to `Link` (auth-required card uses raw `race-btn` classes)

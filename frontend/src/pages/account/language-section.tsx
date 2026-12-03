@@ -8,7 +8,7 @@ export function LanguageSection() {
    const changeLanguage = useChangeLanguage();
 
    return (
-      <Card className="bg-white p-6">
+      <Card className="p-6">
          <h2 className="section-heading-sm mb-4">
             {t("account.language.title")}
          </h2>

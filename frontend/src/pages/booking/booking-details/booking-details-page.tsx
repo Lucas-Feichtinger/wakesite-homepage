@@ -123,7 +123,7 @@ export default function BookingDetailsPage() {
       return (
          <div
             role={loadError ? "alert" : undefined}
-            className={`min-h-screen pt-16 bg-background flex items-center justify-center text-sm ${loadError ? "text-red-600" : "text-muted-foreground"}`}
+            className={`min-h-screen pt-16 bg-background flex items-center justify-center text-sm ${loadError ? "text-destructive" : "text-muted-foreground"}`}
          >
             {t(loadError ? "booking.detailsPage.loadError" : "booking.detailsPage.notFound")}
          </div>

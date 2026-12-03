@@ -125,4 +125,23 @@ export const bookingSessionApi = {
          "errors.requestFailed",
       );
    },
+
+   /** Customer cancels their own booking. Rejects with 404 (not theirs/unknown) or 409 (already cancelled, deadline passed). */
+   async cancelMyBooking(bookingId: string): Promise<void> {
+      await apiRequest(
+         api.post(`sessions/bookings/${bookingId}/cancel`),
+         "errors.requestFailed",
+      );
+   },
+
+   /** Admin cancels any booking of the session, no deadline. Rejects with 404 or 409 (already cancelled). */
+   async cancelSessionBooking(
+      sessionId: string,
+      bookingId: string,
+   ): Promise<void> {
+      await apiRequest(
+         api.post(`sessions/${sessionId}/bookings/${bookingId}/cancel`),
+         "errors.requestFailed",
+      );
+   },
 };

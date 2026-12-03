@@ -30,13 +30,13 @@ export function RentalTimePicker({
    const { t } = useTranslation();
 
    return (
-      <Card className="p-6 sm:p-8 card-shadow">
+      <Card className="p-6 sm:p-8">
          <div className="flex flex-col sm:flex-row sm:items-stretch gap-6">
             <div className="flex-1 min-w-0">
                <SectionTitle>{t("booking.liftRental.startTime")}</SectionTitle>
 
                {loading ? (
-                  <div className="rounded-xl border border-border bg-secondary/40 p-6 text-center text-sm text-muted-foreground">
+                  <div className="border-2 border-line bg-secondary p-6 text-center text-sm text-muted-foreground">
                      {t("booking.liftRental.availabilityLoading")}
                   </div>
                ) : (
@@ -49,13 +49,14 @@ export function RentalTimePicker({
                               key={entry.hour}
                               type="button"
                               onClick={() => onSelectHour(hour, entry.bookable)}
+                              aria-pressed={selected}
                               disabled={!entry.bookable}
-                              className={`font-mono rounded-lg border px-3.5 py-2 text-sm font-bold transition-colors ${
+                              className={`focus-ring font-sans tabular-nums min-h-11 min-w-16 border-2 px-3.5 py-2 text-sm font-bold transition-colors ${
                                  selected
-                                    ? "border-primary bg-primary text-white"
+                                    ? "border-line bg-primary text-on-dark shadow-hard-sm"
                                     : entry.bookable
-                                      ? "border-green-300 bg-green-50 text-green-800 hover:bg-green-100"
-                                      : "border-border bg-muted text-muted-foreground/50 cursor-not-allowed"
+                                      ? "border-line bg-status-free-bg text-status-free-fg hover:bg-status-free-dot/30"
+                                      : "border-status-full-dot bg-status-full-bg text-status-full-fg line-through cursor-not-allowed"
                               }`}
                            >
                               {formatHourLabel(entry.hour)}
@@ -66,7 +67,7 @@ export function RentalTimePicker({
                )}
             </div>
 
-            <div className="sm:border-l sm:border-border sm:pl-6 shrink-0 flex flex-col justify-center">
+            <div className="sm:border-l-2 sm:border-line sm:pl-6 shrink-0 flex flex-col justify-center">
                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
                   {t("booking.liftRental.rentalDuration")}
                </p>
@@ -75,7 +76,8 @@ export function RentalTimePicker({
                      type="button"
                      onClick={() => onDurationChange(Math.max(1, duration - 1))}
                      disabled={duration <= 1}
-                     className="rounded-full border border-border bg-white p-2 text-foreground hover:border-primary/40 disabled:opacity-30 transition-colors"
+                     aria-label={t("booking.liftRental.durationDecrease")}
+                     className="focus-ring flex size-11 items-center justify-center border-2 border-line bg-card text-foreground hover:bg-secondary disabled:opacity-30 transition-colors"
                   >
                      <Minus className="w-4 h-4" />
                   </button>
@@ -88,7 +90,8 @@ export function RentalTimePicker({
                         onDurationChange(Math.min(maxDuration, duration + 1))
                      }
                      disabled={duration >= maxDuration}
-                     className="rounded-full border border-border bg-white p-2 text-foreground hover:border-primary/40 disabled:opacity-30 transition-colors"
+                     aria-label={t("booking.liftRental.durationIncrease")}
+                     className="focus-ring flex size-11 items-center justify-center border-2 border-line bg-card text-foreground hover:bg-secondary disabled:opacity-30 transition-colors"
                   >
                      <Plus className="w-4 h-4" />
                   </button>

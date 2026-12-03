@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react";
 import { bookingSessionApi } from "../../booking/booking-api";
 import type { SessionCalendarEntry } from "../../booking/models/session-calendar-entry";
@@ -89,6 +89,34 @@ export default function AdminCalendarPage() {
    const [pendingDeleteSession, setPendingDeleteSession] =
       useState<AdminCalendarSessionPosition | null>(null);
 
+   // No entry for the open dialog's session = unknown (loading or failed): generic warning.
+   const [confirmedCounts, setConfirmedCounts] = useState<{ id: string; count: number } | null>(null);
+   const pendingDeleteId = pendingDeleteSession?.id;
+   useEffect(() => {
+      if (!pendingDeleteId) return;
+      let active = true;
+      bookingSessionApi
+         .getSessionBookings(pendingDeleteId)
+         .then((data) => {
+            if (active) setConfirmedCounts({ id: pendingDeleteId, count: data.filter((b) => b.status === "CONFIRMED").length });
+         })
+         .catch(() => {});
+      return () => {
+         active = false;
+         setConfirmedCounts(null); // a reopened dialog must not show a stale count
+      };
+   }, [pendingDeleteId]);
+
+   const pendingConfirmedCount = confirmedCounts && confirmedCounts.id === pendingDeleteId ? confirmedCounts.count : null;
+   const cascadeWarning =
+      pendingConfirmedCount !== null
+         ? pendingConfirmedCount > 0
+            ? ` All ${pendingConfirmedCount} bookings will be cancelled and the customers notified.`
+            : ""
+         : (pendingDeleteSession?.bookedCount ?? 0) > 0
+           ? " All bookings of this session will be cancelled and the customers notified."
+           : "";
+
    async function handleDeleteSession(position: AdminCalendarSessionPosition) {
       try {
          await bookingSessionApi.remove(position.id);
@@ -126,6 +154,11 @@ export default function AdminCalendarPage() {
    function handleSaved(session: SessionCalendarEntry) {
       upsertSession(session);
       closePanel();
+   }
+
+   function handleBookingsChanged(session: SessionCalendarEntry) {
+      upsertSession(session);
+      setSelectedSession(session);
    }
 
    function handleDeleted(id: string) {
@@ -274,6 +307,7 @@ export default function AdminCalendarPage() {
                session={selectedSession}
                onClose={closePanel}
                onSaved={handleSaved}
+               onBookingsChanged={handleBookingsChanged}
                onDeleted={handleDeleted}
             />
          )}
@@ -281,7 +315,7 @@ export default function AdminCalendarPage() {
          {pendingDeleteSession && (
             <ConfirmDialog
                title="Delete session"
-               message={`Delete "${pendingDeleteSession.title}"? This cannot be undone.`}
+               message={`Delete "${pendingDeleteSession.title}"? This cannot be undone.${cascadeWarning}`}
                detail={formatSessionDateRange(
                   pendingDeleteSession.startTime,
                   pendingDeleteSession.endTime,

@@ -46,17 +46,20 @@ public class SessionAdminService {
     private final BookingTicketRepository bookingTicketRepository;
     private final AuthenticationRepository authenticationRepository;
     private final AvailabilityService availabilityService;
+    private final BookingCancellationService bookingCancellationService;
 
     public SessionAdminService(ScheduledSessionRepository sessionRepository,
             BookingRepository bookingRepository,
             BookingTicketRepository bookingTicketRepository,
             AuthenticationRepository authenticationRepository,
-            AvailabilityService availabilityService) {
+            AvailabilityService availabilityService,
+            BookingCancellationService bookingCancellationService) {
         this.sessionRepository = sessionRepository;
         this.bookingRepository = bookingRepository;
         this.bookingTicketRepository = bookingTicketRepository;
         this.authenticationRepository = authenticationRepository;
         this.availabilityService = availabilityService;
+        this.bookingCancellationService = bookingCancellationService;
     }
 
     /** Falls back to a default duration for non-camp sessions when the client omits an end time. */
@@ -150,6 +153,8 @@ public class SessionAdminService {
         // Same lock as BookingService: otherwise a concurrent booking's bookedCount increment can be overwritten.
         sessionRepository.lockBookingWrites(ScheduledSessionRepository.BOOKING_WRITE_LOCK_KEY);
         ScheduledSession session = availabilityService.loadSession(id);
+        boolean cancelling = "CANCELLED".equalsIgnoreCase(request.status())
+                && !"CANCELLED".equalsIgnoreCase(session.getStatus());
 
         SessionType type = availabilityService.requireSessionTypeByCode(request.sessionType());
         LocalDateTime endTime = resolveEndTime(type, request.startTime(), request.endTime());
@@ -165,6 +170,12 @@ public class SessionAdminService {
         session.setStatus(request.status() != null ? request.status() : session.getStatus());
         session.setIsPublic(request.isPublic() != null ? request.isPublic() : session.getIsPublic());
         session.setUpdatedAt(LocalDateTime.now());
+        if (cancelling) {
+            // Cancelling the session cancels all its bookings; reactivating it later does not restore them.
+            bookingCancellationService.cancelAllForSession(session);
+            session.setBookedCount(0);
+            session.setStatus("CANCELLED");
+        }
 
         session = sessionRepository.update(session);
         return availabilityService.applyType(session, type);
@@ -172,7 +183,10 @@ public class SessionAdminService {
 
     @Transactional
     public void delete(UUID id) {
+        sessionRepository.lockBookingWrites(ScheduledSessionRepository.BOOKING_WRITE_LOCK_KEY);
         ScheduledSession session = availabilityService.loadSession(id);
+        // Cancel all CONFIRMED bookings first (coupons restored, customers notified) so none stay on a deleted session.
+        bookingCancellationService.cancelAllForSession(session);
         session.setDeletedAt(LocalDateTime.now());
         session.setUpdatedAt(LocalDateTime.now());
         sessionRepository.update(session);

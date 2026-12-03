@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { FormField, INPUT_CLASSES, formLabelClassName } from "../../../../components/ui";
 
@@ -29,26 +30,35 @@ export function GiftRecipientForm({
    onMessageChange,
 }: Props) {
    const { t } = useTranslation();
+   const id = useId();
 
    return (
       <div>
-         <div className="flex items-center justify-between bg-white border border-border rounded-xl p-3">
+         <div className="flex items-center justify-between bg-card border-2 border-line p-3">
             <div>
-               <p className="text-sm font-bold text-foreground">
+               <p id={`${id}-label`} className="text-sm font-bold text-foreground">
                   {t("booking.direct.giftForSomeoneElse")}
                </p>
-               <p className="text-xs text-muted-foreground">
+               <p id={`${id}-note`} className="text-xs text-muted-foreground">
                   {t("booking.direct.giftRecipientNote")}
                </p>
             </div>
             <button
                type="button"
                onClick={onToggle}
-               className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${enabled ? "bg-primary" : "bg-muted"}`}
+               role="switch"
+               aria-checked={enabled}
+               aria-labelledby={`${id}-label`}
+               aria-describedby={`${id}-note`}
+               className="focus-ring flex h-11 w-14 shrink-0 items-center justify-center"
             >
                <span
-                  className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${enabled ? "translate-x-5" : ""}`}
-               />
+                  className={`relative block h-7 w-12 rounded-full border-2 border-line transition-colors ${enabled ? "bg-primary" : "bg-muted"}`}
+               >
+                  <span
+                     className={`absolute top-0 left-0 h-6 w-6 rounded-full bg-card border border-line transition-transform ${enabled ? "translate-x-5" : ""}`}
+                  />
+               </span>
             </button>
          </div>
          {enabled && (

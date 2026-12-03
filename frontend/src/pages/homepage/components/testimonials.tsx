@@ -2,6 +2,10 @@ import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Card, Container, SectionHeader } from "../../../components/ui";
 
+import avatar1 from "../../../assets/homepage/avatar-1.jpg";
+import avatar2 from "../../../assets/homepage/avatar-2.jpg";
+import avatar3 from "../../../assets/homepage/avatar-3.jpg";
+
 const STARS = 5;
 
 type Testimonial = {
@@ -12,9 +16,9 @@ type Testimonial = {
 };
 
 const IMAGES = [
-   "https://images.unsplash.com/photo-1663627654773-d23a1750597d?w=72&h=72&fit=crop&auto=format",
-   "https://images.unsplash.com/photo-1652553427090-aa9cbbcf6ba6?w=72&h=72&fit=crop&auto=format",
-   "https://images.unsplash.com/photo-1533395918585-3a9f567248bd?w=72&h=72&fit=crop&auto=format",
+   avatar1,
+   avatar2,
+   avatar3,
 ];
 
 function StarRow({ count }: { count: number }) {

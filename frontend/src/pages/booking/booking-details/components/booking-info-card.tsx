@@ -15,7 +15,7 @@ export function BookingInfoCard() {
    const { t } = useTranslation();
 
    return (
-      <Card className="p-6 sm:p-8 card-shadow">
+      <Card className="p-6 sm:p-8">
          <SectionTitle>{t("booking.info.title")}</SectionTitle>
          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6 mt-2">
             {INFO_ITEMS.map(({ icon: Icon, labelKey, textKey }) => (

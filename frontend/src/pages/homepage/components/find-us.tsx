@@ -1,10 +1,24 @@
 import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Card, Container, SectionHeader } from "../../../components/ui";
+import { Button, Card, Container, SectionHeader } from "../../../components/ui";
 
+const MAP_EMBED_URL =
+   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2682.0097375939763!2d16.536281877426482!3d47.76186547724137!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476c39f44453411b%3A0x670ab9d0eca22331!2sAugasse%2042%2C%207013%20Klingenbach!5e0!3m2!1sde!2sat!4v1784388949473!5m2!1sde!2sat";
+const MAP_LINK_URL =
+   "https://www.google.com/maps/search/?api=1&query=Augasse+42%2C+7013+Klingenbach";
+
+// The map is click-to-load: no request goes to Google before the visitor agrees (GDPR, launch ticket L-06).
 export default function FindUs() {
+   const [showMap, setShowMap] = useState(false);
+   const mapRef = useRef<HTMLIFrameElement>(null);
    const { t } = useTranslation();
+
+   // The load button unmounts on click; move focus to the iframe so keyboard users keep their place.
+   useEffect(() => {
+      if (showMap) mapRef.current?.focus();
+   }, [showMap]);
 
    const directions = [
       {
@@ -76,12 +90,38 @@ export default function FindUs() {
                   className="lg:w-3/5 w-full overflow-hidden border-2 border-line shadow-hard bg-muted"
                   style={{ minHeight: "420px" }}
                >
-                  <iframe
-                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2682.0097375939763!2d16.536281877426482!3d47.76186547724137!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476c39f44453411b%3A0x670ab9d0eca22331!2sAugasse%2042%2C%207013%20Klingenbach!5e0!3m2!1sde!2sat!4v1784388949473!5m2!1sde!2sat"
-                     style={{ minHeight: "420px", border: 0 }}
-                     className="w-full h-full"
-                     loading="lazy"
-                  ></iframe>
+                  {showMap ? (
+                     <iframe
+                        ref={mapRef}
+                        title={t("homepage.findUs.mapTitle")}
+                        src={MAP_EMBED_URL}
+                        style={{ minHeight: "420px", border: 0 }}
+                        className="w-full h-full"
+                        referrerPolicy="no-referrer-when-downgrade"
+                     ></iframe>
+                  ) : (
+                     <div
+                        className="flex flex-col items-center justify-center gap-4 p-8 text-center"
+                        style={{ minHeight: "420px" }}
+                     >
+                        <p className="text-muted-foreground text-sm max-w-sm">
+                           {t("homepage.findUs.mapHint")}
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-3">
+                           <Button onClick={() => setShowMap(true)}>
+                              {t("homepage.findUs.mapLoad")}
+                           </Button>
+                           <Button
+                              href={MAP_LINK_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              variant="outline"
+                           >
+                              {t("homepage.findUs.mapOpen")}
+                           </Button>
+                        </div>
+                     </div>
+                  )}
                </div>
             </div>
 

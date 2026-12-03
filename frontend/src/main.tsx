@@ -10,7 +10,6 @@ import "@fontsource/barlow-condensed/800-italic.css";
 import "@fontsource-variable/instrument-sans/wght.css";
 import "./index.css";
 import "./utils/i18n.tsx";
-import { useTranslation } from "react-i18next";
 
 import HomePage from "./pages/homepage/homepage";
 
@@ -30,6 +29,7 @@ import PriorityBookingPage from "./pages/booking/direct/priority-booking-page";
 import { Skeleton } from "./components/ui";
 import { RequireAccess } from "./router/route-auth-provider";
 import NotFoundPage from "./pages/error/not-found-page";
+import AccessDeniedPage from "./pages/error/access-denied-page";
 import ErrorPage from "./pages/error/error-page";
 
 const AdminLayout = React.lazy(
@@ -53,11 +53,6 @@ const UsersAdminPage = React.lazy(
 const AdminCalendarPage = React.lazy(
    () => import("./pages/admin-dashboard/calendar/admin-calendar-page"),
 );
-
-function AccessDenied() {
-   const { t } = useTranslation();
-   return <div className="p-8">{t("accessDenied")}</div>;
-}
 
 // Dev-only palette preview. import.meta.env.DEV is false in production builds, so the
 // route and its lazy chunk (including the fonts) are dropped and /styleguide hits "*".
@@ -116,7 +111,7 @@ const router = createBrowserRouter([
          },
          {
             path: "unauthorized",
-            element: <AccessDenied />,
+            element: <AccessDeniedPage />,
          },
          { path: "*", element: <NotFoundPage /> },
       ],

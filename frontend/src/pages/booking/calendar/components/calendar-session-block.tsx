@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { History, Lock } from "lucide-react";
+import { Ban, History, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeStatus } from "../../../../components/ui";
@@ -8,7 +8,13 @@ import type { SessionCalendarEntry } from "../../models/session-calendar-entry";
 import { sessionTypeToFilter } from "../use-calendar-data";
 import { dateLocale as getDateLocale } from "../../../../utils/util-functions";
 
-type SessionStatus = "available" | "partial" | "full" | "private" | "past";
+type SessionStatus =
+   | "available"
+   | "partial"
+   | "full"
+   | "private"
+   | "past"
+   | "cancelled";
 
 const STATUS_STYLES: Record<
    SessionStatus,
@@ -44,17 +50,25 @@ const STATUS_STYLES: Record<
       framedBg: "",
       labelKey: "booking.calendar.statusPast",
    },
+   cancelled: {
+      block: "bg-muted border-l-border opacity-60",
+      badge: "cancelled",
+      framedBg: "",
+      labelKey: "booking.calendar.statusCancelled",
+   },
 };
 
 function getStatus(
+   sessionStatus: SessionCalendarEntry["status"],
    bookedCount: number,
    capacity: number,
    isPublic: boolean,
    isPast: boolean,
 ): SessionStatus {
+   if (sessionStatus === "CANCELLED") return "cancelled";
    if (!isPublic) return "private";
-   if (isPast) return "past";
-   if (bookedCount >= capacity) return "full";
+   if (sessionStatus === "COMPLETED" || isPast) return "past";
+   if (sessionStatus === "FULL" || bookedCount >= capacity) return "full";
    if (bookedCount / capacity >= 0.6) return "partial";
    return "available";
 }
@@ -74,16 +88,17 @@ export function CalendarSessionBlock({ session, rowSpan = 2 }: Props) {
    const end = new Date(session.endTime);
    const isPast = end.getTime() <= now;
    const status = getStatus(
+      session.status,
       session.bookedCount,
       session.capacity,
       session.isPublic,
       isPast,
    );
    const styles = STATUS_STYLES[status];
-   const isBookable =
-      status !== "private" && status !== "past" && status !== "full";
+   const showLabelOnly =
+      status === "private" || status === "past" || status === "cancelled";
+   const isBookable = !showLabelOnly && status !== "full";
    const isCompact = rowSpan < 2;
-   const showLabelOnly = status === "private" || status === "past";
 
    // 24-hour clock in every language so times stay short.
    const timeFormat: Intl.DateTimeFormatOptions = {
@@ -130,6 +145,7 @@ export function CalendarSessionBlock({ session, rowSpan = 2 }: Props) {
             title={session.title}
             className={cn(
                "block max-w-full shrink-0 truncate text-xs font-bold leading-tight",
+               status === "cancelled" && "line-through",
                !isCompact &&
                   "@[6rem]:line-clamp-2 @[6rem]:hyphens-auto @[6rem]:whitespace-normal @[6rem]:break-normal",
             )}
@@ -155,6 +171,8 @@ export function CalendarSessionBlock({ session, rowSpan = 2 }: Props) {
                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold text-muted-foreground">
                   {status === "private" ? (
                      <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+                  ) : status === "cancelled" ? (
+                     <Ban className="size-3.5 shrink-0" aria-hidden="true" />
                   ) : (
                      <History
                         className="size-3.5 shrink-0"

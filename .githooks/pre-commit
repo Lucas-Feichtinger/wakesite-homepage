@@ -1,0 +1,9 @@
+#!/bin/sh
+# Secret guard: fails if files that may hold secrets or local caches are in the git index.
+# Runs as pre-commit hook (git config core.hooksPath .githooks) and can be called from CI as-is.
+bad=$(git ls-files | grep -E '(^|/)\.env(\..+)?$|(^|/)\.claude/settings\.local|^graphify-out/' | grep -vE '(^|/)\.env\.example$')
+if [ -n "$bad" ]; then
+  echo "Secret guard: these files must not be committed (untrack with 'git rm --cached'):" >&2
+  echo "$bad" >&2
+  exit 1
+fi

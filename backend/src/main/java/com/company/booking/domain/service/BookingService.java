@@ -126,6 +126,7 @@ public class BookingService {
                 .stream(sessionTypeRepository.findAll().spliterator(), false)
                 .collect(Collectors.toMap(SessionType::getId, type -> type));
 
+        LocalDateTime now = LocalDateTime.now();
         List<BookingHistoryEntry> history = new ArrayList<>();
         for (Booking booking : bookings) {
             ScheduledSession session = sessionRepository.findById(booking.getScheduledSessionId()).orElse(null);
@@ -144,7 +145,8 @@ public class BookingService {
                     booking.getPartySize(),
                     booking.getExclusive(),
                     booking.getStatus(),
-                    booking.getCreatedAt()));
+                    booking.getCreatedAt(),
+                    BookingCancellationService.cancellableUntil(booking, session, now)));
         }
 
         List<ProductOrder> productOrders = productOrderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId());
@@ -164,7 +166,8 @@ public class BookingService {
                     order.getQuantity(),
                     false,
                     order.getStatus(),
-                    order.getCreatedAt()));
+                    order.getCreatedAt(),
+                    null));
         }
 
         history.sort((a, b) -> b.createdAt().compareTo(a.createdAt()));
