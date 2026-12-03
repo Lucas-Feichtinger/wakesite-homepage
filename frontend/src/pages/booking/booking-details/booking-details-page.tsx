@@ -18,6 +18,7 @@ import type { AppliedCoupon } from "../components/coupon-code-field";
 import { sessionTypeToFilter } from "../calendar/use-calendar-data";
 import { parseEuroAmount } from "../../../utils/currency";
 import { buildAdultChildPricingRows } from "./adult-child-pricing";
+import { dateLocale as getDateLocale } from "../../../utils/util-functions";
 
 const MAX_TICKETS = 12;
 
@@ -36,9 +37,10 @@ export default function BookingDetailsPage() {
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
    const { t, i18n } = useTranslation();
-   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
+   const dateLocale = getDateLocale(i18n.language);
    const [session, setSession] = useState<SessionCalendarEntry | null>(null);
    const [loading, setLoading] = useState(true);
+   const [loadError, setLoadError] = useState(false);
 
    const maxTickets = session
       ? Math.max(
@@ -46,28 +48,14 @@ export default function BookingDetailsPage() {
            Math.min(MAX_TICKETS, session.capacity - session.bookedCount),
         )
       : MAX_TICKETS;
-   const {
-      pool,
-      ownBoardCount,
-      adultCount,
-      setTicketCount,
-      adjustChildCount,
-      adjustBoard,
-      adjustOwnBoard,
-      adjustWetsuit,
-      adjustCoaching,
-      adjustFoil,
-   } = useEquipmentPool(maxTickets);
+   const equipment = useEquipmentPool(maxTickets);
+   const { pool, ownBoardCount, adultCount } = equipment;
    const [submitting, setSubmitting] = useState(false);
    const [error, setError] = useState("");
    const [confirmed, setConfirmed] = useState(false);
    const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
       null,
    );
-   const [couponAmounts, setCouponAmounts] = useState({
-      ticketAmount: 0,
-      orderTotal: 0,
-   });
 
    useEffect(() => {
       if (sessionId == null) return;
@@ -77,9 +65,12 @@ export default function BookingDetailsPage() {
 
       async function load() {
          setLoading(true);
+         setLoadError(false);
          try {
             const data = await bookingSessionApi.findById(id);
             if (active) setSession(data);
+         } catch {
+            if (active) setLoadError(true);
          } finally {
             if (active) setLoading(false);
          }
@@ -106,10 +97,6 @@ export default function BookingDetailsPage() {
             exclusive: false,
             tickets: buildTicketRequests(pool, ownBoardCount),
             couponCode: appliedCoupon?.code,
-            ticketAmount: appliedCoupon
-               ? couponAmounts.ticketAmount
-               : undefined,
-            orderTotal: appliedCoupon ? couponAmounts.orderTotal : undefined,
          });
          setSession(updated);
          setConfirmed(true);
@@ -126,17 +113,20 @@ export default function BookingDetailsPage() {
 
    if (loading) {
       return (
-         <main className="min-h-screen pt-16 bg-background flex items-center justify-center text-sm text-muted-foreground">
+         <div className="min-h-screen pt-16 bg-background flex items-center justify-center text-sm text-muted-foreground">
             {t("booking.detailsPage.loading")}
-         </main>
+         </div>
       );
    }
 
    if (!session) {
       return (
-         <main className="min-h-screen pt-16 bg-background flex items-center justify-center text-sm text-muted-foreground">
-            {t("booking.detailsPage.notFound")}
-         </main>
+         <div
+            role={loadError ? "alert" : undefined}
+            className={`min-h-screen pt-16 bg-background flex items-center justify-center text-sm ${loadError ? "text-red-600" : "text-muted-foreground"}`}
+         >
+            {t(loadError ? "booking.detailsPage.loadError" : "booking.detailsPage.notFound")}
+         </div>
       );
    }
 
@@ -159,7 +149,7 @@ export default function BookingDetailsPage() {
       );
 
    return (
-      <main
+      <div
          className={`min-h-screen bg-background ${showCheckout ? "pb-28 lg:pb-16" : "pb-16"}`}
       >
          <CheckoutHero
@@ -226,19 +216,7 @@ export default function BookingDetailsPage() {
                />
             ) : (
                <BookingPricePreview
-                  equipment={{
-                     pool,
-                     ownBoardCount,
-                     adultCount,
-                     maxTicketCount: maxTickets,
-                     setTicketCount,
-                     adjustChildCount,
-                     adjustBoard,
-                     adjustOwnBoard,
-                     adjustWetsuit,
-                     adjustCoaching,
-                     adjustFoil,
-                  }}
+                  equipment={equipment}
                   description={session.description}
                   sessionInfo={{
                      typeLabel: t(sessionTypeToFilter[session.sessionType]),
@@ -256,15 +234,12 @@ export default function BookingDetailsPage() {
                   submitLabel={t("booking.detailsPage.confirmBooking")}
                   error={error}
                   onSubmit={handleSubmit}
-                  onCouponApplied={(coupon, amounts) => {
-                     setAppliedCoupon(coupon);
-                     setCouponAmounts(amounts);
-                  }}
+                  onCouponApplied={setAppliedCoupon}
                />
             )}
 
             <BookingInfoCard />
          </Container>
-      </main>
+      </div>
    );
 }

@@ -7,7 +7,9 @@ import io.micronaut.security.authentication.Authentication;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.validation.Validated;
 
-import com.company.booking.domain.service.BookingSessionService;
+import com.company.booking.domain.service.AvailabilityService;
+import com.company.booking.domain.service.BookingService;
+import com.company.booking.domain.service.SessionAdminService;
 import com.company.booking.interfaces.rest.dto.AssignEmployeesRequest;
 import com.company.booking.interfaces.rest.dto.BookingHistoryEntry;
 import com.company.booking.interfaces.rest.dto.DayAvailability;
@@ -32,16 +34,21 @@ import com.company.booking.domain.model.ScheduledSession;
 @Controller("/sessions")
 public class BookingSessionController {
 
-    private final BookingSessionService service;
+    private final AvailabilityService availabilityService;
+    private final SessionAdminService sessionAdminService;
+    private final BookingService bookingService;
 
-    public BookingSessionController(BookingSessionService service) {
-        this.service = service;
+    public BookingSessionController(AvailabilityService availabilityService,
+            SessionAdminService sessionAdminService, BookingService bookingService) {
+        this.availabilityService = availabilityService;
+        this.sessionAdminService = sessionAdminService;
+        this.bookingService = bookingService;
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Get("/{id}")
     public ScheduledSession findById(@PathVariable UUID id) {
-        return service.findById(id);
+        return availabilityService.findById(id);
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
@@ -49,7 +56,7 @@ public class BookingSessionController {
     public List<ScheduledSession> findBetween(
             @QueryValue LocalDate from,
             @QueryValue LocalDate to) {
-        return service.findBetween(from, to);
+        return availabilityService.findBetween(from, to);
     }
 
     @Secured("ADMIN")
@@ -57,58 +64,58 @@ public class BookingSessionController {
     public List<ScheduledSession> findBetweenForAdmin(
             @QueryValue LocalDate from,
             @QueryValue LocalDate to) {
-        return service.findBetweenForAdmin(from, to);
+        return availabilityService.findBetweenForAdmin(from, to);
     }
 
     @Secured("ADMIN")
     @Post
     public ScheduledSession create(@Valid @Body SessionCreateRequest request) {
-        return service.create(request);
+        return sessionAdminService.create(request);
     }
 
     @Secured("ADMIN")
     @Put("/{id}")
     public ScheduledSession update(UUID id, @Valid @Body SessionUpdateRequest request) {
-        return service.update(id, request);
+        return sessionAdminService.update(id, request);
     }
 
     @Secured("ADMIN")
     @Delete("/{id}")
     public void delete(UUID id) {
-        service.delete(id);
+        sessionAdminService.delete(id);
     }
 
     @Secured("ADMIN")
     @Post("/{id}/employees")
     public ScheduledSession assignEmployees(UUID id, @Valid @Body AssignEmployeesRequest request) {
-        return service.assignEmployees(id, request);
+        return sessionAdminService.assignEmployees(id, request);
     }
 
     @Secured("ADMIN")
     @Get("/{id}/bookings")
     public List<SessionBookingDetail> getSessionBookings(UUID id) {
-        return service.getSessionBookings(id);
+        return sessionAdminService.getSessionBookings(id);
     }
 
     @Post("/{id}/book")
     public ScheduledSession book(UUID id, Authentication authentication, @Valid @Body SessionBookingRequest request) {
-        return service.book(id, authentication.getName(), request);
+        return bookingService.book(id, authentication.getName(), request);
     }
 
     @Post("/rentals")
     public ScheduledSession bookLiftRental(Authentication authentication, @Valid @Body LiftRentalRequest request) {
-        return service.bookLiftRental(authentication.getName(), request);
+        return bookingService.bookLiftRental(authentication.getName(), request);
     }
 
     @Get("/bookings")
     public List<BookingHistoryEntry> getMyBookings(Authentication authentication) {
-        return service.getBookingHistory(authentication.getName());
+        return bookingService.getBookingHistory(authentication.getName());
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Get("/rentals/availability")
     public List<HourAvailability> getRentalAvailability(@QueryValue LocalDate date) {
-        return service.getRentalAvailability(date);
+        return availabilityService.getRentalAvailability(date);
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
@@ -116,6 +123,6 @@ public class BookingSessionController {
     public List<DayAvailability> getRentalAvailabilityRange(
             @QueryValue LocalDate from,
             @QueryValue LocalDate to) {
-        return service.getRentalAvailabilityRange(from, to);
+        return availabilityService.getRentalAvailabilityRange(from, to);
     }
 }

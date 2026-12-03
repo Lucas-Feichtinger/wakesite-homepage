@@ -1,0 +1,12 @@
+{
+   "printWidth": 80,
+   "endOfLine": "auto",
+   "tabWidth": 3,
+   "useTabs": false,
+   "semi": true,
+   "singleQuote": false,
+   "jsxSingleQuote": false,
+   "trailingComma": "all",
+   "arrowParens": "always",
+   "bracketSpacing": true
+}

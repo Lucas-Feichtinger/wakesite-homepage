@@ -14,7 +14,8 @@ export type Obstacle = {
    img: string;
    alt: string;
    level: string;
-   levelColor: string;
+   /** Level distinction without palette colours: neutral < accent < dark. */
+   levelVariant: "neutral" | "accent" | "dark";
 };
 
 export function getTricks(t: TFunction): Record<TrickLevel, Trick[]> {
@@ -98,7 +99,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          alt: t("homepage.parkSetup.obstacles.items.0.alt"),
          level: t("homepage.parkSetup.obstacles.items.0.level"),
          img: "https://images.unsplash.com/photo-1752170053218-5f05ccfbee4e?w=600&h=400&fit=crop&auto=format",
-         levelColor: "bg-green-100 text-green-700",
+         levelVariant: "neutral",
       },
       {
          name: t("homepage.parkSetup.obstacles.items.1.name"),
@@ -106,7 +107,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          alt: t("homepage.parkSetup.obstacles.items.1.alt"),
          level: t("homepage.parkSetup.obstacles.items.1.level"),
          img: "https://images.unsplash.com/photo-1659102753566-8ea01f134ad8?w=600&h=400&fit=crop&auto=format",
-         levelColor: "bg-sky-100 text-sky-700",
+         levelVariant: "accent",
       },
       {
          name: t("homepage.parkSetup.obstacles.items.2.name"),
@@ -114,7 +115,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          alt: t("homepage.parkSetup.obstacles.items.2.alt"),
          level: t("homepage.parkSetup.obstacles.items.2.level"),
          img: "https://images.unsplash.com/photo-1659102754283-27948384ce7e?w=600&h=400&fit=crop&auto=format",
-         levelColor: "bg-orange-100 text-orange-700",
+         levelVariant: "dark",
       },
       {
          name: t("homepage.parkSetup.obstacles.items.3.name"),
@@ -122,7 +123,7 @@ export function getObstacles(t: TFunction): Obstacle[] {
          alt: t("homepage.parkSetup.obstacles.items.3.alt"),
          level: t("homepage.parkSetup.obstacles.items.3.level"),
          img: "https://images.unsplash.com/photo-1659102754393-5874ccae3aba?w=600&h=400&fit=crop&auto=format",
-         levelColor: "bg-orange-100 text-orange-700",
+         levelVariant: "dark",
       },
    ];
 }

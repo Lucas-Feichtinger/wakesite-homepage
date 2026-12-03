@@ -5,7 +5,7 @@ export function getErrorMessage(error: unknown, fallback: string): string {
       const data = error.response?.data as
          | { message?: string; error?: string }
          | undefined;
-      return data?.message ?? data?.error ?? error.message ?? fallback;
+      return data?.message ?? data?.error ?? fallback;
    }
 
    if (error instanceof Error) {

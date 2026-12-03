@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
+import { Badge } from "../../../../components/ui";
+import { cn } from "../../../../utils/cn";
 import type { CalendarDay } from "../../models/calendar-types";
 import { toIsoDate } from "../../../../utils/util-functions";
+import { GRID_COLS } from "./calendar-layout";
 
 type Props = {
    weekDays: CalendarDay[];
@@ -18,9 +21,12 @@ export function CalendarHeader({
 
    return (
       <>
-         <div className="shrink-0 hidden lg:grid grid-cols-[90px_repeat(7,minmax(140px,1fr))] border-b border-border bg-secondary/40">
-            <div className="border-r border-border p-3">
-               <span className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
+         <div
+            className="xl:sticky xl:top-0 z-10 hidden shrink-0 border-b-2 border-line bg-secondary lg:grid"
+            style={{ gridTemplateColumns: GRID_COLS }}
+         >
+            <div className="flex items-center border-r border-border px-2 py-2">
+               <span className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   {t("booking.calendar.time")}
                </span>
             </div>
@@ -30,58 +36,59 @@ export function CalendarHeader({
                return (
                   <div
                      key={day.isoDate}
-                     className="border-r border-border p-3 text-center last:border-r-0"
+                     className={cn(
+                        "flex min-w-0 flex-col items-center gap-0.5 border-r border-border px-1 py-2 text-center last:border-r-0",
+                        isToday && "bg-card",
+                     )}
                   >
-                     <div
-                        className={`text-xs font-bold uppercase ${isToday ? "text-primary" : "text-muted-foreground"}`}
-                     >
+                     <div className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         {day.short}
                      </div>
-                     <div
-                        className={`font-display text-lg font-black ${isToday ? "text-primary" : "text-foreground"}`}
-                     >
+                     <div className="font-display text-lg font-black tabular-nums text-foreground">
                         {day.label}
                      </div>
                      {isToday && (
-                        <div className="text-[9px] font-bold text-primary">
+                        <Badge variant="accent">
                            {t("booking.calendar.today")}
-                        </div>
+                        </Badge>
                      )}
                   </div>
                );
             })}
          </div>
 
-         <div className="shrink-0 lg:hidden flex gap-2 overflow-x-auto border-b border-border bg-secondary/40 px-3 py-3">
+         <div className="flex shrink-0 gap-2 overflow-x-auto border-b-2 border-line bg-secondary px-3 py-3 lg:hidden">
             {weekDays.map((day, index) => {
                const isToday = day.isoDate === todayIso;
                const isActive = index === activeDayIndex;
                return (
                   <button
                      key={day.isoDate}
+                     type="button"
                      onClick={() => onSelectDay(index)}
-                     className={`flex shrink-0 flex-col items-center gap-0.5 rounded-xl border px-3 py-2 min-w-13.5 transition-colors ${
+                     aria-pressed={isActive}
+                     className={cn(
+                        "flex min-h-11 min-w-14 shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-none border-2 border-line px-3 py-1.5 focus-ring motion-safe:transition-colors",
                         isActive
-                           ? "border-primary bg-primary text-white"
-                           : "border-border bg-white text-foreground"
-                     }`}
+                           ? "bg-primary text-primary-foreground"
+                           : "bg-card text-foreground hover:bg-muted",
+                     )}
                   >
                      <span
-                        className={`text-xs font-bold uppercase ${
-                           isActive ? "text-white/80" : "text-muted-foreground"
-                        }`}
+                        className={cn(
+                           "font-display text-xs font-bold uppercase tracking-wide",
+                           !isActive && "text-muted-foreground",
+                        )}
                      >
                         {day.short}
                      </span>
-                     <span className="font-display text-base font-black">
+                     <span className="font-display text-base font-black tabular-nums">
                         {day.label}
                      </span>
                      {isToday && (
-                        <span
-                           className={`text-[8px] font-bold ${isActive ? "text-white/80" : "text-primary"}`}
-                        >
+                        <Badge variant="accent">
                            {t("booking.calendar.today")}
-                        </span>
+                        </Badge>
                      )}
                   </button>
                );

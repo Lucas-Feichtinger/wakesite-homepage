@@ -16,6 +16,7 @@ import { Button, Container, Logo } from "../components/ui";
 import { cn } from "../utils/cn";
 import { accountApi } from "../pages/account/account-api";
 import { languageOptions } from "./language-options";
+import { useChangeLanguage } from "../utils/use-change-language";
 
 const NAV_LINKS_KEYS = [
    { key: "header.about", href: "/#about" },
@@ -75,17 +76,9 @@ export default function Header() {
    const { user, logout } = useAuth();
 
    const { t, i18n } = useTranslation();
+   const handleLanguageChange = useChangeLanguage();
 
-   function handleLanguageChange(code: string) {
-      i18n.changeLanguage(code);
-      if (user) {
-         accountApi.updateLanguage(code).catch(() => {
-            // Non-critical: the UI already reflects the new language.
-         });
-      }
-   }
-
-   const isBooking = pathname === "/booking";
+   const isBooking = pathname.startsWith("/book");
    const isLogin = pathname === "/login";
    const isAccount = pathname === "/account";
    const isSubPage = isBooking || isLogin || isAccount;
@@ -156,7 +149,8 @@ export default function Header() {
                   />
                </Link>
 
-               <ul className="hidden md:flex justify-center gap-6 text-sm font-semibold text-foreground/70 flex-1">
+               {/* Desktop nav starts at lg: nav, language switch, login and Book button don't fit at md. */}
+               <ul className="hidden lg:flex justify-center gap-6 text-sm font-semibold text-foreground/70 flex-1">
                   {NAV_LINKS_KEYS.map(({ key, href }) => (
                      <li key={key}>
                         <HashLink
@@ -170,7 +164,7 @@ export default function Header() {
                </ul>
 
                {/* Right side: user/login + book */}
-               <div className="hidden md:flex items-center gap-3 shrink-0">
+               <div className="hidden lg:flex items-center gap-3 shrink-0">
                   <LanguageSwitcher
                      current={i18n.language}
                      onChange={handleLanguageChange}
@@ -213,7 +207,7 @@ export default function Header() {
                                     className="flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
                                  >
                                     <LayoutDashboard className="w-4 h-4 text-muted-foreground" />{" "}
-                                    Admin Panel
+                                    {t("header.adminPanel")}
                                  </Link>
                               )}
                               <button
@@ -247,8 +241,10 @@ export default function Header() {
                {/* Mobile toggle */}
                <button
                   onClick={() => setMenuOpen(!menuOpen)}
-                  className="md:hidden p-2 text-primary"
-                  aria-label="Toggle menu"
+                  className="lg:hidden p-2 text-primary"
+                  aria-label={t("header.toggleMenu")}
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-menu"
                >
                   {menuOpen ? (
                      <X className="w-6 h-6" />
@@ -260,7 +256,7 @@ export default function Header() {
 
             {/* Mobile menu */}
             {menuOpen && (
-               <div className="md:hidden bg-white border-t border-border px-5 py-4 flex flex-col gap-3">
+               <div id="mobile-menu" className="lg:hidden bg-white border-t border-border px-5 py-4 flex flex-col gap-3">
                   {isSubPage ? (
                      <Link
                         to="/"
@@ -297,7 +293,7 @@ export default function Header() {
                               className="flex items-center gap-2 text-base font-semibold text-foreground/80 hover:text-primary"
                               onClick={() => setMenuOpen(false)}
                            >
-                              <LayoutDashboard className="w-4 h-4" /> Admin
+                              <LayoutDashboard className="w-4 h-4" /> {t("header.adminPanel")}
                               Panel
                            </Link>
                         )}

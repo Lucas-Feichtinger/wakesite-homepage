@@ -29,13 +29,14 @@ function readPersistedUser(): AuthUser | null {
    const raw = localStorage.getItem("auth");
    if (!raw) return null;
 
-   const parsed = JSON.parse(raw) as AuthUser;
-   if (parsed.expiresAt <= Date.now()) {
-      localStorage.removeItem("auth");
-      return null;
+   try {
+      const parsed = JSON.parse(raw) as AuthUser;
+      if (parsed.expiresAt > Date.now()) return parsed;
+   } catch {
+      // corrupt value: treat as logged out
    }
-
-   return parsed;
+   localStorage.removeItem("auth");
+   return null;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

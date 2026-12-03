@@ -17,9 +17,12 @@
       "account": "Konto",
       "logout": "Abmelden",
       "login": "Anmelden",
-      "bookNow": "Jetzt buchen"
+      "bookNow": "Jetzt buchen",
+      "toggleMenu": "Menü umschalten",
+      "adminPanel": "Admin-Bereich"
    },
    "auth": {
+      "loading": "Wird geladen...",
       "login": {
          "title": "Anmelden",
          "subtitle": "Willkommen zurück zu deiner WakeSite!",
@@ -67,6 +70,7 @@
       }
    },
    "account": {
+      "loadFailed": "Die Daten konnten nicht geladen werden. Bitte versuche es später erneut.",
       "profile": {
          "title": "Profil",
          "email": "E-Mail",
@@ -135,6 +139,15 @@
       "copyright": "© 2026 by Wakeground"
    },
    "homepage": {
+      "newsletter": {
+         "headingLine1": "NEUE TIPPS UND",
+         "headingLine2": "SESSION-AKTIONEN",
+         "body": "Werde Teil von über 3.200 Ridern und Familien. Erhalte Trick-Tutorials, Saisonangebote und Hinweise zu Wochenend-Sessions direkt in dein Postfach.",
+         "emailLabel": "E-Mail-Adresse",
+         "placeholder": "deine@email.at",
+         "submit": "Crew beitreten",
+         "success": "Du bist dabei! Wir sehen uns am Wasser."
+      },
       "hero": {
          "imageAlt": "Wakeboarder springt auf einem sonnigen See über die Welle",
          "label": "Seeleben · Für jedes Alter · Für jedes Level",
@@ -194,6 +207,9 @@
          "description": "Ob den ganzen Tag, für drei Stunden oder mit Prioritätsstart – wir haben das passende Angebot für dich.",
          "bookNow": "Jetzt buchen",
          "startingAt": "Ab",
+         "loading": "Preise werden geladen",
+         "loadError": "Preise konnten nicht geladen werden",
+         "loadErrorFallback": "Preise konnten nicht geladen werden.",
          "viewFullList": "Gesamte Preisliste anzeigen",
          "hideFullList": "Preisliste ausblenden",
          "ticket": "Ticket",
@@ -412,6 +428,9 @@
       },
       "newsEvents": {
          "label": "News & Events",
+         "loading": "News und Events werden geladen",
+         "loadError": "News und Events konnten nicht geladen werden",
+         "loadErrorFallback": "News und Events konnten nicht geladen werden.",
          "title": "DAS ERWARTET DICH",
          "description": "Season-Updates, besondere Abende und Camp-Termine – alles, was am See los ist."
       },
@@ -454,13 +473,13 @@
          "ownBoardSub": "Selbst mitbringen",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
-         "surchargeSub": "+€{{price}} Aufpreis",
+         "surchargeSub": "+{{price}} Aufpreis",
          "wetsuit": "Neoprenanzug",
-         "wetsuitSub": "+€{{price}} - Alle Größen verfügbar",
+         "wetsuitSub": "+{{price}} - Alle Größen verfügbar",
          "coaching": "Coaching",
-         "coachingSub": "+€{{price}} - Persönlicher Trainer",
+         "coachingSub": "+{{price}} - Persönlicher Trainer",
          "foil": "Foil",
-         "foilSub": "+€{{price}} Aufpreis"
+         "foilSub": "+{{price}} Aufpreis"
       },
       "ticketType": {
          "title": "Ticket-Typ",
@@ -563,11 +582,11 @@
          "ownBoardSub": "Selbst mitbringen",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
-         "surcharge": "+€{{price}} Aufpreis",
+         "surcharge": "+{{price}} Aufpreis",
          "wetsuit": "Neoprenanzug",
-         "wetsuitSub": "+€{{price}} · Alle Größen verfügbar",
+         "wetsuitSub": "+{{price}} · Alle Größen verfügbar",
          "coaching": "Coaching",
-         "coachingSub": "+€{{price}} · Persönlicher Trainer"
+         "coachingSub": "+{{price}} · Persönlicher Trainer"
       },
       "ticketGearCard": {
          "ticketLabel": "Ticket {{index}}",
@@ -578,6 +597,7 @@
          "step": "Schritt 2 von 2 · Buchungsdetails",
          "loading": "Wird geladen...",
          "notFound": "Session nicht gefunden.",
+         "loadError": "Die Session konnte nicht geladen werden.",
          "confirmedMessage": "Du hast dir Plätze in dieser Session gesichert.",
          "date": "Datum",
          "time": "Uhrzeit",
@@ -602,7 +622,14 @@
             "camp": "Sommer Camp"
          },
          "allSessions": "Alle Sessions",
+         "prevWeek": "Vorherige Woche",
+         "nextWeek": "Nächste Woche",
          "sessionsLoading": "Sessions werden geladen...",
+         "loadErrorTitle": "Sessions konnten nicht geladen werden",
+         "loadErrorText": "Beim Laden des Kalenders ist etwas schiefgelaufen. Bitte versuche es erneut.",
+         "retry": "Erneut versuchen",
+         "filterLabel": "Nach Session-Typ filtern",
+         "sessionAria": "{{title}}, {{time}}, {{status}}, {{booked}} von {{capacity}} gebucht",
          "calendarTab": "Kalender",
          "rentalTab": "Lift mieten",
          "anyDay": "Beliebiger Tag",
@@ -612,6 +639,9 @@
          "heroDescription": "Wähle einen freien Slot im Kalender oder miete dir deinen eigenen Lift.",
          "time": "Zeit",
          "today": "Heute",
+         "rentalPrevMonth": "Vorheriger Monat",
+         "rentalNextMonth": "Nächster Monat",
+         "legendLabel": "Status-Legende",
          "quickAccess": "Schnellzugriff",
          "statusAvailable": "Frei",
          "statusPartial": "Fast voll",
@@ -677,6 +707,7 @@
       "liftRental": {
          "title": "PRIVATE",
          "titleHighlight": "LIFT-MIETE",
+         "priceLoadError": "Die Preise konnten nicht geladen werden. Bitte versuche es später erneut.",
          "startTimeRequired": "Bitte wähle eine Startzeit.",
          "confirmedMessage": "Der Lift ist exklusiv für deine Gruppe von {{count}} Personen reserviert.",
          "groupSizeValue": "{{count}} Personen",
@@ -703,5 +734,6 @@
       "description": "Es ist ein unerwarteter Fehler aufgetreten. Lade die Seite neu oder gehe zurück zur Startseite.",
       "retry": "Seite neu laden",
       "backHome": "Zurück zur Startseite"
-   }
+   },
+   "accessDenied": "Zugriff verweigert"
 }

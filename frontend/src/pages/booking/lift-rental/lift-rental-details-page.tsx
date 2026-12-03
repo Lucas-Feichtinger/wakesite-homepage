@@ -4,10 +4,9 @@ import { Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { bookingSessionApi } from "../booking-api";
 import type { HourAvailability } from "../booking-dto";
-import { pricesApi } from "../../homepage/prices/prices-api";
-import type { PriceResponse } from "../../homepage/prices/prices-dto";
+import { usePriceCatalog } from "../use-price-catalog";
 import { useAuth } from "../../authentication/auth-context";
-import { Container } from "../../../components/ui";
+import { Card, Container } from "../../../components/ui";
 import { AuthRequiredCard } from "../components/auth-required-card";
 import { BookingConfirmation } from "../components/booking-confirmation";
 import { BookingPricePreview } from "../components/booking-price-preview";
@@ -19,6 +18,7 @@ import { RentalTimePicker } from "./components/rental-time-picker";
 import type { AppliedCoupon } from "../components/coupon-code-field";
 import { useAddonPrices } from "../booking-details/use-addon-prices";
 import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
+import { dateLocale as getDateLocale } from "../../../utils/util-functions";
 
 const MAX_RENTAL_TICKETS = 6;
 
@@ -33,7 +33,7 @@ function toLocalDateTime(isoDate: string, hour: number) {
 
 export default function LiftRentalDetailsPage() {
    const { t, i18n } = useTranslation();
-   const dateLocale = i18n.language.startsWith("de") ? "de-AT" : "en-US";
+   const dateLocale = getDateLocale(i18n.language);
    const location = useLocation();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
@@ -45,31 +45,21 @@ export default function LiftRentalDetailsPage() {
    const [startHour, setStartHour] = useState<number | null>(null);
    const [duration, setDuration] = useState(1);
 
-   const [rentalPrice, setRentalPrice] = useState<PriceResponse | null>(null);
+   const { prices, loading: loadingPrices, error: priceError } =
+      usePriceCatalog();
+   const rentalPrice = prices.find((p) => p.code === "RENTAL") ?? null;
+   const priceLoadFailed =
+      !loadingPrices && (priceError !== null || rentalPrice === null);
 
    const [liftPreference, setLiftPreference] = useState<LiftPref>("regular");
-   const {
-      pool,
-      ownBoardCount,
-      adultCount,
-      setTicketCount,
-      adjustChildCount,
-      adjustBoard,
-      adjustOwnBoard,
-      adjustWetsuit,
-      adjustCoaching,
-      adjustFoil,
-   } = useEquipmentPool(MAX_RENTAL_TICKETS);
+   const equipment = useEquipmentPool(MAX_RENTAL_TICKETS);
+   const { pool, ownBoardCount } = equipment;
    const [submitting, setSubmitting] = useState(false);
    const [error, setError] = useState("");
    const [confirmed, setConfirmed] = useState(false);
    const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
       null,
    );
-   const [couponAmounts, setCouponAmounts] = useState({
-      ticketAmount: 0,
-      orderTotal: 0,
-   });
    const addonPrices = useAddonPrices();
 
    useEffect(() => {
@@ -95,24 +85,6 @@ export default function LiftRentalDetailsPage() {
       };
    }, [date]);
 
-   useEffect(() => {
-      let active = true;
-
-      pricesApi
-         .get()
-         .then((items) => {
-            if (!active) return;
-            setRentalPrice(items.find((p) => p.code === "RENTAL") ?? null);
-         })
-         .catch(() => {
-            /* description is a nice-to-have, fail silently */
-         });
-
-      return () => {
-         active = false;
-      };
-   }, []);
-
    const maxDurationFromStart = useMemo(() => {
       if (startHour === null) return 0;
 
@@ -134,7 +106,7 @@ export default function LiftRentalDetailsPage() {
 
    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
       event.preventDefault();
-      if (!date) return;
+      if (!date || priceLoadFailed) return;
       if (startHour === null) {
          setError(t("booking.liftRental.startTimeRequired"));
          return;
@@ -152,10 +124,6 @@ export default function LiftRentalDetailsPage() {
             liftPreference,
             tickets: buildTicketRequests(pool, ownBoardCount),
             couponCode: appliedCoupon?.code,
-            ticketAmount: appliedCoupon
-               ? couponAmounts.ticketAmount
-               : undefined,
-            orderTotal: appliedCoupon ? couponAmounts.orderTotal : undefined,
          });
          setConfirmed(true);
       } catch (err) {
@@ -216,7 +184,7 @@ export default function LiftRentalDetailsPage() {
    );
 
    return (
-      <main className="min-h-screen pb-16 bg-background">
+      <div className="min-h-screen pb-16 bg-background">
          <CheckoutHero
             step={t("booking.detailsPage.step")}
             title={
@@ -269,6 +237,12 @@ export default function LiftRentalDetailsPage() {
                <AuthRequiredCard
                   message={t("booking.liftRental.authRequiredMessage")}
                />
+            ) : priceLoadFailed ? (
+               <Card className="p-5">
+                  <p role="alert" className="text-sm text-red-600">
+                     {t("booking.liftRental.priceLoadError")}
+                  </p>
+               </Card>
             ) : (
                <>
                   <BookingPricePreview
@@ -283,19 +257,7 @@ export default function LiftRentalDetailsPage() {
                            onDurationChange={setDuration}
                         />
                      }
-                     equipment={{
-                        pool,
-                        ownBoardCount,
-                        adultCount,
-                        maxTicketCount: MAX_RENTAL_TICKETS,
-                        setTicketCount,
-                        adjustChildCount,
-                        adjustBoard,
-                        adjustOwnBoard,
-                        adjustWetsuit,
-                        adjustCoaching,
-                        adjustFoil,
-                     }}
+                     equipment={equipment}
                      liftPreference={liftPreference}
                      onLiftPreferenceChange={setLiftPreference}
                      description={rentalPrice?.description}
@@ -304,14 +266,11 @@ export default function LiftRentalDetailsPage() {
                      submitLabel={t("booking.liftRental.confirmRental")}
                      error={error}
                      onSubmit={handleSubmit}
-                     onCouponApplied={(coupon, amounts) => {
-                        setAppliedCoupon(coupon);
-                        setCouponAmounts(amounts);
-                     }}
+                     onCouponApplied={setAppliedCoupon}
                   />
                </>
             )}
          </Container>
-      </main>
+      </div>
    );
 }

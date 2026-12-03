@@ -3,6 +3,7 @@ import { bookingSessionApi } from "../../booking/booking-api";
 import type { SessionCalendarEntry } from "../../booking/models/session-calendar-entry";
 import type { SessionCreateRequest, SessionUpdateRequest } from "../../booking/booking-dto";
 import { toIsoDate } from "../../../utils/util-functions";
+import { layoutWeekSessions } from "../../booking/calendar/session-layout";
 
 export const START_HOUR = 8;
 export const END_HOUR = 21;
@@ -201,96 +202,10 @@ export function useAdminCalendar(rangeStart: Date, rangeEnd: Date) {
       });
    }, []);
 
-   const positionedSessions = useMemo(() => {
-      return sessions.flatMap((session) => {
-         const start = new Date(session.startTime);
-         const end = new Date(session.endTime);
-
-         const startMinutes = start.getHours() * 60 + start.getMinutes();
-         const endMinutes = end.getHours() * 60 + end.getMinutes();
-         const gridStartMinutes = START_HOUR * 60;
-         const rowMinutes = 60;
-
-         const startRow = Math.max(
-            1,
-            Math.floor((startMinutes - gridStartMinutes) / rowMinutes) + 1,
-         );
-         const rowSpan = Math.max(1, Math.ceil((endMinutes - startMinutes) / rowMinutes));
-
-         const isMultiDay = toIsoDate(start) !== toIsoDate(end);
-         if (!isMultiDay) {
-            const dayIndex = weekDays.findIndex((day) => day.isoDate === toIsoDate(start));
-            if (dayIndex < 0) return [];
-            return [{ ...session, dayIndex, startRow, rowSpan, laneIndex: 0, laneCount: 1 }];
-         }
-
-         const dayIsoDates: string[] = [];
-         for (
-            let day = new Date(start);
-            toIsoDate(day) <= toIsoDate(end);
-            day.setDate(day.getDate() + 1)
-         ) {
-            dayIsoDates.push(toIsoDate(day));
-         }
-         return dayIsoDates.flatMap((isoDate) => {
-            const dayIndex = weekDays.findIndex((day) => day.isoDate === isoDate);
-            if (dayIndex < 0) return [];
-            return [{ ...session, dayIndex, startRow, rowSpan, laneIndex: 0, laneCount: 1 }];
-         });
-      });
-   }, [sessions, weekDays]);
-
-   /** Sessions overlapping on the same day/hours get side-by-side lanes instead of hiding each other. */
-   const layoutSessions = useMemo(() => {
-      const byDay = new Map<number, typeof positionedSessions>();
-      for (const session of positionedSessions) {
-         const bucket = byDay.get(session.dayIndex) ?? [];
-         bucket.push(session);
-         byDay.set(session.dayIndex, bucket);
-      }
-
-      const result: typeof positionedSessions = [];
-      for (const daySessions of byDay.values()) {
-         const sorted = [...daySessions].sort((a, b) => a.startRow - b.startRow);
-         let cluster: typeof sorted = [];
-         let clusterEnd = -Infinity;
-
-         const flushCluster = () => {
-            if (cluster.length === 0) return;
-            const laneEnds: number[] = [];
-            const lanes = new Map<(typeof cluster)[number], number>();
-            for (const s of cluster) {
-               let lane = laneEnds.findIndex((end) => end <= s.startRow);
-               if (lane === -1) {
-                  lane = laneEnds.length;
-                  laneEnds.push(s.startRow + s.rowSpan);
-               } else {
-                  laneEnds[lane] = s.startRow + s.rowSpan;
-               }
-               lanes.set(s, lane);
-            }
-            const laneCount = laneEnds.length;
-            for (const s of cluster) {
-               result.push({ ...s, laneIndex: lanes.get(s)!, laneCount });
-            }
-            cluster = [];
-         };
-
-         for (const s of sorted) {
-            if (cluster.length === 0 || s.startRow < clusterEnd) {
-               cluster.push(s);
-               clusterEnd = Math.max(clusterEnd, s.startRow + s.rowSpan);
-            } else {
-               flushCluster();
-               cluster.push(s);
-               clusterEnd = s.startRow + s.rowSpan;
-            }
-         }
-         flushCluster();
-      }
-
-      return result;
-   }, [positionedSessions]);
+   const layoutSessions = useMemo(
+      () => layoutWeekSessions(sessions, weekDays.map((d) => d.isoDate), START_HOUR),
+      [sessions, weekDays],
+   );
 
    return {
       sessions,

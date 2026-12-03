@@ -45,8 +45,6 @@ export type SessionBookingRequest = {
    exclusive?: boolean;
    tickets?: TicketGearRequest[];
    couponCode?: string;
-   ticketAmount?: number;
-   orderTotal?: number;
 };
 
 export type LiftRentalRequest = {
@@ -57,8 +55,6 @@ export type LiftRentalRequest = {
    liftPreference?: "regular" | "pro";
    tickets: TicketGearRequest[];
    couponCode?: string;
-   ticketAmount?: number;
-   orderTotal?: number;
 };
 
 export type HourAvailability = {

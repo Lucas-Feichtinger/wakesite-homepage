@@ -21,4 +21,11 @@ i18n
          escapeValue: false,
       },
    });
+
+const syncHtmlLang = (lng: string) => {
+   document.documentElement.lang = lng.split("-")[0];
+};
+syncHtmlLang(i18n.resolvedLanguage ?? i18n.language ?? "en");
+i18n.on("languageChanged", syncHtmlLang);
+
 export default i18n;

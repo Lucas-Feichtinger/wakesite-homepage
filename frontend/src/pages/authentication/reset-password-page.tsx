@@ -100,10 +100,12 @@ export default function ResetPasswordPage() {
                   type="submit"
                   rounded="xl"
                   disabled={loading}
-                  className="w-full py-3.5 text-sm disabled:opacity-60"
+                  aria-busy={loading}
+                  full
+                  className="py-3.5 text-sm"
                >
                   {loading ? (
-                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                     <span className="w-4 h-4 border-2 border-current/40 border-t-current rounded-full animate-spin" />
                   ) : (
                      <>
                         {t("auth.resetPassword.submit")}

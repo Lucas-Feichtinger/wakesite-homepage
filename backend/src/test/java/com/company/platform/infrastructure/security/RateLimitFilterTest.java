@@ -2,6 +2,7 @@ package com.company.platform.infrastructure.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,6 +20,7 @@ import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
 
 import io.micronaut.core.async.publisher.Publishers;
+import io.micronaut.http.HttpHeaders;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
@@ -35,7 +37,7 @@ class RateLimitFilterTest {
 
     @BeforeEach
     void setUp() {
-        rateLimitFilter = new RateLimitFilter();
+        rateLimitFilter = new RateLimitFilter(false);
     }
 
     private HttpRequest<?> request(String ip, String path) {
@@ -125,5 +127,78 @@ class RateLimitFilterTest {
 
         assertEquals(HttpStatus.TOO_MANY_REQUESTS, loginBlocked.status());
         assertEquals(HttpStatus.OK, registerAllowed.status());
+    }
+
+    private HttpRequest<?> requestWithForwardedFor(String remoteIp, String path, String forwardedFor) {
+        HttpRequest<?> request = org.mockito.Mockito.mock(HttpRequest.class);
+        HttpHeaders headers = org.mockito.Mockito.mock(HttpHeaders.class);
+        lenient().when(headers.get("X-Forwarded-For")).thenReturn(forwardedFor);
+        lenient().when(request.getHeaders()).thenReturn(headers);
+        lenient().when(request.getRemoteAddress()).thenReturn(new InetSocketAddress(remoteIp, 12345));
+        lenient().when(request.getPath()).thenReturn(path);
+        return request;
+    }
+
+    private void exhaust(RateLimitFilter filter, HttpRequest<?> request) {
+        for (int i = 0; i < 10; i++) {
+            block(filter.doFilter(request, chain));
+        }
+    }
+
+    // ---- B11 ----
+
+    @Test
+    void trustForwardedFor_usesLastEntry() {
+        RateLimitFilter filter = new RateLimitFilter(true);
+        when(chain.proceed(any())).thenReturn(Publishers.just(HttpResponse.ok()));
+        exhaust(filter, requestWithForwardedFor("10.0.0.9", "/login", "1.1.1.1, 9.9.9.9"));
+
+        // same last hop, different (client-controlled) first hop -> same bucket
+        MutableHttpResponse<?> sameLast = block(filter.doFilter(
+                requestWithForwardedFor("10.0.0.9", "/login", "2.2.2.2, 9.9.9.9"), chain));
+        // different last hop -> own bucket
+        MutableHttpResponse<?> otherLast = block(filter.doFilter(
+                requestWithForwardedFor("10.0.0.9", "/login", "1.1.1.1, 8.8.8.8"), chain));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, sameLast.status());
+        assertEquals(HttpStatus.OK, otherLast.status());
+    }
+
+    @Test
+    void trustForwardedFor_withoutHeader_fallsBackToRemoteAddress() {
+        RateLimitFilter filter = new RateLimitFilter(true);
+        when(chain.proceed(any())).thenReturn(Publishers.just(HttpResponse.ok()));
+        exhaust(filter, requestWithForwardedFor("10.0.0.10", "/login", null));
+
+        MutableHttpResponse<?> blocked = block(filter.doFilter(
+                requestWithForwardedFor("10.0.0.10", "/login", " "), chain));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, blocked.status());
+    }
+
+    @Test
+    void doNotTrustForwardedFor_ignoresHeader() {
+        RateLimitFilter filter = new RateLimitFilter(false);
+        when(chain.proceed(any())).thenReturn(Publishers.just(HttpResponse.ok()));
+        exhaust(filter, requestWithForwardedFor("10.0.0.11", "/login", "1.1.1.1"));
+
+        // spoofed header must not give a fresh bucket
+        MutableHttpResponse<?> blocked = block(filter.doFilter(
+                requestWithForwardedFor("10.0.0.11", "/login", "3.3.3.3"), chain));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, blocked.status());
+    }
+
+    @Test
+    void couponPreview_isRateLimitedAcrossDifferentCodes() {
+        when(chain.proceed(any())).thenReturn(Publishers.just(HttpResponse.ok()));
+        for (int i = 0; i < 10; i++) {
+            block(rateLimitFilter.doFilter(request("10.0.0.12", "/coupons/CODE" + i + "/preview"), chain));
+        }
+
+        MutableHttpResponse<?> blocked = block(rateLimitFilter.doFilter(
+                request("10.0.0.12", "/coupons/ANOTHER/preview"), chain));
+
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, blocked.status());
     }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Plus } from "lucide-react";
 import { bookingSessionApi } from "../../booking/booking-api";
 import type { SessionCalendarEntry } from "../../booking/models/session-calendar-entry";
@@ -7,12 +7,19 @@ import AdminCalendarGrid from "./admin-calendar-grid";
 import SessionDetailPanel from "./session-detail-panel";
 import UpcomingSpecialSessions from "./upcoming-special-sessions";
 import ConfirmDialog from "../components/confirm-dialog";
-import { addDays, formatSessionDateRange, startOfWeek, toIsoDate } from "../../../utils/util-functions";
+import {
+   addDays,
+   dateLocale,
+   formatSessionDateRange,
+   startOfWeek,
+   toIsoDate,
+} from "../../../utils/util-functions";
+import i18n from "../../../utils/i18n";
 
 function formatWeekOption(weekStart: Date): string {
    const end = addDays(weekStart, 4);
    const format = (date: Date) =>
-      date.toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" });
+      date.toLocaleDateString(dateLocale(i18n.language), { day: "2-digit", month: "2-digit" });
    return `${format(weekStart)} – ${format(end)}`;
 }
 
@@ -48,10 +55,13 @@ export default function AdminCalendarPage() {
    const [copying, setCopying] = useState(false);
    const [copyMessage, setCopyMessage] = useState<string | null>(null);
 
-   useEffect(() => {
+   // Reset copy-menu state when the visible week changes (derived during render).
+   const [prevRangeStart, setPrevRangeStart] = useState(rangeStart);
+   if (prevRangeStart !== rangeStart) {
+      setPrevRangeStart(rangeStart);
       setTargetDate(toIsoDate(addDays(rangeStart, 7)));
       setCopyMessage(null);
-   }, [rangeStart]);
+   }
 
    const targetWeekStart = useMemo(
       () => startOfWeek(new Date(`${targetDate}T00:00:00`)),
@@ -260,6 +270,7 @@ export default function AdminCalendarPage() {
 
          {showPanel && (
             <SessionDetailPanel
+               key={selectedSession?.id ?? "new"}
                session={selectedSession}
                onClose={closePanel}
                onSaved={handleSaved}
@@ -274,6 +285,7 @@ export default function AdminCalendarPage() {
                detail={formatSessionDateRange(
                   pendingDeleteSession.startTime,
                   pendingDeleteSession.endTime,
+                  dateLocale(i18n.language),
                )}
                onCancel={() => setPendingDeleteSession(null)}
                onConfirm={() => {

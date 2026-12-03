@@ -12,7 +12,6 @@
       "Bash(node *)",
       "Bash(./gradlew.bat flywayMigrate -q)",
       "Bash(timeout 45 ./gradlew.bat run)",
-      "Bash(PGPASSWORD=$\\(grep -oP \"\\(?<=password=\\).*\" src/main/resources/application.properties 2>/dev/null\\) psql -h localhost -U postgres -d wakesite_homepage -c \"select name, price, highlight, sold_out from prices order by sort_order;\")",
       "Bash(PGPASSWORD=1234 /c/Program Files/PostgreSQL/18/bin/psql *)",
       "Bash(npx vite *)",
       "Bash(curl -s http://localhost:8080/prices)",
@@ -54,9 +53,9 @@
       "Bash(powershell -NoProfile -Command \"Stop-Process -Id 7288 -Force\")",
       "Bash(powershell -NoProfile -Command \"Stop-Process -Id 1148 -Force\")",
       "Bash(xargs grep -L \"useTranslation\")",
-      "Bash(grep -rn '\"[A-Z\u00c4\u00d6\u00dc][a-z\u00e4\u00f6\u00fc\u00df].\\\\{2,\\\\}\"' src/pages/booking --include=\"*.tsx\" --include=\"*.ts\")",
+      "Bash(grep -rn '\"[A-ZÄÖÜ][a-zäöüß].\\\\{2,\\\\}\"' src/pages/booking --include=\"*.tsx\" --include=\"*.ts\")",
       "Bash(xargs wc -l)",
-      "Bash(grep -rn '\"[A-Z\u00c4\u00d6\u00dc][a-z\u00e4\u00f6\u00fc\u00df].\\\\{3,\\\\}\"' src/components/ui src/layout --include=\"*.tsx\")",
+      "Bash(grep -rn '\"[A-ZÄÖÜ][a-zäöüß].\\\\{3,\\\\}\"' src/components/ui src/layout --include=\"*.tsx\")",
       "Bash(powershell -NoProfile -Command \"Stop-Process -Id 14164 -Force\")",
       "Bash(powershell -Command \"Get-CimInstance Win32_Process -Filter 'ProcessId=11552' | Select-Object ProcessId,Name,CommandLine | Format-List\")",
       "Bash(./gradlew compileJava -q)",
@@ -117,7 +116,6 @@
       "Bash(command -v python3)",
       "Bash(ssh-keygen -y -f 'C:\\\\Users\\\\Lucas/.ssh/id_ed25519' -P '')",
       "Bash(ssh-keygen *)",
-      "Bash(grep -oE '\\\\$\\\\{[A-Z_]+\\(:[^}]*\\)?\\\\}' backend/src/main/resources/application.properties)",
       "Bash(./gradlew bootRun -q)",
       "Bash(tee /c/Users/Lucas/AppData/Local/Temp/claude/C--Users-Lucas-Desktop-wakesite-homepage/dbaf9c40-52ef-4175-acd1-c386b85d8dfd/scratchpad/backend.log)",
       "Bash(./gradlew tasks *)",
@@ -184,18 +182,41 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/Lucas/.local/bin/headroom.EXE wrap selfheal --marker headroom-wrap-selfheal",
-            "timeout": 10
+            "command": "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
           }
         ]
       }
     ]
   },
-  "env": {
-    "ANTHROPIC_BASE_URL": "http://127.0.0.1:8787"
-  }
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
 }

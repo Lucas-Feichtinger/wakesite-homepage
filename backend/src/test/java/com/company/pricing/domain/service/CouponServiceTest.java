@@ -46,7 +46,8 @@ class CouponServiceTest {
 
     @BeforeEach
     void setUp() {
-        couponService = new CouponService(couponRepository, couponRedemptionRepository, authenticationRepository);
+        couponService = new CouponService(couponRepository, couponRedemptionRepository,
+                new com.company.authentication.domain.service.AccountService(authenticationRepository, null));
     }
 
     private Coupon vipCoupon() {
@@ -220,5 +221,33 @@ class CouponServiceTest {
 
         assertEquals(1, result.size());
         assertEquals("VIP-ABC123", result.get(0).code());
+    }
+
+    // ---- B2a: non-ACTIVE coupons are rejected with 409 ----
+
+    @Test
+    void preview_nonActiveCoupon_throwsConflict() {
+        Coupon coupon = vipCoupon();
+        coupon.setStatus("EXHAUSTED");
+        when(couponRepository.findByCode("VIP-ABC123")).thenReturn(Optional.of(coupon));
+
+        HttpStatusException ex = assertThrows(HttpStatusException.class,
+                () -> couponService.preview("VIP-ABC123", new BigDecimal("100.00"), new BigDecimal("100.00")));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    @Test
+    void redeem_nonActiveCoupon_throwsConflictAndRecordsNothing() {
+        Coupon coupon = balanceCoupon(new BigDecimal("50.00"));
+        coupon.setStatus("CANCELLED");
+        when(couponRepository.findByCode("GUT-XYZ789")).thenReturn(Optional.of(coupon));
+
+        HttpStatusException ex = assertThrows(HttpStatusException.class,
+                () -> couponService.redeem("GUT-XYZ789", new BigDecimal("30.00"), new BigDecimal("30.00"), UUID.randomUUID()));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verify(couponRedemptionRepository, never()).save(any());
+        verify(couponRepository, never()).update(any());
     }
 }

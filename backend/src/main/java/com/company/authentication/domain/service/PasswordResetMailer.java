@@ -1,8 +1,8 @@
 package com.company.authentication.domain.service;
 
 import com.company.authentication.domain.model.User;
-import com.company.booking.domain.service.EmailMessage;
-import com.company.booking.domain.service.EmailService;
+import com.company.platform.domain.service.EmailMessage;
+import com.company.platform.domain.service.EmailService;
 
 import jakarta.inject.Singleton;
 

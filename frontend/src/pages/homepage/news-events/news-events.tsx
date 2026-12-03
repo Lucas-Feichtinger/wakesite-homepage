@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
-import { Calendar } from "lucide-react";
+import { AlertTriangle, Calendar } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
-import { Card, Container, SectionHeader } from "../../../components/ui";
+import {
+   Card,
+   Container,
+   EmptyState,
+   SectionHeader,
+   Skeleton,
+} from "../../../components/ui";
+import { dateLocale } from "../../../utils/util-functions";
 import { newsEventsApi } from "./news-events-api";
 import type { NewsEventResponse } from "./news-events-dto";
 
-function formatEventDate(isoDate: string) {
-   return new Date(isoDate).toLocaleDateString("de-AT", {
+function formatEventDate(isoDate: string, locale: string) {
+   return new Date(isoDate).toLocaleDateString(locale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -15,7 +22,7 @@ function formatEventDate(isoDate: string) {
 }
 
 export default function NewsEvents() {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
    const [items, setItems] = useState<NewsEventResponse[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<string | null>(null);
@@ -33,7 +40,7 @@ export default function NewsEvents() {
                setError(
                   err instanceof Error
                      ? err.message
-                     : "Failed to load news & events",
+                     : "",
                );
             }
          })
@@ -46,7 +53,7 @@ export default function NewsEvents() {
       };
    }, []);
 
-   if (!loading && !error && items.length === 0) {
+   if (!loading && error === null && items.length === 0) {
       return null;
    }
 
@@ -63,11 +70,25 @@ export default function NewsEvents() {
             />
 
             {loading ? (
-               <div className="flex justify-center py-10">
-                  <span className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+               <div
+                  className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
+                  role="status"
+                  aria-busy="true"
+               >
+                  <span className="sr-only">{t("homepage.newsEvents.loading")}</span>
+                  {[0, 1, 2, 3].map((i) => (
+                     <Skeleton
+                        key={i}
+                        className="h-64 border-2 border-line"
+                     />
+                  ))}
                </div>
-            ) : error ? (
-               <p className="text-center text-red-600 text-sm">{error}</p>
+            ) : error !== null ? (
+               <EmptyState
+                  icon={<AlertTriangle className="h-7 w-7" />}
+                  title={t("homepage.newsEvents.loadError")}
+                  text={error || t("homepage.newsEvents.loadErrorFallback")}
+               />
             ) : (
                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {items.map((item) => (
@@ -75,7 +96,7 @@ export default function NewsEvents() {
                         key={item.id}
                         className="overflow-hidden p-0 flex flex-col"
                      >
-                        <div className="relative h-40">
+                        <div className="relative h-40 bg-muted">
                            <img
                               src={item.imageUrl}
                               alt={item.title}
@@ -83,11 +104,11 @@ export default function NewsEvents() {
                            />
                         </div>
                         <div className="p-5 flex flex-col gap-2 flex-1">
-                           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wide">
+                           <span className="inline-flex items-center gap-1.5 text-sm font-display font-bold text-primary uppercase tracking-wide tabular-nums">
                               <Calendar className="w-3.5 h-3.5" />
-                              {formatEventDate(item.eventDate)}
+                              {formatEventDate(item.eventDate, dateLocale(i18n.language))}
                            </span>
-                           <h3 className="font-bold text-foreground leading-snug">
+                           <h3 className="section-heading-sm leading-none">
                               {item.title}
                            </h3>
                            <p className="text-sm text-muted-foreground truncate">

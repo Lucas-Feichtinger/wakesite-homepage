@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatEuroAmount } from "../../../utils/currency";
 
 type Props = {
    total: number;
@@ -25,15 +26,15 @@ export function StickySubmitBar({
                <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   {t("booking.stickyBar.total")}
                </p>
-               <p className="font-display text-xl font-black text-accent leading-none">
-                  €{total}
+               <p className="font-display text-xl font-black text-primary leading-none">
+                  {formatEuroAmount(total)}
                </p>
             </div>
             <button
                type="submit"
                form={formId}
                disabled={submitting}
-               className="flex-1 bg-accent hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm shadow-[0_8px_20px_-6px_rgba(255,107,26,0.55)] transition-all disabled:opacity-60"
+               className="flex-1 bg-accent hover:bg-accent/85 text-accent-foreground border-2 border-line font-bold py-3 rounded-xl text-sm shadow-hard-sm transition-all disabled:opacity-60 disabled:shadow-none"
             >
                {submitting
                   ? t("booking.priceBreakdown.submitting")

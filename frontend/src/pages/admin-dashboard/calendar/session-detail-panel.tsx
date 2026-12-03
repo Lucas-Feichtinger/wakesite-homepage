@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
 import { bookingSessionApi } from "../../booking/booking-api";
 import ConfirmDialog from "../components/confirm-dialog";
-import { formatSessionDateRange } from "../../../utils/util-functions";
+import { AdminSidePanel } from "../components/admin-side-panel";
+import { AdminSelectField, AdminTextField } from "../components/admin-form-fields";
+import { addDays, dateLocale, formatSessionDateRange, toIsoDate } from "../../../utils/util-functions";
+import i18n from "../../../utils/i18n";
 import type {
    SessionCreateRequest,
    SessionUpdateRequest,
@@ -27,16 +29,7 @@ function getUpcomingMonday(): string {
 }
 
 function addDaysIso(isoDate: string, days: number): string {
-   const date = new Date(`${isoDate}T00:00:00`);
-   date.setDate(date.getDate() + days);
-   return toIsoDate(date);
-}
-
-function toIsoDate(date: Date): string {
-   const year = date.getFullYear();
-   const month = String(date.getMonth() + 1).padStart(2, "0");
-   const day = String(date.getDate()).padStart(2, "0");
-   return `${year}-${month}-${day}`;
+   return toIsoDate(addDays(new Date(`${isoDate}T00:00:00`), days));
 }
 
 function getNextFullHour(): string {
@@ -52,7 +45,7 @@ const DEFAULT_CAPACITY = 12;
 function formatWeekLabel(weekStart: string): string {
    const start = new Date(`${weekStart}T00:00:00`);
    const end = new Date(`${addDaysIso(weekStart, 4)}T00:00:00`);
-   const format = (date: Date) => date.toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" });
+   const format = (date: Date) => date.toLocaleDateString(dateLocale(i18n.language), { day: "2-digit", month: "2-digit" });
    return `${format(start)} – ${format(end)}`;
 }
 
@@ -173,15 +166,11 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
 
    return (
       <Fragment>
-      <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-         <div className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-               <h2 className="text-lg font-semibold">{isEdit ? "Edit session" : "New session"}</h2>
-               <button onClick={onClose} className="rounded p-1 hover:bg-gray-100">
-                  <X className="h-5 w-5" />
-               </button>
-            </div>
-
+      <AdminSidePanel
+         title={isEdit ? "Edit session" : "New session"}
+         onClose={onClose}
+         widthClass="max-w-md"
+      >
             {error && (
                <div className="mb-3 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {error}
@@ -189,91 +178,63 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
             )}
 
             <div className="flex flex-col gap-3">
-               <label className="flex flex-col gap-1 text-sm">
-                  Title
-                  <input
-                     className="rounded border border-gray-300 px-2 py-1.5"
-                     value={title}
-                     onChange={(e) => setTitle(e.target.value)}
-                  />
-               </label>
+               <AdminTextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
 
-               <label className="flex flex-col gap-1 text-sm">
-                  Type
-                  <select
-                     className="rounded border border-gray-300 px-2 py-1.5"
-                     value={sessionType}
-                     onChange={(e) => setSessionType(e.target.value as SessionType)}
-                  >
-                     <option value="SESSION">Session</option>
-                     <option value="RENTAL">Lift Rental</option>
-                     <option value="CAMP">Camp</option>
-                  </select>
-               </label>
+               <AdminSelectField
+                  label="Type"
+                  value={sessionType}
+                  onChange={setSessionType}
+                  options={[
+                     { value: "SESSION", label: "Session" },
+                     { value: "RENTAL", label: "Lift Rental" },
+                     { value: "CAMP", label: "Camp" },
+                  ]}
+               />
 
                {isCamp ? (
-                  <label className="flex flex-col gap-1 text-sm">
-                     Week
-                     <select
-                        className="rounded border border-gray-300 px-2 py-1.5"
-                        value={weekStart}
-                        onChange={(e) => setWeekStart(e.target.value)}
-                     >
-                        {weekOptions.map((week) => (
-                           <option key={week} value={week}>
-                              {formatWeekLabel(week)}
-                           </option>
-                        ))}
-                     </select>
-                  </label>
+                  <AdminSelectField
+                     label="Week"
+                     value={weekStart}
+                     onChange={setWeekStart}
+                     options={weekOptions.map((week) => ({ value: week, label: formatWeekLabel(week) }))}
+                  />
                ) : (
                   <>
-                     <label className="flex flex-col gap-1 text-sm">
-                        Start
-                        <input
-                           type="datetime-local"
-                           className="rounded border border-gray-300 px-2 py-1.5"
-                           value={startTime}
-                           onChange={(e) => setStartTime(e.target.value)}
-                        />
-                     </label>
-                     <label className="flex flex-col gap-1 text-sm">
-                        End (optional — defaults to 2 hours after start)
-                        <input
-                           type="datetime-local"
-                           className="rounded border border-gray-300 px-2 py-1.5"
-                           value={endTime}
-                           onChange={(e) => setEndTime(e.target.value)}
-                        />
-                     </label>
+                     <AdminTextField
+                        label="Start"
+                        type="datetime-local"
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
+                     />
+                     <AdminTextField
+                        label="End (optional — defaults to 2 hours after start)"
+                        type="datetime-local"
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                     />
                   </>
                )}
 
-               <label className="flex flex-col gap-1 text-sm">
-                  Open slots
-                  <input
-                     type="number"
-                     min={1}
-                     className="rounded border border-gray-300 px-2 py-1.5"
-                     value={capacity}
-                     onChange={(e) => setCapacity(Number(e.target.value))}
-                  />
-               </label>
+               <AdminTextField
+                  label="Open slots"
+                  type="number"
+                  min={1}
+                  value={capacity}
+                  onChange={(e) => setCapacity(Number(e.target.value))}
+               />
 
                {isEdit && (
-                  <label className="flex flex-col gap-1 text-sm">
-                     Status
-                     <select
-                        className="rounded border border-gray-300 px-2 py-1.5"
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value as typeof status)}
-                     >
-                        <option value="ACTIVE">Active</option>
-                        <option value="FULL">Full</option>
-                        <option value="CANCELLED">Cancelled</option>
-                        <option value="COMPLETED">Completed</option>
-                     </select>
-                  </label>
+                  <AdminSelectField
+                     label="Status"
+                     value={status}
+                     onChange={setStatus}
+                     options={[
+                        { value: "ACTIVE", label: "Active" },
+                        { value: "FULL", label: "Full" },
+                        { value: "CANCELLED", label: "Cancelled" },
+                        { value: "COMPLETED", label: "Completed" },
+                     ]}
+                  />
                )}
 
                <label className="flex items-center gap-2 text-sm">
@@ -350,14 +311,13 @@ export default function SessionDetailPanel({ session, onClose, onSaved, onDelete
                   )}
                </div>
             )}
-         </div>
-      </div>
+      </AdminSidePanel>
 
       {confirmingDelete && session && (
          <ConfirmDialog
             title="Delete session"
             message={`Delete "${session.title}"? This cannot be undone.`}
-            detail={formatSessionDateRange(session.startTime, session.endTime)}
+            detail={formatSessionDateRange(session.startTime, session.endTime, dateLocale(i18n.language))}
             onCancel={() => setConfirmingDelete(false)}
             onConfirm={() => {
                setConfirmingDelete(false);

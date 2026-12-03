@@ -6,7 +6,8 @@ import io.micronaut.transaction.annotation.Transactional;
 import jakarta.inject.Singleton;
 
 import com.company.authentication.domain.model.User;
-import com.company.authentication.domain.repository.AuthenticationRepository;
+import com.company.authentication.domain.service.AccountService;
+import com.company.booking.domain.service.TicketRules;
 import com.company.booking.interfaces.rest.dto.TicketGearRequest;
 import com.company.pricing.domain.model.Coupon;
 import com.company.pricing.domain.model.Product;
@@ -27,8 +28,6 @@ import java.util.UUID;
 @Singleton
 public class PriceOrderService {
 
-    private static final Set<String> VALID_TICKET_TYPES = Set.of("ADULT", "CHILD");
-    private static final Set<String> VALID_BOARD_CHOICES = Set.of("none", "beginner", "pro");
     private static final Set<Integer> VALID_COUPON_VALUES = Set.of(20, 50, 100);
     private static final int MAX_VIP_TICKET_QUANTITY = 6;
     private static final int MAX_TICKETS_PER_ORDER = 12;
@@ -36,35 +35,33 @@ public class PriceOrderService {
     private final ProductOrderRepository productOrderRepository;
     private final ProductOrderTicketRepository productOrderTicketRepository;
     private final ProductRepository productRepository;
-    private final AuthenticationRepository authenticationRepository;
+    private final AccountService accountService;
     private final CouponService couponService;
 
     public PriceOrderService(ProductOrderRepository productOrderRepository,
             ProductOrderTicketRepository productOrderTicketRepository,
             ProductRepository productRepository,
-            AuthenticationRepository authenticationRepository,
+            AccountService accountService,
             CouponService couponService) {
         this.productOrderRepository = productOrderRepository;
         this.productOrderTicketRepository = productOrderTicketRepository;
         this.productRepository = productRepository;
-        this.authenticationRepository = authenticationRepository;
+        this.accountService = accountService;
         this.couponService = couponService;
     }
 
     @Transactional
     public PriceOrderResponse create(String customerEmail, PriceOrderRequest request) {
         Product product = productRepository.findById(request.priceId())
+                .filter(p -> p.getDeletedAt() == null)
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Price not found."));
 
-        User customer = authenticationRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Account not found."));
+        User customer = accountService.getCurrentUser(customerEmail);
 
         if (request.quantity() != null && request.quantity() < 1) {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Quantity must be at least 1.");
         }
-        if (request.ticketType() != null && !VALID_TICKET_TYPES.contains(request.ticketType())) {
-            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid ticket type: " + request.ticketType());
-        }
+        TicketRules.requireValidTicketType(request.ticketType());
         if (request.couponValue() != null && !VALID_COUPON_VALUES.contains(request.couponValue())) {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid coupon value: " + request.couponValue());
         }
@@ -134,16 +131,7 @@ public class PriceOrderService {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST,
                     "An order can include at most " + MAX_TICKETS_PER_ORDER + " tickets.");
         }
-        for (TicketGearRequest ticket : tickets) {
-            String boardChoice = ticket.boardChoice();
-            if (boardChoice != null && !VALID_BOARD_CHOICES.contains(boardChoice)) {
-                throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid board choice: " + boardChoice);
-            }
-            String ticketType = ticket.ticketType();
-            if (ticketType != null && !VALID_TICKET_TYPES.contains(ticketType)) {
-                throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Invalid ticket type: " + ticketType);
-            }
-        }
+        TicketRules.validateGear(tickets);
     }
 
     private List<ProductOrderTicket> buildTicketEntities(UUID orderId, List<TicketGearRequest> tickets) {
@@ -153,9 +141,9 @@ public class PriceOrderService {
             ProductOrderTicket entity = new ProductOrderTicket();
             entity.setProductOrderId(orderId);
             entity.setTicketNumber(i + 1);
-            entity.setBoardChoice(gear.boardChoice() != null ? gear.boardChoice() : "none");
+            entity.setBoardChoice(TicketRules.boardChoice(gear));
             entity.setWetsuit(Boolean.TRUE.equals(gear.wetsuit()));
-            entity.setTicketType(gear.ticketType() != null ? gear.ticketType() : "ADULT");
+            entity.setTicketType(TicketRules.ticketType(gear));
             entity.setCreatedAt(LocalDateTime.now());
             ticketEntities.add(entity);
         }

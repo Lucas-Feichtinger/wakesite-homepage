@@ -21,6 +21,9 @@ const MIN_COUNT = 1;
  * paid category (Beginner) so every control stays a simple, always-valid +/- stepper.
  * `childCount` follows the same idea for ticket type — (derived) adult count is always
  * `ticketCount - childCount`, so Erwachsene/Kinder act as one 2-way split.
+ *
+ * The whole return value is passed as-is to `BookingPricePreview`'s `equipment` prop, so
+ * adding or renaming fields here changes that component's contract.
  */
 export function useEquipmentPool(maxCount: number) {
    const [pool, setPool] = useState<EquipmentPool>({
@@ -123,6 +126,7 @@ export function useEquipmentPool(maxCount: number) {
       pool,
       ownBoardCount,
       adultCount,
+      maxTicketCount: maxCount,
       setTicketCount,
       adjustChildCount,
       adjustBoard,

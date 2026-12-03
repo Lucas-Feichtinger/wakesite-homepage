@@ -65,4 +65,14 @@ public interface ScheduledSessionRepository extends CrudRepository<ScheduledSess
             )
       """)
   List<ScheduledSession> findExclusiveOverlapping(LocalDateTime start, LocalDateTime end);
+
+  /** Arbitrary app-wide key for pg_advisory_xact_lock serialising all booking/bookedCount writes. */
+  long BOOKING_WRITE_LOCK_KEY = 7_311_202_601L;
+
+  /**
+   * Serialises all booking writes (capacity check + bookedCount update) across requests. Transaction-scoped:
+   * must be called inside a transaction and is released automatically on commit/rollback.
+   */
+  @Query("SELECT 1 FROM pg_advisory_xact_lock(:key)")
+  Integer lockBookingWrites(long key);
 }

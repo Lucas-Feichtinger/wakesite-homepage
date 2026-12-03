@@ -14,7 +14,7 @@ import { parseEuroAmount } from "../../../utils/currency";
 import { buildAdultChildPricingRows } from "../booking-details/adult-child-pricing";
 import { useContactInfo } from "../use-contact-info";
 import { buildTicketRequests, useEquipmentPool } from "../use-equipment-pool";
-import { usePriceLookup } from "./use-price-lookup";
+import { usePriceCatalog } from "../use-price-catalog";
 import { PriceLoadGuard } from "./components/price-load-guard";
 
 const MAX_TICKETS = 12;
@@ -24,23 +24,12 @@ export default function PriorityBookingPage() {
    const { priceId } = useParams<{ priceId: string }>();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
-   const { price, loading, loadError } = usePriceLookup(
-      priceId,
-      t("booking.direct.loadErrorTicket"),
-   );
+   const { prices, loading, error: catalogError } = usePriceCatalog();
+   const price = prices.find((item) => item.id === priceId) ?? null;
+   const loadError = catalogError ?? t("booking.direct.loadErrorTicket");
 
-   const {
-      pool,
-      ownBoardCount,
-      adultCount,
-      setTicketCount,
-      adjustChildCount,
-      adjustBoard,
-      adjustOwnBoard,
-      adjustWetsuit,
-      adjustCoaching,
-      adjustFoil,
-   } = useEquipmentPool(MAX_TICKETS);
+   const equipment = useEquipmentPool(MAX_TICKETS);
+   const { pool, ownBoardCount, adultCount } = equipment;
    const [liftPreference, setLiftPreference] = useState<LiftPref>("regular");
    const [submitting, setSubmitting] = useState(false);
    const [error, setError] = useState("");
@@ -91,7 +80,7 @@ export default function PriorityBookingPage() {
             const showCheckout = user && !confirmed;
 
             return (
-               <main className="min-h-screen pb-16 bg-background">
+               <div className="min-h-screen pb-16 bg-background">
                   <CheckoutHero
                      step={t("booking.detailsPage.step")}
                      title={price.name}
@@ -133,19 +122,7 @@ export default function PriorityBookingPage() {
                         />
                      ) : (
                         <BookingPricePreview
-                           equipment={{
-                              pool,
-                              ownBoardCount,
-                              adultCount,
-                              maxTicketCount: MAX_TICKETS,
-                              setTicketCount,
-                              adjustChildCount,
-                              adjustBoard,
-                              adjustOwnBoard,
-                              adjustWetsuit,
-                              adjustCoaching,
-                              adjustFoil,
-                           }}
+                           equipment={equipment}
                            liftPreference={liftPreference}
                            onLiftPreferenceChange={setLiftPreference}
                            description={price.description}
@@ -157,7 +134,7 @@ export default function PriorityBookingPage() {
                         />
                      )}
                   </Container>
-               </main>
+               </div>
             );
          }}
       </PriceLoadGuard>

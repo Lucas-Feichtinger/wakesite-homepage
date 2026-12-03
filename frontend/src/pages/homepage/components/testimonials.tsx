@@ -21,7 +21,7 @@ function StarRow({ count }: { count: number }) {
    return (
       <div className="flex gap-0.5">
          {Array.from({ length: count }).map((_, i) => (
-            <Star key={i} className="w-4 h-4 fill-orange-400 text-orange-400" />
+            <Star key={i} className="w-4 h-4 fill-primary text-primary" />
          ))}
       </div>
    );
@@ -34,7 +34,7 @@ export default function Testimonials() {
    }) as Testimonial[];
 
    return (
-      <section id="stories" className="py-20 bg-white">
+      <section id="stories" className="py-20 bg-card">
          <Container>
             <SectionHeader
                align="center"
@@ -53,17 +53,17 @@ export default function Testimonials() {
                {testimonials.map((item, i) => (
                   <Card
                      key={item.name}
-                     className="bg-background p-7 flex flex-col gap-5"
+                     className="p-7 flex flex-col gap-5"
                   >
                      <StarRow count={STARS} />
-                     <p className="text-foreground/80 text-sm leading-relaxed flex-1">
+                     <p className="text-foreground text-sm leading-relaxed flex-1">
                         &ldquo;{item.text}&rdquo;
                      </p>
                      <div className="flex items-center gap-3 pt-2 border-t border-border">
                         <img
                            src={IMAGES[i]}
                            alt={item.alt}
-                           className="w-11 h-11 rounded-full object-cover bg-sky-100"
+                           className="w-11 h-11 rounded-full object-cover bg-muted border-2 border-line"
                         />
                         <div>
                            <p className="text-sm font-bold text-foreground">

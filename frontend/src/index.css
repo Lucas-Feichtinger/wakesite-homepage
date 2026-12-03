@@ -1,59 +1,149 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Nunito:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Design foundation: Sunny Lagoon palette in the Race kit style
+ * (docs/design/2026-11-18-phase1-foundation.md). Token values are the derived values of
+ * src/pages/styleguide/palettes.ts (deriveTokens) for Sand #F4EFE6, Lagoon teal #0F3D44,
+ * Sunshine yellow #FFC23D.
+ *
+ * Fonts are self-hosted via @fontsource, imported in main.tsx.
+ *
+ * Structure of this file:
+ *  1. :root                 token contract (colours, status colours, shape, Race kit mechanics,
+ *                           fonts). Components read tokens only, never raw hex values.
+ *  2. .back-office          admin scope: re-declares the tokens for a neutral look (rounded,
+ *                           no skew, no hard shadow, Instrument Sans).
+ *  3. @theme inline         maps the tokens to Tailwind colour/radius/shadow/font utilities.
+ *  4. @layer base           element defaults (body font, headings, form text).
+ *  5. @layer components     focus-ring utilities (.focus-ring, .focus-ring-inset), the .on-dark
+ *                           scope (sand ring, teal halo) and the Race kit classes: eyebrow,
+ *                           headings, highlight, badge, cards, form inputs, .race-btn.
+ *
+ * Contrast rules:
+ *  - Yellow (--accent / --sun) is never text on a light background.
+ *  - Text on a yellow fill is always teal (--accent-foreground).
+ *  - Yellow fills on light surfaces carry the 2 px teal frame (--line).
+ *  - Yellow text or icons are only allowed on dark (teal) surfaces.
+ *  - Ghost buttons are for dark surfaces only (.back-office restyles them for light ones).
+ */
 
 :root {
    --font-size: 16px;
-   --background: #f0f8ff;
-   --foreground: #0c1e35;
-   --card: #ffffff;
-   --card-foreground: #0c1e35;
-   --popover: #ffffff;
-   --popover-foreground: #0c1e35;
-   --primary: #0b4f8a;
-   --primary-foreground: #ffffff;
-   --secondary: #e1f0ff;
-   --secondary-foreground: #0b4f8a;
-   --muted: #d6ecfa;
-   --muted-foreground: #4a6e8a;
-   --accent: #ff6b1a;
-   --accent-foreground: #ffffff;
-   --destructive: #d4183d;
+
+   /* Surfaces and text */
+   --background: #f4efe6;
+   --foreground: #0f3d44;
+   --card: #fbf9f5;
+   --card-foreground: #0f3d44;
+   --popover: #fbf9f5;
+   --popover-foreground: #0f3d44;
+   --primary: #0f3d44;
+   --primary-foreground: #f4efe6;
+   --secondary: #e6e4dc;
+   --secondary-foreground: #0f3d44;
+   --muted: #e6e4dc;
+   --muted-foreground: #3d6164;
+   --accent: #ffc23d;
+   --accent-foreground: #0f3d44;
+   --destructive: #b42318;
    --destructive-foreground: #ffffff;
-   --border: rgba(11, 79, 138, 0.15);
-   --input: transparent;
+   --border: #d4d6cf;
+   --input: #d4d6cf;
+   --ring: #0f3d44;
+
+   /* Race kit additions */
+   --line: #0f3d44;
+   --sun: #ffc23d;
+   --on-dark: #f4efe6;
+   --on-dark-muted: #bbc3be;
+   --dark-raised: #224d53;
+   --dark-border: #3d6164;
+
+   /* Session status colours, kept apart from the yellow accent */
+   --status-free-bg: #dcefe4;
+   --status-free-fg: #1f6b4a;
+   --status-free-dot: #3fa877;
+   --status-few-bg: #f7e7c2;
+   --status-few-fg: #835400;
+   --status-few-dot: #e0a526;
+   --status-full-bg: #e3e6ea;
+   --status-full-fg: #4f5763;
+   --status-full-dot: #9aa1ab;
+   --status-cancelled-bg: #fbe3e0;
+   --status-cancelled-fg: #b42318;
+   --status-cancelled-dot: #d92d20;
+
+   /* Shape */
+   --radius: 0px;
+   --r-sm: 0px;
+   --r-md: 0px;
+   --r-lg: 0px;
+   --r-xl: 0px;
+   --hard-shadow: 4px 4px 0 0 var(--line);
+   --hard-shadow-sm: 3px 3px 0 0 var(--line);
+   --hard-filter: drop-shadow(4px 4px 0 var(--line));
+
+   /* Race kit mechanics, all neutralised by the .back-office scope */
+   --frame: 2px;
+   --chamfer: 18px;
+   --btn-skew: -12deg;
+   --sh-scale: 1;
+   --ui-transform: uppercase;
+   --display-style: italic;
+   --marker-display: block;
+
+   /* Typography */
    --font-weight-medium: 600;
    --font-weight-normal: 400;
-   --ring: #0b4f8a;
-   --radius: 0.625rem;
-   --font-display: "Barlow Condensed", sans-serif;
-   --font-mono: "DM Mono", monospace;
-   --font-sans: "Nunito", sans-serif;
+   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+   --font-mono: "Barlow", ui-sans-serif, system-ui, sans-serif;
 }
 
-.dark {
-   --background: oklch(0.145 0 0);
-   --foreground: oklch(0.985 0 0);
-   --card: oklch(0.145 0 0);
-   --card-foreground: oklch(0.985 0 0);
-   --popover: oklch(0.145 0 0);
-   --popover-foreground: oklch(0.985 0 0);
-   --primary: oklch(0.985 0 0);
-   --primary-foreground: oklch(0.205 0 0);
-   --secondary: oklch(0.269 0 0);
-   --secondary-foreground: oklch(0.985 0 0);
-   --muted: oklch(0.269 0 0);
-   --muted-foreground: oklch(0.708 0 0);
-   --accent: oklch(0.269 0 0);
-   --accent-foreground: oklch(0.985 0 0);
-   --destructive: oklch(0.396 0.141 25.723);
-   --destructive-foreground: oklch(0.637 0.237 25.331);
-   --border: oklch(0.269 0 0);
-   --input: oklch(0.269 0 0);
-   --ring: oklch(0.439 0 0);
-   --font-weight-medium: 500;
-   --font-weight-normal: 400;
+/* Back office (admin): neutral, calm, not Race kit. Phase 3 designs the real look. */
+.back-office {
+   --background: #f4f5f8;
+   --foreground: #1f2430;
+   --card: #ffffff;
+   --card-foreground: #1f2430;
+   --popover: #ffffff;
+   --popover-foreground: #1f2430;
+   --primary: #0f3d44;
+   --primary-foreground: #ffffff;
+   --secondary: #edeff3;
+   --secondary-foreground: #1f2430;
+   --muted: #edeff3;
+   --muted-foreground: #5b6372;
+   --accent: #0f3d44;
+   --accent-foreground: #ffffff;
+   --border: #dde1e8;
+   --input: #dde1e8;
+   --ring: #0f3d44;
+   --line: #dde1e8;
+
+   --radius: 0.625rem;
+   --r-sm: calc(var(--radius) - 4px);
+   --r-md: calc(var(--radius) - 2px);
+   --r-lg: var(--radius);
+   --r-xl: calc(var(--radius) + 4px);
+   --hard-shadow: 0 0 #0000;
+   --hard-shadow-sm: 0 0 #0000;
+   --hard-filter: none;
+
+   --frame: 1px;
+   --chamfer: 0px;
+   --btn-skew: 0deg;
+   --sh-scale: 0;
+   --ui-transform: none;
+   --display-style: normal;
+   --marker-display: none;
+   --on-dark: #ffffff;
+
+   --font-display: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+   --font-mono: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+   font-family: var(--font-sans);
 }
 
 @theme inline {
@@ -76,10 +166,30 @@
    --color-border: var(--border);
    --color-input: var(--input);
    --color-ring: var(--ring);
-   --radius-sm: calc(var(--radius) - 4px);
-   --radius-md: calc(var(--radius) - 2px);
-   --radius-lg: var(--radius);
-   --radius-xl: calc(var(--radius) + 4px);
+   --color-line: var(--line);
+   --color-sun: var(--sun);
+   --color-on-dark: var(--on-dark);
+   --color-on-dark-muted: var(--on-dark-muted);
+   --color-dark-raised: var(--dark-raised);
+   --color-dark-border: var(--dark-border);
+   --color-status-free-bg: var(--status-free-bg);
+   --color-status-free-fg: var(--status-free-fg);
+   --color-status-free-dot: var(--status-free-dot);
+   --color-status-few-bg: var(--status-few-bg);
+   --color-status-few-fg: var(--status-few-fg);
+   --color-status-few-dot: var(--status-few-dot);
+   --color-status-full-bg: var(--status-full-bg);
+   --color-status-full-fg: var(--status-full-fg);
+   --color-status-full-dot: var(--status-full-dot);
+   --color-status-cancelled-bg: var(--status-cancelled-bg);
+   --color-status-cancelled-fg: var(--status-cancelled-fg);
+   --color-status-cancelled-dot: var(--status-cancelled-dot);
+   --radius-sm: var(--r-sm);
+   --radius-md: var(--r-md);
+   --radius-lg: var(--r-lg);
+   --radius-xl: var(--r-xl);
+   --shadow-hard: var(--hard-shadow);
+   --shadow-hard-sm: var(--hard-shadow-sm);
    --font-display: var(--font-display);
    --font-mono: var(--font-mono);
    --font-sans: var(--font-sans);
@@ -88,11 +198,15 @@
 @layer base {
    * {
       @apply border-border outline-ring/50;
-      font-family: var(--font-sans);
    }
 
+   /* The body font is set here and inherited. Not on the universal selector: that would beat
+      the display font of components (.race-btn, .section-heading ...) on every element inside
+      them. Form controls inherit through Tailwind preflight (font: inherit). Scopes that
+      switch --font-sans (.back-office, .sg-root) set font-family on themselves. */
    body {
       @apply bg-background text-foreground;
+      font-family: var(--font-sans);
    }
 
    html {
@@ -143,64 +257,429 @@
 }
 
 @layer components {
+   /* Numbers use tabular figures; the font itself comes from Tailwind's font-mono (--font-mono). */
    .font-mono {
-      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
    }
 
+   /* Focus indicator that is visible on any background: a 2 px ring plus a halo in the
+      opposite tone. Inside dark surfaces (.on-dark, dark Card, ghost Button) the ring
+      is sand and the halo teal. Reused by Chip, Tabs, Toast and Sheet. */
+   .on-dark,
+   .race-card[data-variant="dark"],
+   .race-btn[data-variant="ghost"] {
+      --ring: var(--on-dark);
+      --focus-halo: var(--primary);
+   }
+   .focus-ring:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px var(--focus-halo, var(--background));
+   }
+   .focus-ring-inset:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 4px var(--focus-halo, var(--background));
+   }
+
+   /* Eyebrow: condensed uppercase label with a skewed yellow marker. Never yellow text. */
    .section-eyebrow {
-      @apply text-accent text-sm font-bold uppercase tracking-[0.2em];
-      font-family: var(--font-mono);
+      @apply text-foreground;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      text-transform: var(--ui-transform);
+   }
+
+   .section-eyebrow::before {
+      content: "";
+      display: var(--marker-display);
+      flex: none;
+      width: 1.75rem;
+      height: 0.7rem;
+      background: var(--accent);
+      border: 2px solid var(--line);
+      transform: skewX(-12deg);
+   }
+
+   /* Display headlines: Barlow Condensed 800 italic uppercase. */
+   .section-heading,
+   .section-heading-md,
+   .section-heading-sm,
+   .logo-heading,
+   .hero-heading {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-style: var(--display-style);
+      text-transform: var(--ui-transform);
+      letter-spacing: 0.005em;
+      line-height: 0.95;
    }
 
    .section-heading {
-      @apply text-foreground font-extrabold;
-      font-family: var(--font-display);
-      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      @apply text-foreground;
+      font-size: clamp(2.4rem, 4.5vw, 3.6rem);
    }
 
    .section-heading-md {
-      @apply text-foreground font-extrabold;
-      font-family: var(--font-display);
-      font-size: 2.3rem;
-      font-weight: 800;
+      @apply text-foreground;
+      font-size: 2.5rem;
    }
 
    .section-heading-sm {
-      @apply text-foreground font-extrabold;
-      font-family: var(--font-display);
-      font-size: 1.3rem;
-      font-weight: 800;
+      @apply text-foreground;
+      font-size: 1.5rem;
+      line-height: 1;
    }
 
    .logo-heading {
-      @apply text-foreground font-extrabold;
-      font-family: var(--font-display);
-      font-weight: 800;
+      @apply text-foreground;
+      font-weight: 700;
+      font-style: normal;
+      line-height: 1;
    }
 
    .hero-heading {
-      @apply font-black tracking-[-0.02em];
-      font-family: var(--font-display);
       font-size: clamp(4rem, 11vw, 9rem);
    }
 
+   /* Highlighted headline word: teal text on a skewed yellow block with the teal frame. */
+   .race-highlight {
+      display: inline-block;
+      margin-inline: 0.04em;
+      padding-inline: 0.18em;
+      background: var(--accent);
+      color: var(--accent-foreground);
+      border: 2px solid var(--line);
+      transform: skewX(-10deg);
+   }
+
+   .race-highlight-text {
+      display: inline-block;
+      transform: skewX(10deg);
+   }
+
+   /* Badge: square tag, uppercase condensed, framed. */
    .badge {
-      @apply inline-flex items-center justify-center rounded-full text-xs font-bold whitespace-nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      text-transform: var(--ui-transform);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      border: var(--frame) solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 0.1rem 0.6rem;
    }
 
+   .badge[data-variant="accent"] {
+      background: var(--accent);
+      color: var(--accent-foreground);
+   }
+
+   .badge[data-variant="neutral"] {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+   }
+
+   .badge[data-variant="status"][data-status="free"] {
+      background: var(--status-free-bg);
+      color: var(--status-free-fg);
+   }
+   .badge[data-variant="status"][data-status="few"] {
+      background: var(--status-few-bg);
+      color: var(--status-few-fg);
+   }
+   .badge[data-variant="status"][data-status="full"] {
+      background: var(--status-full-bg);
+      color: var(--status-full-fg);
+   }
+   .badge[data-variant="status"][data-status="cancelled"] {
+      background: var(--status-cancelled-bg);
+      color: var(--status-cancelled-fg);
+   }
+
+   .badge-dot {
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: var(--status-dot, currentColor);
+   }
+   .badge[data-status="free"] {
+      --status-dot: var(--status-free-dot);
+   }
+   .badge[data-status="few"] {
+      --status-dot: var(--status-few-dot);
+   }
+   .badge[data-status="full"] {
+      --status-dot: var(--status-full-dot);
+   }
+   .badge[data-status="cancelled"] {
+      --status-dot: var(--status-cancelled-dot);
+   }
+
+   /* Plain framed surface (used by pages that do not use the Card component). */
    .surface-card {
-      @apply border border-border rounded-2xl;
+      background: var(--card);
+      color: var(--card-foreground);
+      border: var(--frame) solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--hard-shadow);
    }
 
+   /* Card: the shell carries the hard shadow (the card itself is clipped by the chamfer).
+      The diagonal edge line of the cut corner is drawn inside the clip by ::after, so it
+      moves with the card (hover translate etc.). */
+   .race-card-shell {
+      height: 100%;
+      filter: var(--hard-filter);
+   }
+   .race-card-shell[data-variant="flat"] {
+      filter: none;
+   }
+   .race-card {
+      position: relative;
+      height: 100%;
+      background: var(--card);
+      color: var(--card-foreground);
+      border: var(--frame) solid var(--line);
+      border-radius: var(--r-lg);
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--chamfer)) 0,
+         100% var(--chamfer),
+         100% 100%,
+         0 100%
+      );
+   }
+   .race-card::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--frame) * -1);
+      right: calc(var(--frame) * -1);
+      width: var(--chamfer);
+      height: var(--chamfer);
+      pointer-events: none;
+      background: linear-gradient(
+         to top right,
+         transparent calc(50% - 2.5px),
+         var(--line) calc(50% - 2.5px),
+         var(--line) 50%,
+         transparent 50%
+      );
+   }
+   /* A frameless card has no edge line either. */
+   .race-card:is(.border-none, .border-0)::after {
+      display: none;
+   }
+   .race-card[data-variant="dark"] {
+      --foreground: var(--on-dark);
+      --card-foreground: var(--on-dark);
+      --muted-foreground: var(--on-dark-muted);
+      --border: var(--dark-border);
+      background: var(--primary);
+      color: var(--on-dark);
+   }
+
+   /* Form controls */
    .form-input {
-      @apply w-full rounded-xl border border-border px-4 py-3 text-sm text-foreground bg-white focus:outline-none focus:border-primary transition-colors;
+      @apply w-full text-base text-foreground placeholder:text-muted-foreground focus:outline-none;
+      min-height: 2.75rem;
+      padding: 0.65rem 1rem;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--r-md);
+   }
+   .form-input:focus {
+      box-shadow: 0 0 0 3px var(--background), 0 0 0 5px var(--ring);
+   }
+   .form-input[aria-invalid="true"] {
+      border-color: var(--destructive);
    }
 
    .form-label {
-      @apply font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-1.5;
+      @apply text-foreground block mb-1.5;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: var(--ui-transform);
    }
 
+   /* Kept for existing callers: the hard shadow now comes from the Card shell. */
    .card-shadow {
-      @apply shadow-[0_4px_20px_-8px_rgba(11,79,138,0.15)];
+      box-shadow: none;
+   }
+
+   /* Button: skewed parallelogram, label counter-skewed, hard shadow that collapses on press. */
+   .race-btn {
+      --off: 4px;
+      --dx: 0px;
+      --dy: 0px;
+      --b-bg: var(--accent);
+      --b-fg: var(--accent-foreground);
+      --b-bd: var(--line);
+      --b-sh: var(--line);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.4rem 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-transform: var(--ui-transform);
+      cursor: pointer;
+      color: var(--b-fg);
+      background: var(--b-bg);
+      border: var(--frame) solid var(--b-bd);
+      border-radius: var(--r-md);
+      /* Second shadow is the focus halo (spread 0 until focused). */
+      box-shadow:
+         calc(var(--off) * var(--sh-scale)) calc(var(--off) * var(--sh-scale)) 0 0 var(--b-sh),
+         0 0 0 var(--halo, 0px) var(--focus-halo, var(--background));
+      transform: translate(calc(var(--dx) * var(--sh-scale)), calc(var(--dy) * var(--sh-scale)))
+         skewX(var(--btn-skew));
+   }
+   /* Two-tone focus: ring outside, halo in the gap, so it shows on any background. */
+   .race-btn:focus-visible {
+      --halo: 3px;
+      outline: 3px solid var(--ring);
+      outline-offset: 3px;
+   }
+   /* Full width: inset so the skew (about 6 px per side), the hover shadow (5 px) and the focus ring stay inside. */
+   .race-btn[data-full] {
+      display: flex;
+      width: calc(100% - 1.25rem);
+      margin-left: 0.5rem;
+   }
+   .race-btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transform: skewX(calc(var(--btn-skew) * -1));
+   }
+   .race-btn[data-size="sm"] {
+      padding-inline: 1rem;
+      font-size: 1.1rem;
+   }
+   .race-btn[data-size="lg"] {
+      min-height: 3.5rem;
+      padding-inline: 2rem;
+      font-size: 1.5rem;
+   }
+
+   .race-btn[data-variant="primary"] {
+      --b-bg: var(--primary);
+      --b-fg: var(--primary-foreground);
+   }
+   .race-btn[data-variant="outline"] {
+      --b-bg: transparent;
+      --b-fg: var(--foreground);
+      --b-bd: var(--foreground);
+   }
+   .race-btn[data-variant="outline"]:hover:not(:disabled) {
+      --b-bg: var(--secondary);
+   }
+   /* Ghost is for dark backgrounds: sand frame and text, no shadow. */
+   .race-btn[data-variant="ghost"] {
+      --b-bg: transparent;
+      --b-fg: var(--on-dark);
+      --b-bd: var(--on-dark);
+      --off: 0px;
+   }
+   .race-btn[data-variant="ghost"]:hover:not(:disabled) {
+      --b-bg: color-mix(in srgb, var(--on-dark) 14%, transparent);
+   }
+
+   /* Press: the shadow collapses; with motion allowed the button also moves into it.
+      The press rule comes later, so it wins while the mouse is still over the button. */
+   @media (prefers-reduced-motion: no-preference) {
+      .race-btn {
+         transition:
+            transform 0.12s ease,
+            box-shadow 0.12s ease,
+            background-color 0.12s ease;
+      }
+      .race-btn:hover:not(:disabled):not([data-variant="ghost"]) {
+         --dx: -1px;
+         --dy: -1px;
+         --off: 5px;
+      }
+      .race-btn:active:not(:disabled):not([data-variant="ghost"]) {
+         --dx: 4px;
+         --dy: 4px;
+      }
+   }
+   .race-btn:active:not(:disabled):not([data-variant="ghost"]) {
+      --off: 0px;
+   }
+
+   .race-btn:disabled,
+   .race-btn[aria-disabled="true"] {
+      --off: 0px;
+      --dx: 0px;
+      --dy: 0px;
+      --b-bg: color-mix(in srgb, var(--foreground) 10%, var(--background));
+      --b-fg: color-mix(in srgb, var(--foreground) 45%, var(--background));
+      --b-bd: color-mix(in srgb, var(--foreground) 45%, var(--background));
+      cursor: not-allowed;
+   }
+   .race-btn[data-variant="ghost"]:disabled {
+      --b-bg: var(--dark-raised);
+      --b-fg: var(--on-dark-muted);
+      --b-bd: var(--on-dark-muted);
+   }
+
+   /* Back office: buttons are plain controls (no skew, no shadow, normal UI type). Placed last
+      so it wins over the .race-btn size rules at equal specificity. */
+   .back-office .race-btn,
+   .back-office .race-btn[data-size] {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1.4;
+      min-height: 2.5rem;
+   }
+   .back-office .race-btn[data-size="sm"] {
+      font-size: 0.875rem;
+      min-height: 2.25rem;
+   }
+   .back-office .race-btn[data-size="lg"] {
+      font-size: 1rem;
+      min-height: 2.75rem;
+   }
+   /* Ghost sits on light admin surfaces here, not on dark. */
+   .back-office .race-btn[data-variant="ghost"] {
+      --ring: var(--primary);
+      --focus-halo: var(--background);
+      --b-fg: var(--foreground);
+      --b-bd: var(--border);
+   }
+   .back-office .race-btn[data-variant="ghost"]:hover:not(:disabled) {
+      --b-bg: var(--secondary);
+   }
+   .back-office .race-btn[data-variant="ghost"]:disabled {
+      --b-bg: var(--secondary);
+      --b-fg: var(--muted-foreground);
+      --b-bd: var(--border);
    }
 }

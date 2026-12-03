@@ -7,7 +7,7 @@ export default function Gallery() {
    const GALLERY = useGalleryImages();
 
    return (
-      <section id="gallery" className="py-20 bg-white">
+      <section id="gallery" className="py-20 bg-card">
          <Container>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                <SectionHeader
@@ -30,18 +30,19 @@ export default function Gallery() {
                {GALLERY.map((item, i) => (
                   <div
                      key={i}
-                     className={`relative overflow-hidden rounded-2xl bg-sky-100 group ${item.span}`}
+                     className={`relative overflow-hidden border-2 border-line bg-muted group ${item.span}`}
                      style={i === 0 ? { gridRow: "span 2" } : {}}
                   >
                      <img
                         src={item.url}
                         alt={item.alt}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
                      />
-                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                     <span className="absolute bottom-3 left-3 text-white text-xs font-bold tracking-wide">
-                        {item.caption}
-                     </span>
+                     {item.caption && (
+                        <span className="absolute bottom-0 left-0 max-w-[90%] bg-primary text-primary-foreground font-display text-sm font-bold uppercase tracking-widest px-3 py-1">
+                           {item.caption}
+                        </span>
+                     )}
                   </div>
                ))}
             </div>

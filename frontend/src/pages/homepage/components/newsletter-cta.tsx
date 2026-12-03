@@ -1,9 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Check, Wind } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "../../../components/ui";
 
 export default function NewsletterCta() {
+   const { t } = useTranslation();
    const [email, setEmail] = useState("");
    const [subscribed, setSubscribed] = useState(false);
 
@@ -13,37 +15,32 @@ export default function NewsletterCta() {
    }
 
    return (
-      <section className="relative py-28 px-5 overflow-hidden bg-primary">
+      <section className="on-dark relative py-28 px-5 overflow-hidden bg-primary">
          <img
             src="https://images.unsplash.com/photo-1746860104840-e3813ae6dc7f?w=1600&h=600&fit=crop&auto=format"
-            alt="Golden sunset rippling across a lake"
+            alt=""
             className="absolute inset-0 w-full h-full object-cover opacity-30"
          />
-         <div className="absolute inset-0 bg-linear-to-br from-primary/80 to-sky-950/90" />
+         <div className="absolute inset-0 bg-linear-to-br from-primary/90 to-primary/70" />
 
          <div className="relative z-10 max-w-2xl mx-auto text-center">
-            <Wind className="w-10 h-10 text-orange-400 mx-auto mb-5" />
-            <h2
-               className="font-display text-white mb-4"
-               style={{
-                  fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
-                  fontWeight: 900,
-                  lineHeight: 1.05,
-               }}
-            >
-               CATCH THE LATEST
+            <Wind className="w-10 h-10 text-accent mx-auto mb-5" aria-hidden="true" />
+            <h2 className="section-heading text-on-dark mb-4">
+               {t("homepage.newsletter.headingLine1")}
                <br />
-               TIPS & SESSION DROPS
+               {t("homepage.newsletter.headingLine2")}
             </h2>
-            <p className="text-sky-200 text-base mb-10 max-w-md mx-auto">
-               Join 3,200+ riders and families. Get trick tutorials, seasonal
-               deals, and weekend session alerts straight to your inbox.
+            <p className="text-on-dark-muted text-base mb-10 max-w-md mx-auto">
+               {t("homepage.newsletter.body")}
             </p>
 
             {subscribed ? (
-               <div className="flex items-center justify-center gap-3 bg-white/15 border border-white/30 rounded-full px-8 py-4 text-white font-bold text-base">
-                  <Check className="w-5 h-5 text-orange-400" />
-                  You&apos;re in! See you on the water.
+               <div
+                  role="status"
+                  className="flex items-center justify-center gap-3 bg-dark-raised border-2 border-dark-border px-8 py-4 text-on-dark font-bold text-base"
+               >
+                  <Check className="w-5 h-5 text-accent" aria-hidden="true" />
+                  {t("homepage.newsletter.success")}
                </div>
             ) : (
                <form
@@ -54,15 +51,16 @@ export default function NewsletterCta() {
                      type="email"
                      value={email}
                      onChange={(e) => setEmail(e.target.value)}
-                     placeholder="your@email.com"
+                     placeholder={t("homepage.newsletter.placeholder")}
+                     aria-label={t("homepage.newsletter.emailLabel")}
                      required
-                     className="flex-1 bg-white/15 backdrop-blur-sm border border-white/30 text-white placeholder:text-sky-300 rounded-full px-6 py-3.5 text-sm outline-none focus:border-white/60 transition-colors"
+                     className="flex-1 min-h-11 bg-dark-raised border-2 border-dark-border text-on-dark placeholder:text-on-dark-muted px-5 py-3 text-sm outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-on-dark"
                   />
                   <Button
                      type="submit"
-                     className="text-sm px-7 py-3.5 shrink-0"
+                     className="text-sm shrink-0"
                   >
-                     Join the Crew
+                     {t("homepage.newsletter.submit")}
                   </Button>
                </form>
             )}

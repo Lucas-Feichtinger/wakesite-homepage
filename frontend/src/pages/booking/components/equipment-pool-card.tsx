@@ -1,5 +1,6 @@
 import { GraduationCap, Shirt, Waves } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatEuroAmount } from "../../../utils/currency";
 import { Card } from "../../../components/ui";
 import { SectionTitle } from "./section-title";
 import { BoardIcon } from "./board-icon";
@@ -42,14 +43,16 @@ export function EquipmentPoolCard({
                count={ownBoardCount}
                onIncrement={() => onAdjustOwnBoard(1)}
                onDecrement={() => onAdjustOwnBoard(-1)}
-               incrementDisabled={pool.beginnerBoardCount + pool.proBoardCount <= 0}
+               incrementDisabled={
+                  pool.beginnerBoardCount + pool.proBoardCount <= 0
+               }
                decrementDisabled={ownBoardCount <= 0}
             />
             <GearListRow
                icon={<BoardIcon className="w-4.5 h-4.5" />}
                label={t("booking.equipment.beginnerBoard")}
                sub={t("booking.equipment.surchargeSub", {
-                  price: addonPrices.boardBeginner,
+                  price: formatEuroAmount(addonPrices.boardBeginner),
                })}
                count={pool.beginnerBoardCount}
                onIncrement={() => onAdjustBoard("beginner", 1)}
@@ -61,7 +64,7 @@ export function EquipmentPoolCard({
                icon={<BoardIcon className="w-4.5 h-4.5" />}
                label={t("booking.equipment.proBoard")}
                sub={t("booking.equipment.surchargeSub", {
-                  price: addonPrices.boardPro,
+                  price: formatEuroAmount(addonPrices.boardPro),
                })}
                count={pool.proBoardCount}
                onIncrement={() => onAdjustBoard("pro", 1)}
@@ -73,7 +76,7 @@ export function EquipmentPoolCard({
                icon={<Shirt className="w-4.5 h-4.5" />}
                label={t("booking.equipment.wetsuit")}
                sub={t("booking.equipment.wetsuitSub", {
-                  price: addonPrices.wetsuit,
+                  price: formatEuroAmount(addonPrices.wetsuit),
                })}
                count={pool.wetsuitCount}
                onIncrement={() => onAdjustWetsuit(1)}
@@ -85,7 +88,7 @@ export function EquipmentPoolCard({
                icon={<GraduationCap className="w-4.5 h-4.5" />}
                label={t("booking.equipment.coaching")}
                sub={t("booking.equipment.coachingSub", {
-                  price: addonPrices.coaching,
+                  price: formatEuroAmount(addonPrices.coaching),
                })}
                count={pool.coachingCount}
                onIncrement={() => onAdjustCoaching(1)}
@@ -97,7 +100,7 @@ export function EquipmentPoolCard({
                icon={<Waves className="w-4.5 h-4.5" />}
                label={t("booking.equipment.foil")}
                sub={t("booking.equipment.foilSub", {
-                  price: addonPrices.foil,
+                  price: formatEuroAmount(addonPrices.foil),
                })}
                count={pool.foilCount}
                onIncrement={() => onAdjustFoil(1)}

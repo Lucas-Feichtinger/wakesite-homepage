@@ -1,0 +1,533 @@
+/*
+ * Imported only by the dev-only styleguide page (together with the @fontsource
+ * font CSS, see styleguide-page.tsx), so none of this reaches the existing pages.
+ *
+ * Layout of this file:
+ *   1. Neutral base (.sg-root): back office and page top bar, Instrument Sans.
+ *   2. Shared mechanics: semantic classes (sg-card, sg-btn, sg-chip ...) that read the
+ *      style tokens (--sg-r-*, --sg-bw, --sg-line, fonts ...).
+ *   3. Button variants: per-variant colour variables for primary, secondary and ghost.
+ *   4. The Race kit style under `.sg-root [data-sg-style="race"]`: the token values and
+ *      the rules for shape, border, depth, highlight and motif.
+ *   5. Disabled buttons (last, so they win over every variant rule).
+ * The only palette is B "Sunny Lagoon" (docs/design/2026-11-10-redesign.md, 1.1b).
+ *
+ * The body font is inherited from the nearest ancestor that sets font-family (the global
+ * base layer only sets it on body), so .sg-root and [data-sg-style] set font-family from
+ * their own --font-sans override. The display font is applied to the element and its
+ * descendants.
+ *
+ * Note: rules in this file are unlayered and therefore beat Tailwind utilities. Do not put
+ * properties here that a component also sets with a utility class.
+ */
+/* ------------------------------------------------------------------ */
+/* 1. Neutral base                                                     */
+/* ------------------------------------------------------------------ */
+
+.sg-root {
+   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+   font-family: var(--font-sans);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Shared mechanics                                                 */
+/* ------------------------------------------------------------------ */
+
+.sg-root [data-sg-style] {
+   --sg-shadow-ink: var(--sg-dark);
+
+   /* Content placed on the dark palette colour. */
+   .sg-dark {
+      --sg-focus: var(--sg-on-dark);
+      --sg-shadow-ink: var(--sg-on-dark);
+   }
+
+   /* Fonts: display headlines and "ui" text (labels, buttons, chips, badges). */
+   .sg-display,
+   .sg-display * {
+      font-family: var(--sg-font-display);
+   }
+   .sg-display {
+      font-weight: var(--sg-display-weight);
+      font-style: var(--sg-display-style);
+      text-transform: var(--sg-display-transform);
+      letter-spacing: var(--sg-display-tracking);
+      line-height: var(--sg-display-leading);
+   }
+   .sg-style-name {
+      font-size: 0.5em;
+      /* 700 is the weight that is loaded for the display font. */
+      font-weight: 700;
+      font-style: normal;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+      color: var(--sg-muted);
+   }
+   :is(.sg-btn, .sg-chip, .sg-badge, .sg-label, .sg-eyebrow, .sg-daynum, .sg-popular),
+   :is(.sg-btn, .sg-chip, .sg-badge, .sg-label, .sg-eyebrow, .sg-daynum, .sg-popular) * {
+      font-family: var(--sg-font-ui);
+   }
+
+   /* Small labels and eyebrows. */
+   :is(.sg-label, .sg-eyebrow) {
+      font-size: var(--sg-label-size);
+      font-weight: var(--sg-label-weight);
+      letter-spacing: var(--sg-label-tracking);
+      text-transform: var(--sg-label-transform);
+      line-height: 1.25;
+   }
+   .sg-label-sm {
+      font-size: max(0.65rem, calc(var(--sg-label-size) * 0.85));
+      letter-spacing: 0.06em;
+   }
+   .sg-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+   }
+
+   /* Frames and surfaces. */
+   .sg-frame {
+      border: var(--sg-frame-bw, 0) solid var(--sg-dark);
+      border-radius: var(--sg-r-frame);
+      /* Skewed and rotated details must never create horizontal scroll. */
+      overflow-x: clip;
+   }
+   .sg-panel {
+      border: var(--sg-bw) solid var(--sg-line);
+      border-radius: var(--sg-r-control);
+   }
+   .sg-card-shell {
+      display: block;
+      height: 100%;
+   }
+   .sg-card {
+      position: relative;
+      height: 100%;
+      background: var(--sg-surface);
+      color: var(--sg-dark);
+      border: var(--sg-bw) solid var(--sg-line);
+      border-radius: var(--sg-r-card);
+   }
+   .sg-card[data-tone="dark"] {
+      background: var(--sg-dark);
+      color: var(--sg-on-dark);
+      border-color: var(--sg-dark);
+   }
+   .sg-card[data-hero] {
+      overflow: hidden;
+   }
+   .sg-pad {
+      --sg-pad: 1.5rem;
+      padding: var(--sg-pad);
+   }
+   /* Hero body: padding lives here (not in utilities) so the Race kit can enlarge the top. */
+   .sg-hero-body {
+      --sg-hero-p: 1.5rem;
+      padding: var(--sg-hero-p);
+   }
+   @container (min-width: 28rem) {
+      .sg-hero-body {
+         --sg-hero-p: 2.5rem;
+      }
+   }
+   @container (min-width: 48rem) {
+      .sg-hero-body {
+         --sg-hero-p: 3.5rem;
+      }
+   }
+
+   .sg-tile {
+      border: var(--sg-bw) solid var(--sg-line);
+      border-radius: var(--sg-r-tile);
+   }
+   .sg-dot {
+      display: inline-block;
+      border-radius: var(--sg-r-pill);
+   }
+
+   /* Session slots in the hero (on dark). */
+   .sg-slot {
+      color: inherit;
+      background: var(--sg-dark-raised);
+      border: var(--sg-bw) solid var(--sg-dark-border);
+      border-radius: var(--sg-r-control);
+      cursor: pointer;
+   }
+   .sg-slot:hover {
+      border-color: var(--sg-on-dark-muted);
+      background: color-mix(in srgb, var(--sg-on-dark) 10%, var(--sg-dark-raised));
+   }
+
+   .sg-iconbtn {
+      color: inherit;
+      border: var(--sg-bw) solid var(--sg-line);
+      border-radius: var(--sg-r-pill);
+      cursor: pointer;
+   }
+   .sg-iconbtn:hover {
+      background: var(--sg-sunken);
+   }
+
+   .sg-list > li + li {
+      border-top: var(--sg-div-w) solid var(--sg-div-c);
+   }
+
+   /* Calendar day: transparent by default; the selected day gets the flash fill, dark frame and hard shadow (see the Race kit section). The number sits in its own .sg-daynum span, styled below as a square cell. */
+   .sg-day {
+      color: inherit;
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: var(--sg-r-control);
+      cursor: pointer;
+   }
+   .sg-day:hover:not([aria-pressed="true"]) {
+      background: var(--sg-sunken);
+   }
+   .sg-daynum {
+      display: grid;
+      place-items: center;
+      /* Fits its column on narrow screens and stays square. */
+      width: min(2rem, 100%);
+      aspect-ratio: 1;
+      font-size: var(--sg-num-size);
+      font-weight: var(--sg-ui-weight);
+   }
+
+   /* Inputs keep a visible boundary (non-text contrast). */
+   .sg-input {
+      color: inherit;
+      background: var(--sg-input-bg);
+      border-style: solid;
+      border-width: var(--sg-input-bw);
+      border-color: var(--sg-input-line);
+      border-radius: var(--sg-r-control);
+   }
+   .sg-input[aria-invalid="true"] {
+      border-width: 2px;
+   }
+
+   /* Chips (toggle filters) and badges. */
+   .sg-chip {
+      color: inherit;
+      background: transparent;
+      border: var(--sg-bw) solid var(--sg-line);
+      border-radius: var(--sg-r-pill);
+      font-size: var(--sg-chip-size);
+      font-weight: var(--sg-ui-weight);
+      letter-spacing: var(--sg-ui-tracking);
+      text-transform: var(--sg-ui-transform);
+      cursor: pointer;
+      white-space: nowrap;
+   }
+   .sg-chip:hover:not([aria-pressed="true"]) {
+      background: var(--sg-sunken);
+   }
+   .sg-chip[aria-pressed="true"] {
+      background: var(--sg-dark);
+      color: var(--sg-on-dark);
+      border-color: var(--sg-dark);
+   }
+   .sg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.625rem;
+      white-space: nowrap;
+      border-style: solid;
+      border-width: var(--sg-badge-bw);
+      border-radius: var(--sg-r-pill);
+      font-size: var(--sg-badge-size);
+      font-weight: var(--sg-ui-weight);
+      letter-spacing: var(--sg-ui-tracking);
+      text-transform: var(--sg-ui-transform);
+   }
+
+   /* "Most popular": square tag. First child of a price card. */
+   .sg-popular {
+      font-weight: var(--sg-ui-weight);
+      text-transform: var(--sg-ui-transform);
+      letter-spacing: var(--sg-ui-tracking);
+      background: var(--sg-flash);
+      color: var(--sg-on-flash);
+      white-space: nowrap;
+   }
+
+   /* Buttons. Colours come from --b-* variables set per style and variant. */
+   .sg-btn {
+      --sg-dx: 0px;
+      --sg-dy: 0px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      cursor: pointer;
+      background: var(--b-bg, transparent);
+      color: var(--b-fg, inherit);
+      border-style: solid;
+      border-width: var(--sg-btn-bw);
+      border-color: var(--b-bd, transparent);
+      border-radius: var(--sg-r-btn);
+      box-shadow: var(--b-sh, none);
+      font-weight: var(--sg-ui-weight);
+      text-transform: var(--sg-ui-transform);
+      letter-spacing: var(--sg-ui-tracking);
+      transform: translate(var(--sg-dx), var(--sg-dy)) skewX(var(--sg-btn-skew, 0deg));
+   }
+   .sg-btn[data-size="md"] {
+      height: 3rem;
+      padding-inline: 1.5rem;
+      font-size: var(--sg-btn-size-md);
+   }
+   .sg-btn[data-size="sm"] {
+      height: 2.25rem;
+      padding-inline: 1rem;
+      font-size: var(--sg-btn-size-sm);
+   }
+   .sg-popular-text {
+      display: inline-block;
+   }
+   .sg-btn-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      /* Keeps the text upright when the button is skewed. */
+      transform: skewX(calc(var(--sg-btn-skew, 0deg) * -1));
+   }
+   .sg-btn[data-variant="ghost"] {
+      --sg-btn-skew: 0deg;
+      --b-bg: transparent;
+      --b-bd: transparent;
+      --b-sh: none;
+      border-color: transparent;
+      padding-inline: 0.75rem;
+   }
+   .sg-btn[data-variant="ghost"][data-tone="light"] {
+      --b-fg: var(--sg-dark);
+   }
+   .sg-btn[data-variant="ghost"][data-tone="dark"] {
+      --b-fg: var(--sg-on-dark);
+   }
+   .sg-btn[data-variant="ghost"]:hover:not(:disabled) .sg-btn-label {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+   }
+   .sg-btn:disabled {
+      cursor: not-allowed;
+   }
+
+   @media (prefers-reduced-motion: no-preference) {
+      .sg-btn,
+      .sg-chip,
+      .sg-day,
+      .sg-slot,
+      .sg-iconbtn {
+         transition:
+            transform 0.12s ease,
+            box-shadow 0.12s ease,
+            background-color 0.12s ease,
+            border-color 0.12s ease,
+            filter 0.12s ease;
+      }
+   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Button variants                                                  */
+/* ------------------------------------------------------------------ */
+
+.sg-root [data-sg-style="race"] {
+   .sg-btn[data-variant="primary"] {
+      --b-bg: var(--sg-flash);
+      --b-fg: var(--sg-on-flash);
+   }
+   .sg-btn[data-variant="secondary"][data-tone="light"] {
+      --b-bg: transparent;
+      --b-fg: var(--sg-dark);
+      --b-bd: var(--sg-dark);
+   }
+   .sg-btn[data-variant="secondary"][data-tone="dark"] {
+      --b-bg: transparent;
+      --b-fg: var(--sg-on-dark);
+      --b-bd: var(--sg-on-dark);
+   }
+   .sg-btn[data-variant="secondary"][data-tone="light"]:hover:not(:disabled) {
+      --b-bg: var(--sg-sunken);
+   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Race kit: motocross / board-sport jersey graphics                */
+/* ------------------------------------------------------------------ */
+
+.sg-root [data-sg-style="race"] {
+   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+   font-family: var(--font-sans);
+   --sg-font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+   --sg-font-ui: var(--sg-font-display);
+
+   --sg-display-weight: 800;
+   --sg-display-style: italic;
+   --sg-display-transform: uppercase;
+   --sg-display-tracking: 0.005em;
+   --sg-display-leading: 0.95;
+   --sg-ui-weight: 700;
+   --sg-ui-transform: uppercase;
+   --sg-ui-tracking: 0.04em;
+   --sg-label-size: 0.95rem;
+   --sg-label-weight: 700;
+   --sg-label-tracking: 0.08em;
+   --sg-label-transform: uppercase;
+   --sg-num-size: 1.45rem;
+   --sg-btn-size-md: 1.3rem;
+   --sg-btn-size-sm: 1.1rem;
+   --sg-chip-size: 1.05rem;
+   --sg-badge-size: 0.95rem;
+
+   /* Square everything, 2 px dark lines, one cut corner on cards. */
+   --sg-r-frame: 0;
+   --sg-r-card: 0;
+   --sg-r-control: 0;
+   --sg-r-tile: 0;
+   --sg-r-pill: 0;
+   --sg-r-btn: 0;
+   --sg-bw: 2px;
+   --sg-line: var(--sg-dark);
+   --sg-btn-bw: 2px;
+   --sg-badge-bw: 2px;
+   --sg-frame-bw: 2px;
+   --sg-chamfer: 18px;
+   --sg-input-bg: var(--sg-surface);
+   --sg-input-bw: 2px;
+   --sg-input-line: var(--sg-dark);
+   --sg-div-w: 2px;
+   --sg-div-c: var(--sg-dark);
+   --sg-btn-skew: -12deg;
+
+   .sg-card-shell {
+      /* Hard offset shadow; on the shell because the card itself is clipped. */
+      filter: drop-shadow(4px 4px 0 var(--sg-dark));
+   }
+   .sg-card {
+      clip-path: polygon(
+         0 0,
+         calc(100% - var(--sg-chamfer)) 0,
+         100% var(--sg-chamfer),
+         100% 100%,
+         0 100%
+      );
+   }
+   .sg-card[data-hero] {
+      --sg-chamfer: 30px;
+   }
+   /* The cut removes the frame there, so the diagonal edge gets its own line. */
+   .sg-card::after {
+      content: "";
+      position: absolute;
+      top: calc(var(--sg-bw) * -1);
+      right: calc(var(--sg-bw) * -1);
+      width: var(--sg-chamfer);
+      height: var(--sg-chamfer);
+      pointer-events: none;
+      background: linear-gradient(
+         to top right,
+         transparent calc(50% - 2.5px),
+         var(--sg-dark) calc(50% - 2.5px),
+         var(--sg-dark) 50%,
+         transparent 50%
+      );
+   }
+
+   .sg-eyebrow::before {
+      content: "";
+      flex: none;
+      width: 1.75rem;
+      height: 0.7rem;
+      background: var(--sg-flash);
+      border: 2px solid var(--sg-dark);
+      transform: skewX(-12deg);
+   }
+
+   /* Highlight: teal text on a skewed flash block. */
+   .sg-hl {
+      display: inline-block;
+      margin-inline: 0.04em;
+      padding-inline: 0.18em;
+      background: var(--sg-flash);
+      color: var(--sg-on-flash);
+      border: 2px solid var(--sg-dark);
+      transform: skewX(-10deg);
+   }
+   .sg-hl-text {
+      display: inline-block;
+      transform: skewX(10deg);
+   }
+
+   /* Buttons: skewed parallelogram, hard shadow that collapses on press. */
+   .sg-btn {
+      --sg-off: 4px;
+      --b-sh: var(--sg-off) var(--sg-off) 0 var(--sg-shadow-ink);
+   }
+   .sg-btn[data-variant="primary"] {
+      --b-bd: var(--sg-dark);
+   }
+   /* Press: the shadow collapses; with motion allowed the button also moves into it. The press
+      rule repeats the hover selector (and comes later) so it wins while the mouse is still over. */
+   @media (prefers-reduced-motion: no-preference) {
+      .sg-btn:hover:not(:disabled):not([data-variant="ghost"]) {
+         --sg-dx: -1px;
+         --sg-dy: -1px;
+         --sg-off: 5px;
+      }
+   }
+   .sg-btn:active:not(:disabled):not([data-variant="ghost"]) {
+      --sg-off: 0px;
+   }
+   @media (prefers-reduced-motion: no-preference) {
+      .sg-btn:active:not(:disabled):not([data-variant="ghost"]) {
+         --sg-dx: 4px;
+         --sg-dy: 4px;
+      }
+   }
+
+   .sg-day[aria-pressed="true"] {
+      background: var(--sg-flash);
+      color: var(--sg-on-flash);
+      border-color: var(--sg-dark);
+      box-shadow: 3px 3px 0 var(--sg-dark);
+   }
+
+   /* "Most popular": square flash tag above the title. */
+   .sg-popular {
+      align-self: flex-start;
+      margin-bottom: 0.75rem;
+      padding: 0.1rem 0.7rem;
+      font-size: 1rem;
+      border: 2px solid var(--sg-dark);
+      transform: skewX(-12deg);
+   }
+   .sg-popular-text {
+      transform: skewX(12deg);
+   }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Disabled buttons (last, so they win over every variant rule)     */
+/* ------------------------------------------------------------------ */
+
+.sg-root [data-sg-style] .sg-btn[data-variant]:disabled {
+   --b-sh: none;
+   filter: none;
+}
+.sg-root [data-sg-style] .sg-btn[data-variant][data-tone="light"]:disabled {
+   --b-bg: var(--sg-disabled-bg);
+   --b-fg: var(--sg-disabled-fg);
+   --b-bd: var(--sg-disabled-fg);
+}
+.sg-root [data-sg-style] .sg-btn[data-variant][data-tone="dark"]:disabled {
+   --b-bg: var(--sg-dark-raised);
+   --b-fg: var(--sg-on-dark-muted);
+   --b-bd: var(--sg-on-dark-muted);
+}

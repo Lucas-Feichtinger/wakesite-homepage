@@ -1,0 +1,16 @@
+{
+  "agent": "orchestrator",
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(./deploy.sh*)",
+      "Bash(bash deploy.sh*)",
+      "Bash(sh deploy.sh*)",
+      "Bash(git push*)",
+      "Read(**/.env)",
+      "Read(**/.env.*.local)"
+    ]
+  }
+}

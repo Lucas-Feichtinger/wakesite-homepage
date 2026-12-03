@@ -1,0 +1,45 @@
+# Process backlog
+
+Ideas the orchestrator proposed for new agents, tooling or workflow changes.
+
+- [x] Add a frontend test framework (Vitest + React Testing Library) so test-writer can cover the UI (done 2026-11-18)
+- [ ] Remove or merge the stale top-level `src/test` copy of backend tests (all four files differ from the `backend/src/test` versions, so compare before deleting)
+- [ ] CI on GitHub Actions: backend tests, frontend build and lint on every push (launch ticket L-15)
+- [ ] Security-reviewer agent for auth, booking and payment endpoints (payment and cancellation work is coming in L-01 and L-05)
+- [ ] Migration-check agent: verifies new Flyway files are additive, numbered correctly and contain no demo data or credentials
+- [ ] Dev-only `/styleguide` route as the reference for tokens and UI components (planned in `2026-11-10-redesign.md`, phase 1)
+- [ ] Visual check step in the pipeline: orchestrator takes browser screenshots at 360 / 768 / 1280 px in both languages after each frontend task
+- [ ] i18n completeness check (key parity between `de` and `en`) as a script the test-runner executes; the admin and staff translation adds many keys
+- [ ] Dev-server rule for agents: whoever starts a dev server stops it in the same step and reports the port (a styleguide run left one on port 5199 that the agent could not stop)
+- [ ] Clear the 5 pre-existing lint errors (launch ticket L-10) so "lint passes" becomes a usable gate instead of "still 5 errors"
+- [ ] Contrast check as a script: the styleguide's `contrastRatio` helpers could back a small check the test-runner executes on the final tokens
+- [ ] Launch checklist doc that the orchestrator keeps up to date from `2026-11-10-launch-tickets.md`
+- [ ] Clean-up task after each design choice on `/styleguide`: remove dead tokens, CSS hooks and unused `@fontsource` packages of dropped variants (after 1.1b: dm-sans, fraunces, libre-franklin, zilla-slab, tint/inputLine tokens, note/overrides params)
+- [ ] Backend test environment: JAVA_HOME is unset and Java not on PATH on the dev laptop; `@MicronautTest` classes need a datasource (`DB_URL`/`DB_USERNAME`/`DB_PASSWORD`). Decide: local Postgres + test env, Testcontainers (needs Docker), or a test profile; then document it in `docs/getting-started.md` and give the test-runner the exact command
+- [ ] Browser access for the orchestrator (Claude in Chrome or Playwright screenshots) so visual checks at 360/768/1280 px are actually done; phase 1 shipped without any rendered check
+- [ ] Phase 3 follow-up: Sheet and Toast portal to `document.body` and so escape `.back-office`; pass a scope class to the portal root before admin uses them
+- [ ] Bundle size: admin routes are lazy since 2026-12-02 (642 -> 579 kB); booking routes still eager, main chunk still over 500 kB
+- [ ] Turn `scratchpad/shot.mjs` (headless Chrome over CDP, true 360/768/1280 viewports, flags horizontal overflow) into a committed `frontend/scripts/visual-check.mjs` the test-runner can execute; note Git Bash needs `MSYS_NO_PATHCONV=1` for route arguments
+- [ ] Visual check of admin pages needs a running backend + test login; blocked until the local Postgres from `2026-11-18-backend-test-database.md` exists
+- [ ] Look at the 22 `npm audit` findings (10 high) reported after the Vitest install
+- [x] A short "current status" block: `docs/design/NEXT-SESSION.md` (keep it updated at the end of every session)
+- [ ] Backend test pre-check for test-runner: Java found, `pg_isready` OK, `backend/.env.test` present; reports exactly what's missing before running the suite
+- [ ] Decide on Prettier: config exists, but many files (incl. new tests) are unformatted; either add `npm run format:check` to the gates or drop it
+- [ ] Booking calendar desktop grid (phase 2): grid narrower than the page, Sunday only via horizontal scroll, body columns misaligned with the header (see the visual check in `2026-11-18-phase1-foundation.md`)
+- [ ] Add a `dark` variant to `Badge` (phase 2a works around it with className overrides in `park-setup.tsx`; then use `variant={obstacle.levelVariant}` directly)
+- [ ] Add `tailwind-merge` to `cn()` so className overrides on components are predictable instead of relying on layer order
+- [ ] Pre-existing inline styles (`find-us.tsx` minHeight, `gallery.tsx` gridRow) → classes; `StatCard` still contains `rounded-lg` (resolves to 0)
+- [ ] Remove the stray `frontend/src/pages/homepage/components/testimonials_report.md` (or move it to docs/) after checking its content
+- [ ] **Bug (pre-existing):** `calendar-session-block.tsx` `getStatus` ignores `session.status`, so a `CANCELLED` (or `COMPLETED`) session shows as available and bookable in the calendar. Map it to the `cancelled` badge/status and disable it; check whether the backend already rejects such bookings
+- [ ] Booking details page (`/book/:id`) still shows 12-hour AM/PM times in English; align with the calendar's 24h format during the checkout reskin
+- [ ] Visual-check viewport heights: add a 1024×768 laptop run to the screenshot script (nested scroll areas only show at short heights)
+- [ ] Lift-rental picker: `load()` has no catch, so a failed request leaves a grey month without an error or retry (the calendar view now has both); add the same error state
+- [ ] Session-block tests: assert the icon-only rendering for private/past; decide whether the private session's aria name should omit "0 of 10 booked"
+- [ ] `src/test/render.tsx`: flat `resources` with `keySeparator: false` breaks `returnObjects` lookups (e.g. `weekdaysShort`); accept nested resources or document it; share one i18n test factory with `use-calendar-data.test.ts`
+- [ ] Orchestrator lesson: never tell agents to "run prettier" without a repo config; there was none and it reformatted files from 3- to 2-space (fixed with `frontend/.prettierrc` in phase 2b)
+- [ ] Parallel developers on one working tree: tell them never to `git add`/`git rm` (one staged deletions), and give each its own locale keys block or let one agent own `translation.json` to avoid concurrent edits
+- [ ] Commit (or branch) before a big refactor: this session had to diff against a `git stash create` snapshot because the tree held lots of uncommitted user work
+- [ ] Component tests for stateful panels opened from a list (key reset): the session panel bug (stale form saved onto another session) would have been caught by one RTL test
+- [ ] Integration test on the local Postgres for the booking lock (`pg_advisory_xact_lock` query) and the AFTER_COMMIT booking mail, incl. a two-thread overbooking test; blocked on `backend/.env.test`
+- [ ] Security reviewer agent for auth/booking/coupon/order endpoints: the backend audit found free voucher minting, reusable VIP coupons and reset links in logs that no earlier review caught
+- [ ] Go-live checklist: disable seeded demo users (`admin123`/`test123` from V1), set `wakesite.rate-limit.trust-forwarded-for` correctly for the Pi's proxy setup, confirm the server time zone

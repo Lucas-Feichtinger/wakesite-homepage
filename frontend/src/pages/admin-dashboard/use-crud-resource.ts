@@ -4,12 +4,11 @@ export function useCrudResource<T extends { id: string }>(
    loadFn: () => Promise<T[]>,
 ) {
    const [items, setItems] = useState<T[]>([]);
-   const [loading, setLoading] = useState(false);
+   // Starts as loading because the initial load is kicked off on mount.
+   const [loading, setLoading] = useState(true);
    const [error, setError] = useState<string | null>(null);
 
-   const reload = useCallback(() => {
-      setLoading(true);
-      setError(null);
+   const load = useCallback(() => {
       return loadFn()
          .then(setItems)
          .catch((err) => setError(err instanceof Error ? err.message : String(err)))
@@ -17,9 +16,15 @@ export function useCrudResource<T extends { id: string }>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
+   const reload = useCallback(() => {
+      setLoading(true);
+      setError(null);
+      return load();
+   }, [load]);
+
    useEffect(() => {
-      reload();
-   }, [reload]);
+      void load();
+   }, [load]);
 
    const addItem = useCallback((item: T) => setItems((prev) => [...prev, item]), []);
 

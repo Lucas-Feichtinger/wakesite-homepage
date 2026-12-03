@@ -1,6 +1,15 @@
-import { ArrowLeft, CalendarDays, Image, LayoutDashboard, PartyPopper, Tag, Users } from "lucide-react";
+import {
+   ArrowLeft,
+   CalendarDays,
+   Image,
+   LayoutDashboard,
+   PartyPopper,
+   Tag,
+   Users,
+} from "lucide-react";
+import { Suspense } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { Logo } from "../../components/ui";
+import { Logo, Skeleton } from "../../components/ui";
 
 const NAV_ITEMS = [
    { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
@@ -13,10 +22,13 @@ const NAV_ITEMS = [
 
 export default function AdminLayout() {
    return (
-      <div className="flex min-h-screen bg-slate-50 text-slate-900">
-         <aside className="flex w-64 shrink-0 flex-col bg-primary text-white">
+      <div className="back-office flex min-h-screen bg-slate-50 text-slate-900">
+         <aside className="flex w-64 shrink-0 flex-col bg-primary text-white on-dark">
             <div className="border-b border-white/10 px-6 py-6">
-               <Logo iconClassName="size-6" textClassName="text-xl text-white" />
+               <Logo
+                  iconClassName="size-6"
+                  textClassName="text-xl text-white"
+               />
                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/60">
                   Admin Panel
                </p>
@@ -54,7 +66,11 @@ export default function AdminLayout() {
          </aside>
 
          <div className="min-w-0 flex-1">
-            <Outlet />
+            <Suspense
+               fallback={<Skeleton aria-busy="true" className="m-6 h-64" />}
+            >
+               <Outlet />
+            </Suspense>
          </div>
       </div>
    );

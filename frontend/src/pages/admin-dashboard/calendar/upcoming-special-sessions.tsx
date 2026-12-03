@@ -3,7 +3,8 @@ import { CalendarDays, Copy, Trash2, Waves } from "lucide-react";
 import { bookingSessionApi } from "../../booking/booking-api";
 import type { SessionCalendarEntry } from "../../booking/models/session-calendar-entry";
 import type { SessionCreateRequest } from "../../booking/booking-dto";
-import { addDays, formatSessionDateRange, toIsoDate } from "../../../utils/util-functions";
+import { addDays, dateLocale, formatSessionDateRange, toIsoDate } from "../../../utils/util-functions";
+import i18n from "../../../utils/i18n";
 import { formatLocalDateTime } from "./use-admin-calendar";
 import ConfirmDialog from "../components/confirm-dialog";
 
@@ -11,6 +12,7 @@ const LOOKAHEAD_DAYS = 60;
 
 export default function UpcomingSpecialSessions() {
    const [sessions, setSessions] = useState<SessionCalendarEntry[]>([]);
+   const [now, setNow] = useState(() => Date.now());
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +28,10 @@ export default function UpcomingSpecialSessions() {
                toIsoDate(now),
                toIsoDate(addDays(now, LOOKAHEAD_DAYS)),
             );
-            if (active) setSessions(data);
+            if (active) {
+               setSessions(data);
+               setNow(Date.now());
+            }
          } catch (err) {
             if (active) setError(err instanceof Error ? err.message : "Failed to load sessions.");
          } finally {
@@ -82,7 +87,6 @@ export default function UpcomingSpecialSessions() {
       }
    }
 
-   const now = Date.now();
    const upcoming = sessions
       .filter((session) => session.sessionType === "RENTAL" || session.sessionType === "CAMP")
       .filter((session) => new Date(session.endTime).getTime() >= now)
@@ -168,7 +172,7 @@ export default function UpcomingSpecialSessions() {
          <ConfirmDialog
             title="Delete session"
             message={`Delete "${pendingDelete.title}"? This cannot be undone.`}
-            detail={formatSessionDateRange(pendingDelete.startTime, pendingDelete.endTime)}
+            detail={formatSessionDateRange(pendingDelete.startTime, pendingDelete.endTime, dateLocale(i18n.language))}
             onCancel={() => setPendingDelete(null)}
             onConfirm={() => {
                handleDelete(pendingDelete);

@@ -1,6 +1,4 @@
-import api from "../../../utils/app-api";
-import { getErrorMessage } from "../../../utils/error-message";
-import i18n from "../../../utils/i18n";
+import api, { apiRequest } from "../../../utils/app-api";
 import type {
    NewsEventCreateRequest,
    NewsEventResponse,
@@ -9,45 +7,33 @@ import type {
 
 export const newsEventsApi = {
    async get(): Promise<NewsEventResponse[]> {
-      try {
-         const response = await api.get<NewsEventResponse[]>("/news-events");
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.get<NewsEventResponse[]>("/news-events"),
+         "errors.requestFailed",
+      );
    },
 
    async create(request: NewsEventCreateRequest): Promise<NewsEventResponse> {
-      try {
-         const response = await api.post<NewsEventResponse>("/news-events", request);
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.post<NewsEventResponse>("/news-events", request),
+         "errors.requestFailed",
+      );
    },
 
-   async update(id: string, request: NewsEventUpdateRequest): Promise<NewsEventResponse> {
-      try {
-         const response = await api.put<NewsEventResponse>(`/news-events/${id}`, request);
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+   async update(
+      id: string,
+      request: NewsEventUpdateRequest,
+   ): Promise<NewsEventResponse> {
+      return apiRequest(
+         api.put<NewsEventResponse>(`/news-events/${id}`, request),
+         "errors.requestFailed",
+      );
    },
 
    async remove(id: string): Promise<void> {
-      try {
-         await api.delete(`/news-events/${id}`);
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      await apiRequest(
+         api.delete(`/news-events/${id}`),
+         "errors.requestFailed",
+      );
    },
 };

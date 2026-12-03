@@ -1,17 +1,19 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
+import "@fontsource/barlow/400.css";
+import "@fontsource/barlow/500.css";
+import "@fontsource/barlow/600.css";
+import "@fontsource/barlow/700.css";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/800-italic.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 import "./index.css";
 import "./utils/i18n.tsx";
+import { useTranslation } from "react-i18next";
 
 import HomePage from "./pages/homepage/homepage";
-import AdminLayout from "./pages/admin-dashboard/admin-layout";
-import AdminOverviewPage from "./pages/admin-dashboard/admin-overview-page";
-import MediaLibraryPage from "./pages/admin-dashboard/media-library/media-library-page";
-import PricesAdminPage from "./pages/admin-dashboard/prices/prices-admin-page";
-import EventsAdminPage from "./pages/admin-dashboard/events/events-admin-page";
-import UsersAdminPage from "./pages/admin-dashboard/users/users-admin-page";
-import AdminCalendarPage from "./pages/admin-dashboard/calendar/admin-calendar-page";
+
 import Header from "./layout/header";
 import Footer from "./layout/footer";
 import { AuthProvider } from "./pages/authentication/auth-context.tsx";
@@ -25,9 +27,57 @@ import BookingDetailsPage from "./pages/booking/booking-details/booking-details-
 import LiftRentalDetailsPage from "./pages/booking/lift-rental/lift-rental-details-page";
 import VoucherBookingPage from "./pages/booking/direct/voucher-booking-page";
 import PriorityBookingPage from "./pages/booking/direct/priority-booking-page";
+import { Skeleton } from "./components/ui";
 import { RequireAccess } from "./router/route-auth-provider";
 import NotFoundPage from "./pages/error/not-found-page";
 import ErrorPage from "./pages/error/error-page";
+
+const AdminLayout = React.lazy(
+   () => import("./pages/admin-dashboard/admin-layout"),
+);
+const AdminOverviewPage = React.lazy(
+   () => import("./pages/admin-dashboard/admin-overview-page"),
+);
+const MediaLibraryPage = React.lazy(
+   () => import("./pages/admin-dashboard/media-library/media-library-page"),
+);
+const PricesAdminPage = React.lazy(
+   () => import("./pages/admin-dashboard/prices/prices-admin-page"),
+);
+const EventsAdminPage = React.lazy(
+   () => import("./pages/admin-dashboard/events/events-admin-page"),
+);
+const UsersAdminPage = React.lazy(
+   () => import("./pages/admin-dashboard/users/users-admin-page"),
+);
+const AdminCalendarPage = React.lazy(
+   () => import("./pages/admin-dashboard/calendar/admin-calendar-page"),
+);
+
+function AccessDenied() {
+   const { t } = useTranslation();
+   return <div className="p-8">{t("accessDenied")}</div>;
+}
+
+// Dev-only palette preview. import.meta.env.DEV is false in production builds, so the
+// route and its lazy chunk (including the fonts) are dropped and /styleguide hits "*".
+const StyleguidePage = import.meta.env.DEV
+   ? React.lazy(() => import("./pages/styleguide/styleguide-page"))
+   : null;
+
+const devRoutes = StyleguidePage
+   ? [
+        {
+           path: "styleguide",
+           errorElement: <ErrorPage />,
+           element: (
+              <React.Suspense fallback={null}>
+                 <StyleguidePage />
+              </React.Suspense>
+           ),
+        },
+     ]
+   : [];
 
 export function Layout() {
    return (
@@ -66,14 +116,18 @@ const router = createBrowserRouter([
          },
          {
             path: "unauthorized",
-            element: <div className="p-8">Access denied</div>,
+            element: <AccessDenied />,
          },
          { path: "*", element: <NotFoundPage /> },
       ],
    },
    {
       path: "admin",
-      element: <RequireAccess roles={["ADMIN"]} />,
+      element: (
+         <React.Suspense fallback={<Skeleton aria-busy="true" className="m-6 h-64" />}>
+            <RequireAccess roles={["ADMIN"]} />
+         </React.Suspense>
+      ),
       children: [
          {
             element: <AdminLayout />,
@@ -89,6 +143,7 @@ const router = createBrowserRouter([
          },
       ],
    },
+   ...devRoutes,
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

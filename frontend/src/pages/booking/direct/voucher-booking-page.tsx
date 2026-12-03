@@ -13,7 +13,7 @@ import { CheckoutHero } from "../components/checkout-hero";
 import { SectionTitle } from "../components/section-title";
 import { parseEuroAmount, formatEuroAmount } from "../../../utils/currency";
 import { useContactInfo } from "../use-contact-info";
-import { useVoucherAndVipPrices } from "./use-voucher-vip-prices";
+import { usePriceCatalog } from "../use-price-catalog";
 import { CouponValuePicker } from "./components/coupon-value-picker";
 import { GiftRecipientForm } from "./components/gift-recipient-form";
 import { VipTicketTypePicker } from "./components/vip-ticket-type-picker";
@@ -25,8 +25,10 @@ export default function VoucherBookingPage() {
    const [searchParams] = useSearchParams();
    const { user } = useAuth();
    const { contactName, contactPhone } = useContactInfo();
-   const { voucherPrice, vipPrice, loading, loadError } =
-      useVoucherAndVipPrices(t("booking.direct.loadErrorVoucher"));
+   const { prices, loading, error: catalogError } = usePriceCatalog();
+   const voucherPrice = prices.find((p) => p.code === "GIFT_VOUCHER") ?? null;
+   const vipPrice = prices.find((p) => p.code === "VIP_TICKET") ?? null;
+   const loadError = catalogError ?? t("booking.direct.loadErrorVoucher");
 
    const [mode, setMode] = useState<"voucher" | "vip">(
       searchParams.get("ticket") === "vip" ? "vip" : "voucher",
@@ -163,7 +165,7 @@ export default function VoucherBookingPage() {
       : [];
 
    return (
-      <main className="min-h-screen pb-12 bg-background">
+      <div className="min-h-screen pb-12 bg-background">
          <CheckoutHero
             step={t("booking.detailsPage.step")}
             title={voucherPrice.name}
@@ -350,6 +352,6 @@ export default function VoucherBookingPage() {
                </>
             )}
          </Container>
-      </main>
+      </div>
    );
 }

@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
-import { Container, SectionHeader } from "../../../components/ui";
+import { AlertTriangle } from "lucide-react";
+import {
+   Container,
+   EmptyState,
+   SectionHeader,
+   Skeleton,
+} from "../../../components/ui";
+import { formatEuroAmount, parseEuroAmount } from "../../../utils/currency";
 import { resolveBookingPath } from "../../booking/booking-routing";
 import { PriceList } from "./price-list";
 import { pricesApi } from "./prices-api";
@@ -11,7 +18,7 @@ import { FEATURED_PACKAGES } from "./prices.data";
 import { FeaturedPriceCard } from "./featured-price-card";
 
 export default function Prices() {
-   const { t } = useTranslation();
+   const { t, i18n } = useTranslation();
    const navigate = useNavigate();
    const [packages, setPackages] = useState<PriceResponse[]>([]);
    const [loading, setLoading] = useState(true);
@@ -27,7 +34,7 @@ export default function Prices() {
          })
          .catch((err) => {
             if (active) {
-               setError(err instanceof Error ? err.message : "Failed to load prices");
+               setError(err instanceof Error ? err.message : "");
             }
          })
          .finally(() => {
@@ -49,7 +56,12 @@ export default function Prices() {
          features: t(`homepage.prices.packages.${cfg.i18nKey}.features`, {
             returnObjects: true,
          }) as string[],
-         priceAdult: backendPkg?.priceAdult ?? "-",
+         priceAdult: backendPkg?.priceAdult
+            ? formatEuroAmount(
+                 parseEuroAmount(backendPkg.priceAdult),
+                 i18n.language,
+              )
+            : "-",
          backendPkg,
       };
    });
@@ -67,11 +79,24 @@ export default function Prices() {
             />
 
             {loading ? (
-               <div className="flex justify-center py-10">
-                  <span className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+               <div
+                  className="grid md:grid-cols-3 gap-6"
+                  role="status"
+                  aria-busy="true"
+               >
+                  <span className="sr-only">
+                     {t("homepage.prices.loading")}
+                  </span>
+                  {[0, 1, 2].map((i) => (
+                     <Skeleton key={i} className="h-72 border-2 border-line" />
+                  ))}
                </div>
-            ) : error ? (
-               <p className="text-center text-red-600 text-sm">{error}</p>
+            ) : error !== null ? (
+               <EmptyState
+                  icon={<AlertTriangle className="h-7 w-7" />}
+                  title={t("homepage.prices.loadError")}
+                  text={error || t("homepage.prices.loadErrorFallback")}
+               />
             ) : (
                <>
                   <div className="grid md:grid-cols-3 gap-6 items-start">

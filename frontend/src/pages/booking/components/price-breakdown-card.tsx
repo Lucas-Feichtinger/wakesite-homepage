@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatEuroAmount } from "../../../utils/currency";
 import { Card } from "../../../components/ui";
 import { PriceRow } from "./price-row";
 import { PaymentMethodPicker } from "./payment-method-picker";
@@ -58,7 +59,7 @@ export function PriceBreakdownCard({
                   </span>
                )}
             </div>
-            <span className="text-xs font-bold text-accent bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full uppercase tracking-wide">
+            <span className="text-xs font-bold text-accent-foreground bg-accent border-2 border-line px-2 py-0.5 rounded-full uppercase tracking-wide">
                {t("booking.priceBreakdown.preview")}
             </span>
          </div>
@@ -86,8 +87,8 @@ export function PriceBreakdownCard({
             <span className="font-bold text-foreground">
                {t("booking.priceBreakdown.estimatedPrice")}
             </span>
-            <span className="font-display font-black text-accent text-4xl">
-               €{total}
+            <span className="font-display font-black text-primary text-4xl">
+               {formatEuroAmount(total)}
             </span>
          </div>
 
@@ -145,7 +146,7 @@ export function PriceBreakdownCard({
                <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-accent hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl text-base shadow-[0_8px_20px_-6px_rgba(255,107,26,0.55)] transition-all disabled:opacity-60 disabled:shadow-none"
+                  className="w-full bg-accent hover:bg-accent/85 text-accent-foreground border-2 border-line font-bold py-3.5 rounded-xl text-base shadow-hard-sm transition-all disabled:opacity-60 disabled:shadow-none"
                >
                   {submitting
                      ? t("booking.priceBreakdown.submitting")

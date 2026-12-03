@@ -17,9 +17,12 @@
       "account": "Account",
       "logout": "Log Out",
       "login": "Log In",
-      "bookNow": "Book Now"
+      "bookNow": "Book Now",
+      "toggleMenu": "Toggle menu",
+      "adminPanel": "Admin Panel"
    },
    "auth": {
+      "loading": "Loading...",
       "login": {
          "title": "Log In",
          "subtitle": "Welcome back to your WakeSite!",
@@ -67,6 +70,7 @@
       }
    },
    "account": {
+      "loadFailed": "Could not load this data. Please try again later.",
       "profile": {
          "title": "Profile",
          "email": "Email",
@@ -135,6 +139,15 @@
       "copyright": "© 2026 by Wakeground"
    },
    "homepage": {
+      "newsletter": {
+         "headingLine1": "CATCH THE LATEST",
+         "headingLine2": "TIPS & SESSION DROPS",
+         "body": "Join 3,200+ riders and families. Get trick tutorials, seasonal deals, and weekend session alerts straight to your inbox.",
+         "emailLabel": "Email address",
+         "placeholder": "your@email.com",
+         "submit": "Join the Crew",
+         "success": "You're in! See you on the water."
+      },
       "hero": {
          "imageAlt": "Wakeboarder launching off a wave on a sunny lake",
          "label": "Lake Life · All Ages · All Levels",
@@ -194,6 +207,9 @@
          "description": "Whether you're staying all day, riding for a few hours or want priority access, we've got the right option for you.",
          "bookNow": "Book Now",
          "startingAt": "From",
+         "loading": "Loading prices",
+         "loadError": "Prices could not be loaded",
+         "loadErrorFallback": "Prices could not be loaded.",
          "viewFullList": "View Full Price List",
          "hideFullList": "Hide Full Price List",
          "ticket": "Ticket",
@@ -412,6 +428,9 @@
       },
       "newsEvents": {
          "label": "News & Events",
+         "loading": "Loading news and events",
+         "loadError": "News and events could not be loaded",
+         "loadErrorFallback": "News and events could not be loaded.",
          "title": "WHAT'S COMING UP",
          "description": "Season updates, special nights, and camp openings — everything happening at the lake."
       },
@@ -454,13 +473,13 @@
          "ownBoardSub": "Bring your own",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
-         "surchargeSub": "+€{{price}} surcharge",
+         "surchargeSub": "+{{price}} surcharge",
          "wetsuit": "Wetsuit",
-         "wetsuitSub": "+€{{price}} - All sizes available",
+         "wetsuitSub": "+{{price}} - All sizes available",
          "coaching": "Coaching",
-         "coachingSub": "+€{{price}} - Personal instructor",
+         "coachingSub": "+{{price}} - Personal instructor",
          "foil": "Foil",
-         "foilSub": "+€{{price}} surcharge"
+         "foilSub": "+{{price}} surcharge"
       },
       "ticketType": {
          "title": "Ticket Type",
@@ -563,11 +582,11 @@
          "ownBoardSub": "Bring your own",
          "beginnerBoard": "Beginner Board",
          "proBoard": "Pro Board",
-         "surcharge": "+€{{price}} surcharge",
+         "surcharge": "+{{price}} surcharge",
          "wetsuit": "Wetsuit",
-         "wetsuitSub": "+€{{price}} · All sizes available",
+         "wetsuitSub": "+{{price}} · All sizes available",
          "coaching": "Coaching",
-         "coachingSub": "+€{{price}} · Personal instructor"
+         "coachingSub": "+{{price}} · Personal instructor"
       },
       "ticketGearCard": {
          "ticketLabel": "Ticket {{index}}",
@@ -578,6 +597,7 @@
          "step": "Step 2 of 2 · Booking Details",
          "loading": "Loading...",
          "notFound": "Session not found.",
+         "loadError": "Failed to load this session.",
          "confirmedMessage": "You've secured your spots in this session.",
          "date": "Date",
          "time": "Time",
@@ -602,7 +622,14 @@
             "camp": "Summer Camp"
          },
          "allSessions": "All Sessions",
+         "prevWeek": "Previous week",
+         "nextWeek": "Next week",
          "sessionsLoading": "Loading sessions...",
+         "loadErrorTitle": "Couldn't load the sessions",
+         "loadErrorText": "Something went wrong while loading the calendar. Please try again.",
+         "retry": "Try again",
+         "filterLabel": "Filter by session type",
+         "sessionAria": "{{title}}, {{time}}, {{status}}, {{booked}} of {{capacity}} booked",
          "calendarTab": "Calendar",
          "rentalTab": "Rent a Lift",
          "anyDay": "Any Day",
@@ -612,6 +639,9 @@
          "heroDescription": "Choose an open slot on the calendar or rent your own lift.",
          "time": "Time",
          "today": "Today",
+         "rentalPrevMonth": "Previous month",
+         "rentalNextMonth": "Next month",
+         "legendLabel": "Status legend",
          "quickAccess": "Quick Access",
          "statusAvailable": "Open",
          "statusPartial": "Almost Full",
@@ -677,6 +707,7 @@
       "liftRental": {
          "title": "PRIVATE",
          "titleHighlight": "LIFT RENTAL",
+         "priceLoadError": "Prices could not be loaded. Please try again later.",
          "startTimeRequired": "Please choose a start time.",
          "confirmedMessage": "The lift is exclusively reserved for your group of {{count}}.",
          "groupSizeValue": "{{count}} people",
@@ -703,5 +734,6 @@
       "description": "An unexpected error occurred. Try reloading the page, or head back to the homepage.",
       "retry": "Reload Page",
       "backHome": "Back to Home"
-   }
+   },
+   "accessDenied": "Access denied"
 }

@@ -1,6 +1,13 @@
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
+import { getErrorMessage } from "./error-message";
+import i18n from "./i18n";
 
-export const apiBaseUrl = import.meta.env.PROD ? "/api" : "http://localhost:8080";
+export const apiBaseUrl = import.meta.env.PROD
+   ? "/api"
+   : "http://localhost:8080";
+
+/** Login endpoint path; the 401 interceptor must not treat a failed login as an expired session. */
+export const LOGIN_PATH = "/login";
 
 const api = axios.create({
    baseURL: apiBaseUrl,
@@ -19,7 +26,7 @@ api.interceptors.request.use(
             if (auth?.accessToken) {
                config.headers.Authorization = `Bearer ${auth.accessToken}`;
             }
-         } catch (e) {
+         } catch {
             console.error("Failed to parse auth from localStorage");
          }
       }
@@ -32,7 +39,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
    (response) => response,
    async (error) => {
-      if (error.response?.status === 401) {
+      // A failed login is a wrong password, not an expired session.
+      if (error.response?.status === 401 && error.config?.url !== LOGIN_PATH) {
          // Token expired or invalid → logout
          localStorage.removeItem("auth");
          window.location.href = "/login"; // or use your router
@@ -42,3 +50,21 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+/**
+ * Awaits an axios call and returns the unwrapped response body.
+ * On failure throws `Error(message, { cause })`, where the message comes from the server error
+ * (via `getErrorMessage`) or else from the translated `fallbackKey` (an i18n key, not a text).
+ */
+export async function apiRequest<T>(
+   call: Promise<AxiosResponse<T>>,
+   fallbackKey: string,
+): Promise<T> {
+   try {
+      return (await call).data;
+   } catch (error) {
+      throw new Error(getErrorMessage(error, i18n.t(fallbackKey)), {
+         cause: error,
+      });
+   }
+}

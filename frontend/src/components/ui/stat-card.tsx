@@ -6,11 +6,15 @@ type StatIcon = ComponentType<{ className?: string }>;
 interface StatCardProps {
    icon: StatIcon;
    label: string;
+   /** chip (default): compact pill for dark backgrounds, yellow icon on a raised teal fill. tile: light framed card. */
    variant?: "chip" | "tile";
+   /** Large figure shown above the label; only used by the `tile` variant. */
    stat?: string;
+   /** Only applied to the `tile` variant. */
    className?: string;
 }
 
+/** Icon plus label (and optional figure) for facts such as session length or capacity. */
 export function StatCard({
    icon: Icon,
    label,
@@ -22,7 +26,7 @@ export function StatCard({
       return (
          <div
             className={cn(
-               "border rounded-2xl p-6 flex flex-col gap-3",
+               "border-2 border-line bg-card rounded-lg shadow-hard-sm p-6 flex flex-col gap-3",
                className,
             )}
          >
@@ -36,8 +40,8 @@ export function StatCard({
    }
 
    return (
-      <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-sm font-semibold px-4 py-2 rounded-full">
-         <Icon className="w-4 h-4 text-orange-400" />
+      <div className="flex items-center gap-2 bg-dark-raised border-2 border-dark-border text-on-dark font-display text-lg font-bold uppercase tracking-wide px-4 py-1 rounded-md">
+         <Icon className="w-4 h-4 text-sun" />
          {label}
       </div>
    );

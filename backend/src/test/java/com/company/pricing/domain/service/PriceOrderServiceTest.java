@@ -19,7 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.company.authentication.domain.model.User;
-import com.company.authentication.domain.repository.AuthenticationRepository;
+import com.company.authentication.domain.service.AccountService;
 import com.company.booking.interfaces.rest.dto.TicketGearRequest;
 import com.company.pricing.domain.model.Coupon;
 import com.company.pricing.domain.model.Product;
@@ -46,7 +46,7 @@ class PriceOrderServiceTest {
     private ProductRepository productRepository;
 
     @Mock
-    private AuthenticationRepository authenticationRepository;
+    private AccountService accountService;
 
     @Mock
     private CouponService couponService;
@@ -58,7 +58,7 @@ class PriceOrderServiceTest {
     @BeforeEach
     void setUp() {
         priceOrderService = new PriceOrderService(productOrderRepository, productOrderTicketRepository,
-                productRepository, authenticationRepository, couponService);
+                productRepository, accountService, couponService);
     }
 
     private Product product(String code, String name) {
@@ -77,12 +77,12 @@ class PriceOrderServiceTest {
     }
 
     private PriceOrderRequest baseRequest(Integer quantity, List<TicketGearRequest> tickets) {
-        return new PriceOrderRequest(priceId, "Jane Doe", "0123456789", quantity, null, null, null, null, tickets);
+        return new PriceOrderRequest(priceId, "Jane Doe", "0123456789", quantity, null, null, null, null, null, null, tickets);
     }
 
     private void stubProductAndCustomer(Product product) {
         when(productRepository.findById(priceId)).thenReturn(Optional.of(product));
-        when(authenticationRepository.findByEmail("customer@example.com")).thenReturn(Optional.of(customer()));
+        when(accountService.getCurrentUser("customer@example.com")).thenReturn(customer());
     }
 
     @Test
@@ -99,7 +99,8 @@ class PriceOrderServiceTest {
     @Test
     void create_accountNotFound_throwsNotFound() {
         when(productRepository.findById(priceId)).thenReturn(Optional.of(product("STANDARD", "Standard")));
-        when(authenticationRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+        when(accountService.getCurrentUser("ghost@example.com"))
+                .thenThrow(new HttpStatusException(HttpStatus.NOT_FOUND, "Account not found."));
         var request = baseRequest(1, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
@@ -111,7 +112,7 @@ class PriceOrderServiceTest {
     @Test
     void create_quantityBelowOne_throwsBadRequest() {
         stubProductAndCustomer(product("STANDARD", "Standard"));
-        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 0, null, null, null, null, null);
+        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 0, null, null, null, null, null, null, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
                 () -> priceOrderService.create("customer@example.com", request));
@@ -122,7 +123,7 @@ class PriceOrderServiceTest {
     @Test
     void create_invalidTicketType_throwsBadRequest() {
         stubProductAndCustomer(product("STANDARD", "Standard"));
-        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 1, "SENIOR", null, null, null, null);
+        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 1, "SENIOR", null, null, null, null, null, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
                 () -> priceOrderService.create("customer@example.com", request));
@@ -133,7 +134,7 @@ class PriceOrderServiceTest {
     @Test
     void create_invalidCouponValue_throwsBadRequest() {
         stubProductAndCustomer(product("STANDARD", "Standard"));
-        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 1, null, null, null, 999, null);
+        var request = new PriceOrderRequest(priceId, "Jane Doe", "0123456789", 1, null, null, null, null, null, 999, null);
 
         HttpStatusException ex = assertThrows(HttpStatusException.class,
                 () -> priceOrderService.create("customer@example.com", request));

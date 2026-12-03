@@ -1,6 +1,4 @@
-import api from "../../utils/app-api";
-import { getErrorMessage } from "../../utils/error-message";
-import i18n from "../../utils/i18n";
+import api, { apiRequest } from "../../utils/app-api";
 import type {
    AssignEmployeesRequest,
    BookingHistoryEntry,
@@ -16,185 +14,115 @@ import type { SessionCalendarEntry } from "./models/session-calendar-entry";
 
 export const bookingSessionApi = {
    async findById(id: string): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.get<SessionCalendarEntry>(`sessions/${id}`);
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.get<SessionCalendarEntry>(`sessions/${id}`),
+         "errors.requestFailed",
+      );
    },
 
    async getRange(from: string, to: string): Promise<SessionCalendarEntry[]> {
-      try {
-         const response = await api.get<SessionCalendarEntry[]>(
+      return apiRequest(
+         api.get<SessionCalendarEntry[]>(
             `sessions/range?from=${from}&to=${to}`,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+         ),
+         "errors.requestFailed",
+      );
    },
 
-   async getRangeAdmin(from: string, to: string): Promise<SessionCalendarEntry[]> {
-      try {
-         const response = await api.get<SessionCalendarEntry[]>(
+   async getRangeAdmin(
+      from: string,
+      to: string,
+   ): Promise<SessionCalendarEntry[]> {
+      return apiRequest(
+         api.get<SessionCalendarEntry[]>(
             `sessions/range/admin?from=${from}&to=${to}`,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+         ),
+         "errors.requestFailed",
+      );
    },
 
    async create(request: SessionCreateRequest): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.post<SessionCalendarEntry>(
-            "sessions",
-            request,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.post<SessionCalendarEntry>("sessions", request),
+         "errors.requestFailed",
+      );
    },
 
    async update(
       id: string,
       request: SessionUpdateRequest,
    ): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.put<SessionCalendarEntry>(
-            `sessions/${id}`,
-            request,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.put<SessionCalendarEntry>(`sessions/${id}`, request),
+         "errors.requestFailed",
+      );
    },
 
    async remove(id: string): Promise<void> {
-      try {
-         await api.delete(`sessions/${id}`);
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      await apiRequest(api.delete(`sessions/${id}`), "errors.requestFailed");
    },
 
    async assignEmployees(
       id: string,
       request: AssignEmployeesRequest,
    ): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.post<SessionCalendarEntry>(
-            `sessions/${id}/employees`,
-            request,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.post<SessionCalendarEntry>(`sessions/${id}/employees`, request),
+         "errors.requestFailed",
+      );
    },
 
    async book(
       id: string,
       request: SessionBookingRequest,
    ): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.post<SessionCalendarEntry>(
-            `sessions/${id}/book`,
-            request,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.bookingFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.post<SessionCalendarEntry>(`sessions/${id}/book`, request),
+         "errors.bookingFailed",
+      );
    },
 
    async bookLiftRental(
       request: LiftRentalRequest,
    ): Promise<SessionCalendarEntry> {
-      try {
-         const response = await api.post<SessionCalendarEntry>(
-            "sessions/rentals",
-            request,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.bookingFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.post<SessionCalendarEntry>("sessions/rentals", request),
+         "errors.bookingFailed",
+      );
    },
 
    async getRentalAvailability(date: string): Promise<HourAvailability[]> {
-      try {
-         const response = await api.get<HourAvailability[]>(
+      return apiRequest(
+         api.get<HourAvailability[]>(
             `sessions/rentals/availability?date=${date}`,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+         ),
+         "errors.requestFailed",
+      );
    },
 
    async getRentalAvailabilityRange(
       from: string,
       to: string,
    ): Promise<DayAvailability[]> {
-      try {
-         const response = await api.get<DayAvailability[]>(
+      return apiRequest(
+         api.get<DayAvailability[]>(
             `sessions/rentals/availability/range?from=${from}&to=${to}`,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+         ),
+         "errors.requestFailed",
+      );
    },
 
    async getSessionBookings(id: string): Promise<SessionBookingDetail[]> {
-      try {
-         const response = await api.get<SessionBookingDetail[]>(
-            `sessions/${id}/bookings`,
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.get<SessionBookingDetail[]>(`sessions/${id}/bookings`),
+         "errors.requestFailed",
+      );
    },
 
    async getMyBookings(): Promise<BookingHistoryEntry[]> {
-      try {
-         const response = await api.get<BookingHistoryEntry[]>(
-            "sessions/bookings",
-         );
-         return response.data;
-      } catch (error) {
-         throw new Error(getErrorMessage(error, i18n.t("errors.requestFailed")), {
-            cause: error,
-         });
-      }
+      return apiRequest(
+         api.get<BookingHistoryEntry[]>("sessions/bookings"),
+         "errors.requestFailed",
+      );
    },
 };

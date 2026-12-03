@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatEuroAmount } from "../../../utils/currency";
 import type { LiftPref } from "../booking-details/booking-shared";
 import { LiftPreferenceCard } from "./lift-preference-card";
 import { EquipmentPoolCard } from "./equipment-pool-card";
@@ -20,7 +21,7 @@ const FORM_ID = "checkout-form";
 
 export type { BoardChoice, LiftPref } from "../booking-details/booking-shared";
 
-type EquipmentPoolProps = {
+export type EquipmentPoolProps = {
    pool: EquipmentPool;
    ownBoardCount: number;
    adultCount: number;
@@ -58,10 +59,7 @@ type Props = {
    submitLabel: string;
    error?: string;
    onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-   onCouponApplied?: (
-      coupon: AppliedCoupon | null,
-      amounts: { ticketAmount: number; orderTotal: number },
-   ) => void;
+   onCouponApplied?: (coupon: AppliedCoupon | null) => void;
 };
 
 /**
@@ -114,13 +112,11 @@ export function BookingPricePreview({
    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("ON_SITE");
    const addonPrices = useAddonPrices();
 
-   const poolMode = equipment !== undefined;
-
-   const beginnerBoardCount = poolMode ? equipment!.pool.beginnerBoardCount : 0;
-   const proBoardCount = poolMode ? equipment!.pool.proBoardCount : 0;
-   const wetsuitCount = poolMode ? equipment!.pool.wetsuitCount : 0;
-   const coachingCount = poolMode ? equipment!.pool.coachingCount : 0;
-   const foilCount = poolMode ? equipment!.pool.foilCount : 0;
+   const beginnerBoardCount = equipment?.pool.beginnerBoardCount ?? 0;
+   const proBoardCount = equipment?.pool.proBoardCount ?? 0;
+   const wetsuitCount = equipment?.pool.wetsuitCount ?? 0;
+   const coachingCount = equipment?.pool.coachingCount ?? 0;
+   const foilCount = equipment?.pool.foilCount ?? 0;
 
    const boardExtra =
       proBoardCount * addonPrices.boardPro +
@@ -135,10 +131,7 @@ export function BookingPricePreview({
 
    function applyCoupon(coupon: AppliedCoupon | null) {
       setAppliedCoupon(coupon);
-      onCouponApplied?.(coupon, {
-         ticketAmount: pricing.total,
-         orderTotal: subtotal,
-      });
+      onCouponApplied?.(coupon);
    }
 
    const rows = [
@@ -147,7 +140,7 @@ export function BookingPricePreview({
          ? [
               {
                  label: t("booking.pricing.proBoard", { count: proBoardCount }),
-                 value: `+€${addonPrices.boardPro * proBoardCount}`,
+                 value: `+${formatEuroAmount(addonPrices.boardPro * proBoardCount)}`,
               },
            ]
          : []),
@@ -157,7 +150,7 @@ export function BookingPricePreview({
                  label: t("booking.pricing.beginnerBoard", {
                     count: beginnerBoardCount,
                  }),
-                 value: `+€${addonPrices.boardBeginner * beginnerBoardCount}`,
+                 value: `+${formatEuroAmount(addonPrices.boardBeginner * beginnerBoardCount)}`,
               },
            ]
          : []),
@@ -165,7 +158,7 @@ export function BookingPricePreview({
          ? [
               {
                  label: t("booking.pricing.wetsuit", { count: wetsuitCount }),
-                 value: `+€${addonPrices.wetsuit * wetsuitCount}`,
+                 value: `+${formatEuroAmount(addonPrices.wetsuit * wetsuitCount)}`,
               },
            ]
          : []),
@@ -173,7 +166,7 @@ export function BookingPricePreview({
          ? [
               {
                  label: t("booking.pricing.coaching", { count: coachingCount }),
-                 value: `+€${addonPrices.coaching * coachingCount}`,
+                 value: `+${formatEuroAmount(addonPrices.coaching * coachingCount)}`,
               },
            ]
          : []),
@@ -181,7 +174,7 @@ export function BookingPricePreview({
          ? [
               {
                  label: t("booking.pricing.foil", { count: foilCount }),
-                 value: `+€${addonPrices.foil * foilCount}`,
+                 value: `+${formatEuroAmount(addonPrices.foil * foilCount)}`,
               },
            ]
          : []),
@@ -191,7 +184,7 @@ export function BookingPricePreview({
                  label: t("booking.pricing.coupon", {
                     code: appliedCoupon!.code,
                  }),
-                 value: `−€${discountAmt}`,
+                 value: `−${formatEuroAmount(discountAmt)}`,
                  highlight: true,
               },
            ]
@@ -222,13 +215,13 @@ export function BookingPricePreview({
       <PriceBreakdownCard
          rows={rows}
          total={total}
-         ticketCount={poolMode ? equipment!.pool.ticketCount : undefined}
+         ticketCount={equipment?.pool.ticketCount}
          promoSlot={promoSlot}
          partySize={partySize}
          onPartySizeChange={onPartySizeChange}
          partySizeMax={partySizeMax}
-         paymentMethod={poolMode ? paymentMethod : undefined}
-         onPaymentMethodChange={poolMode ? setPaymentMethod : undefined}
+         paymentMethod={equipment ? paymentMethod : undefined}
+         onPaymentMethodChange={equipment ? setPaymentMethod : undefined}
          submitting={submitting}
          submitLabel={submitLabel}
          error={error}
@@ -241,7 +234,7 @@ export function BookingPricePreview({
       <div className="pb-20 lg:pb-0">
          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 lg:gap-6 items-start">
             <div className="space-y-4 min-w-0">
-               {poolMode ? (
+               {equipment ? (
                   <>
                      <TopSummaryCard
                         description={description}
@@ -254,14 +247,14 @@ export function BookingPricePreview({
                      {beforeTickets}
                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                         <EquipmentPoolCard
-                           pool={equipment!.pool}
-                           ownBoardCount={equipment!.ownBoardCount}
+                           pool={equipment.pool}
+                           ownBoardCount={equipment.ownBoardCount}
                            addonPrices={addonPrices}
-                           onAdjustBoard={equipment!.adjustBoard}
-                           onAdjustOwnBoard={equipment!.adjustOwnBoard}
-                           onAdjustWetsuit={equipment!.adjustWetsuit}
-                           onAdjustCoaching={equipment!.adjustCoaching}
-                           onAdjustFoil={equipment!.adjustFoil}
+                           onAdjustBoard={equipment.adjustBoard}
+                           onAdjustOwnBoard={equipment.adjustOwnBoard}
+                           onAdjustWetsuit={equipment.adjustWetsuit}
+                           onAdjustCoaching={equipment.adjustCoaching}
+                           onAdjustFoil={equipment.adjustFoil}
                         />
                         <LiftPreferenceCard
                            liftPref={liftPref}
@@ -274,14 +267,14 @@ export function BookingPricePreview({
                )}
             </div>
             <div className="lg:sticky lg:top-24">
-               {poolMode && (
+               {equipment && (
                   <div className="mb-4">
                      <TicketTypeCard
-                        pool={equipment!.pool}
-                        adultCount={equipment!.adultCount}
-                        maxTicketCount={equipment!.maxTicketCount}
-                        onAdjustChildCount={equipment!.adjustChildCount}
-                        onSetTicketCount={equipment!.setTicketCount}
+                        pool={equipment.pool}
+                        adultCount={equipment.adultCount}
+                        maxTicketCount={equipment.maxTicketCount}
+                        onAdjustChildCount={equipment.adjustChildCount}
+                        onSetTicketCount={equipment.setTicketCount}
                      />
                   </div>
                )}

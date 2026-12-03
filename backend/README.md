@@ -1,3 +1,22 @@
+# wakesite-homepage backend
+
+Micronaut backend of the wakeboard park website. For setup and running locally, see [../docs/getting-started.md](../docs/getting-started.md).
+
+## Notes
+
+- Booking logic (`booking/domain/service`) is split into `AvailabilityService` (read side, capacity), `SessionAdminService` (admin session management) and `BookingService` (customer bookings). Confirmation mails are sent by `BookingConfirmationMailer` after the booking transaction commits.
+- Config `wakesite.rate-limit.trust-forwarded-for` (default `false`): set to `true` only when the app runs behind exactly one trusted proxy, otherwise clients can spoof `X-Forwarded-For` and bypass rate limiting.
+- The JVM time zone is fixed to `Europe/Vienna` in `Application.main`.
+
+### Running tests
+
+```bash
+export JAVA_HOME="/c/Program Files (x86)/Java/jdk-21.0.10"
+./gradlew.bat test
+```
+
+`@MicronautTest` tests need `backend/.env.test` containing `TEST_DB_PASSWORD=<your local test DB password>`.
+
 ## Micronaut 4.10.16 Documentation
 
 - [User Guide](https://docs.micronaut.io/4.10.16/guide/index.html)

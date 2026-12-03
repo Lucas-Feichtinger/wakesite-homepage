@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.company.authentication.domain.model.User;
-import com.company.authentication.domain.repository.AuthenticationRepository;
+import com.company.authentication.domain.service.AccountService;
 import com.company.pricing.domain.model.Coupon;
 import com.company.pricing.domain.model.CouponRedemption;
 import com.company.pricing.domain.model.Product;
@@ -38,15 +38,15 @@ public class CouponService {
 
     private final CouponRepository couponRepository;
     private final CouponRedemptionRepository couponRedemptionRepository;
-    private final AuthenticationRepository authenticationRepository;
+    private final AccountService accountService;
     private final SecureRandom random = new SecureRandom();
 
     public CouponService(CouponRepository couponRepository,
             CouponRedemptionRepository couponRedemptionRepository,
-            AuthenticationRepository authenticationRepository) {
+            AccountService accountService) {
         this.couponRepository = couponRepository;
         this.couponRedemptionRepository = couponRedemptionRepository;
-        this.authenticationRepository = authenticationRepository;
+        this.accountService = accountService;
     }
 
     @Transactional
@@ -130,8 +130,7 @@ public class CouponService {
 
     @Transactional(readOnly = true)
     public List<CouponResponse> findMine(String customerEmail) {
-        User customer = authenticationRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Account not found."));
+        User customer = accountService.getCurrentUser(customerEmail);
 
         return couponRepository.findByOwnerIdOrderByCreatedAtDesc(customer.getId()).stream()
                 .map(coupon -> new CouponResponse(
@@ -146,8 +145,12 @@ public class CouponService {
     }
 
     private Coupon requireCoupon(String code) {
-        return couponRepository.findByCode(code)
+        Coupon coupon = couponRepository.findByCode(code)
                 .orElseThrow(() -> new HttpStatusException(HttpStatus.NOT_FOUND, "Ungültiger Gutscheincode."));
+        if (!STATUS_ACTIVE.equals(coupon.getStatus())) {
+            throw new HttpStatusException(HttpStatus.CONFLICT, "Dieser Gutschein ist nicht mehr gültig.");
+        }
+        return coupon;
     }
 
     // ticketAmount/orderTotal must be server-computed by the caller, never taken from client input.

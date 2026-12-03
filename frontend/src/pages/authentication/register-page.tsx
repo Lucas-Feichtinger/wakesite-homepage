@@ -52,7 +52,7 @@ export default function RegisterPage() {
    }
 
    return (
-      <div className="min-h-[72vh] flex items-center justify-center bg-background">
+      <div className="min-h-[72vh] flex items-center justify-center px-5 py-8 bg-background">
          <div className="w-full max-w-sm">
             <div className="flex flex-col items-center mb-10">
                <div className="w-14 h-14 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-lg">
@@ -126,10 +126,18 @@ export default function RegisterPage() {
                   type="submit"
                   rounded="xl"
                   disabled={loading}
-                  className="w-full py-3.5 text-sm disabled:opacity-60"
+                  aria-busy={loading}
+                  full
+                  className="py-3.5 text-sm"
                >
                   {loading ? (
-                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                     <>
+                        <span
+                           aria-hidden="true"
+                           className="w-4 h-4 border-2 border-current/40 border-t-current rounded-full animate-spin"
+                        />
+                        <span className="sr-only">{t("auth.loading")}</span>
+                     </>
                   ) : (
                      <>
                         {t("auth.register.submit")}

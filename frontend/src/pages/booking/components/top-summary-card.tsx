@@ -15,10 +15,10 @@ type Props = {
 };
 
 const AVATAR_COLORS = [
-   "bg-primary",
-   "bg-accent",
-   "bg-emerald-600",
-   "bg-violet-600",
+   "border-card bg-primary text-primary-foreground",
+   "border-line bg-accent text-accent-foreground",
+   "border-card bg-emerald-600 text-white",
+   "border-card bg-violet-600 text-white",
 ];
 
 function initials(employee: Employee) {
@@ -90,7 +90,7 @@ export function TopSummaryCard({
                            <span
                               key={employee.id}
                               title={`${employee.firstName} ${employee.lastName}`}
-                              className={`w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}
+                              className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}
                            >
                               {initials(employee)}
                            </span>

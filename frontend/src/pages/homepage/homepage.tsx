@@ -44,7 +44,7 @@ export default function Homepage() {
          {/* ── HERO ────────────────────────────────────────────────── */}
          <section
             id="about"
-            className="relative flex items-end pb-24 pt-16 bg-sky-900"
+            className="on-dark relative flex items-end pb-24 pt-16 bg-primary"
          >
             {/* Background image */}
             <img
@@ -54,33 +54,29 @@ export default function Homepage() {
             />
 
             {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-linear-to-t from-sky-950/90 via-sky-900/40 to-sky-800/10" />
+            <div className="absolute inset-0 bg-linear-to-t from-primary/90 via-primary/40 to-transparent" />
 
             {/* Diagonal color band */}
             <div
-               className="absolute inset-0"
-               style={{
-                  background:
-                     "linear-gradient(135deg, rgba(11,79,138,0.55) 0%, transparent 60%)",
-               }}
+               className="absolute inset-0 bg-linear-135 from-primary/55 to-transparent to-60%"
             />
 
             <Container className="relative z-10 w-full">
                <div className="max-w-3xl">
-                  <span className="section-eyebrow text-orange-400 mb-4">
+                  <span className="section-eyebrow text-on-dark mb-4">
                      {t("homepage.hero.label")}
                   </span>
 
-                  <h1 className="hero-heading text-white mb-6 leading-none">
+                  <h1 className="hero-heading text-on-dark mb-6 leading-none">
                      {t("homepage.hero.titleLine1")}
                      <br />
                      {t("homepage.hero.titleLine2")}{" "}
-                     <span className="hero-heading text-orange-400">
+                     <span className="hero-heading text-accent">
                         {t("homepage.hero.titleHighlight")}
                      </span>
                   </h1>
 
-                  <p className="text-sky-100 text-lg md:text-xl max-w-xl mb-10 leading-relaxed font-medium">
+                  <p className="text-on-dark text-lg md:text-xl max-w-xl mb-10 leading-relaxed font-medium">
                      {t("homepage.hero.description")}
                   </p>
 
@@ -112,9 +108,9 @@ export default function Homepage() {
             </Container>
 
             {/* Scroll cue */}
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-white/50 text-xs font-mono">
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-on-dark-muted text-xs font-sans">
                <span>{t("homepage.hero.scroll")}</span>
-               <div className="w-px h-8 bg-white/30" />
+               <div className="w-px h-8 bg-on-dark-muted" />
             </div>
          </section>
 

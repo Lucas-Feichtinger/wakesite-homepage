@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Container, SectionHeader } from "../../../components/ui";
+import { Card, Container, SectionHeader } from "../../../components/ui";
 
 export default function FindUs() {
    const { t } = useTranslation();
@@ -28,7 +28,7 @@ export default function FindUs() {
    ];
 
    return (
-      <section id="find-us" className="py-20 bg-white">
+      <section id="find-us" className="py-20 bg-background">
          <Container>
             <div className="flex flex-col lg:flex-row gap-12 items-start">
                {/* Left: info */}
@@ -47,8 +47,8 @@ export default function FindUs() {
                   />
 
                   {/* Address */}
-                  <div className="bg-secondary border border-border rounded-2xl p-5">
-                     <p className="font-mono text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">
+                  <Card className="p-5">
+                     <p className="font-display text-sm font-bold text-muted-foreground uppercase tracking-widest mb-2">
                         {t("homepage.findUsSection.addressLabel")}
                      </p>
                      <p className="text-foreground font-bold text-base">
@@ -63,17 +63,17 @@ export default function FindUs() {
                         to="https://www.openstreetmap.org/?mlat=47.7619&mlon=16.5363&zoom=15"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-primary text-xs font-bold mt-3 hover:text-accent transition-colors"
+                        className="inline-flex items-center gap-1.5 text-primary text-sm font-bold mt-3 underline underline-offset-4 focus-ring"
                      >
                         {t("homepage.findUsSection.openInMaps")}
                         <ArrowRight className="w-3.5 h-3.5" />
                      </Link>
-                  </div>
+                  </Card>
                </div>
 
                {/* Right: map */}
                <div
-                  className="lg:w-3/5 w-full rounded-2xl overflow-hidden border border-border shadow-lg"
+                  className="lg:w-3/5 w-full overflow-hidden border-2 border-line shadow-hard bg-muted"
                   style={{ minHeight: "420px" }}
                >
                   <iframe
@@ -90,7 +90,7 @@ export default function FindUs() {
                {directions.map(({ from, time, icon, detail }) => (
                   <div
                      key={from}
-                     className="flex grow items-center gap-4 bg-background border border-border rounded-xl px-5 py-4"
+                     className="flex grow items-center gap-4 bg-card border-2 border-line px-5 py-4"
                   >
                      <span className="text-2xl">{icon}</span>
                      <div className="flex-1 min-w-0">
@@ -102,8 +102,7 @@ export default function FindUs() {
                         </p>
                      </div>
                      <span
-                        className="font-display text-primary font-black shrink-0"
-                        style={{ fontSize: "1.4rem" }}
+                        className="font-display text-primary text-2xl font-extrabold tabular-nums shrink-0"
                      >
                         {time}
                      </span>

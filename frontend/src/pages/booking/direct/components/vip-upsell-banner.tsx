@@ -10,7 +10,7 @@ export function VipUpsellBanner({ onSelect }: Props) {
    const { t } = useTranslation();
 
    return (
-      <Card className="p-5 sm:p-6 bg-linear-to-br from-primary to-[#083a66] text-white border-none">
+      <Card variant="flat" className="p-5 sm:p-6 bg-linear-to-br from-primary to-[#083a66] text-white border-none on-dark">
          <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0">
                <Crown className="w-5 h-5 text-orange-300" />
@@ -28,7 +28,7 @@ export function VipUpsellBanner({ onSelect }: Props) {
                <button
                   type="button"
                   onClick={onSelect}
-                  className="inline-flex items-center gap-2 bg-accent text-white font-bold rounded-xl px-5 py-2.5 text-sm mt-3 hover:bg-orange-600 transition-colors"
+                  className="focus-ring inline-flex items-center gap-2 bg-accent text-accent-foreground border-2 border-line font-bold rounded-xl px-5 py-2.5 text-sm mt-3 hover:bg-accent/85 transition-colors"
                >
                   {t("booking.direct.vipUpsellCta")}
                   <ArrowRight className="w-4 h-4" />

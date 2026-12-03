@@ -9,8 +9,6 @@ plugins {
 version = "0.1"
 group = "com.company"
 
-
-
 repositories {
     mavenCentral()
 }
@@ -23,12 +21,9 @@ dependencies {
     annotationProcessor("io.micronaut.validation:micronaut-validation-processor")
     implementation("io.micronaut.data:micronaut-data-jdbc")
     implementation("io.micronaut.sql:micronaut-jdbc-hikari")
-    implementation("io.micronaut.data:micronaut-data-jpa")
     implementation("io.micronaut.flyway:micronaut-flyway")
     implementation("io.micronaut.serde:micronaut-serde-jackson")
-    implementation("io.micronaut.sql:micronaut-jdbc-hikari")
     implementation("io.micronaut.validation:micronaut-validation")
-    implementation("jakarta.validation:jakarta.validation-api")
     implementation("jakarta.persistence:jakarta.persistence-api:3.1.0")
     implementation("jakarta.validation:jakarta.validation-api:3.0.2")
     implementation("io.github.cdimascio:java-dotenv:5.2.2")
@@ -38,8 +33,6 @@ dependencies {
     implementation("io.micronaut.security:micronaut-security-jwt")
     implementation("org.springframework.security:spring-security-crypto:6.3.4")
     implementation("org.slf4j:jcl-over-slf4j:2.0.16")
-    compileOnly("io.micronaut:micronaut-http-client")
-    compileOnly("io.micronaut.openapi:micronaut-openapi-annotations")
     runtimeOnly("ch.qos.logback:logback-classic")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
@@ -48,8 +41,6 @@ dependencies {
     testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
-
-
 
 application {
     mainClass = "com.company.Application"
@@ -60,14 +51,7 @@ java {
     targetCompatibility = JavaVersion.toVersion("21")
 }
 
-
-
-
 graalvmNative.toolchainDetection = false
-
-
-
-
 
 micronaut {
     runtime("netty")
@@ -88,17 +72,40 @@ micronaut {
         optimizeNetty = true
         replaceLogbackXml = true
     }
-
+    // No Docker/Testcontainers: tests use a local PostgreSQL database configured in application-test.properties.
+    testResources {
+        enabled = false
+    }
 }
-
 
 tasks.named("dockerfileNative") {
     jdkVersion = "21"
 }
 
-
-
-
-
-
-
+// Context tests (@MicronautTest) use the local database "wakesite_test" (see application-test.properties).
+// Secrets come from backend/.env.test (KEY=VALUE, '#' comments, gitignored); real env vars win.
+tasks.named("test") {
+    // Match production, where Application.main sets TimeZone.setDefault("Europe/Vienna").
+    systemProperty("user.timezone", "Europe/Vienna")
+    def envFile = file(".env.test")
+    if (envFile.exists()) {
+        envFile.readLines().each { line ->
+            def trimmed = line.trim()
+            if (!trimmed || trimmed.startsWith("#") || !trimmed.contains("=")) return
+            def key = trimmed.substring(0, trimmed.indexOf("=")).trim()
+            def value = trimmed.substring(trimmed.indexOf("=") + 1).trim()
+            if (value.length() >= 2 && (value[0] == value[-1]) && (value[0] == '"' || value[0] == "'")) {
+                value = value.substring(1, value.length() - 1)
+            }
+            if (System.getenv(key) == null) {
+                environment(key, value)
+            }
+        }
+    }
+    doFirst {
+        if (!environment.containsKey("TEST_DB_PASSWORD")) {
+            logger.warn("WARNING: TEST_DB_PASSWORD is not set. Context tests (@MicronautTest) will fail. " +
+                    "Create backend/.env.test with TEST_DB_PASSWORD=<password> (see docs/getting-started.md).")
+        }
+    }
+}
